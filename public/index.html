@@ -15,8 +15,8 @@
       <nav class="site-nav" aria-label="Main">
         <ul>
           <li><a href="index.html" aria-current="page">Equipment</a></li>
-          <li><a href="my-bookings.html">My Bookings</a></li>
-          <li><a href="staff.html">Staff Dashboard</a></li>
+          <li data-role="student"><a href="my-bookings.html">My Bookings</a></li>
+          <li data-role="staff"><a href="staff.html">Staff Dashboard</a></li>
         </ul>
       </nav>
       <div class="user-box" id="user-box">
@@ -52,35 +52,11 @@
       </div>
     </form>
 
-    <p class="result-count" id="result-count" aria-live="polite">Showing 3 items</p>
+    <div class="alert" id="page-alert" role="alert"></div>
 
-    <ul class="equipment-grid" id="equipment-list">
-      <!-- Sample markup for M1. From M2 these cards are rendered by js/catalog.js from state. -->
-      <li class="card equipment-card">
-        <h2><a href="equipment.html?id=3">Digital Oscilloscope</a></h2>
-        <span class="badge available">Available</span>
-        <dl>
-          <dt>Category</dt><dd>Electronics</dd>
-          <dt>Location</dt><dd>Lab B204</dd>
-        </dl>
-      </li>
-      <li class="card equipment-card">
-        <h2><a href="equipment.html?id=1">Arduino Uno Kit</a></h2>
-        <span class="badge booked">Booked</span>
-        <dl>
-          <dt>Category</dt><dd>Microcontrollers</dd>
-          <dt>Location</dt><dd>Lab B101</dd>
-        </dl>
-      </li>
-      <li class="card equipment-card">
-        <h2><a href="equipment.html?id=4">Analog Oscilloscope</a></h2>
-        <span class="badge maintenance">Under maintenance</span>
-        <dl>
-          <dt>Category</dt><dd>Electronics</dd>
-          <dt>Location</dt><dd>Lab B204</dd>
-        </dl>
-      </li>
-    </ul>
+    <p class="result-count" id="result-count" aria-live="polite">Loading equipment...</p>
+
+    <ul class="equipment-grid" id="equipment-list" aria-busy="true"></ul>
 
     <div class="empty-state card" id="empty-state" hidden>
       <p><strong>No equipment found.</strong></p>
@@ -89,5 +65,6 @@
   </main>
 
   <footer class="site-footer">LabLink | CSE362c / CSE5531 Fall 2026</footer>
+  <script type="module" src="js/catalog.js"></script>
 </body>
 </html>
