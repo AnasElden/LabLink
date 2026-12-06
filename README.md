@@ -85,6 +85,11 @@ Open http://localhost:3000/landing.html. Sample accounts: `student@lablink.test`
 
 > Tested on 6 Dec 2026 with Node.js 26 and PostgreSQL 16 on Windows 11. `npm run db:setup -- --reset` wipes and recreates the data.
 
+## Deployment
+
+LabLink deploys to Render from `render.yaml` (web service + PostgreSQL). Steps, settings and the local
+production rehearsal are in [docs/deploy.md](docs/deploy.md). Live URL: _not deployed yet_.
+
 ## Tests
 
 ```bash
