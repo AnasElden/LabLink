@@ -1,0 +1,11 @@
+[2026-12-06T22:29:52.771Z] PostgreSQL 16.16: direct INSERTs, each rolled back
+
+PASS  valid row (control)            accepted
+PASS  end before start               refused (bookings_check: new row for relation "bookings" violates check constraint "bookings_check")
+PASS  longer than 7 days             refused (bookings_check1: new row for relation "bookings" violates check constraint "bookings_check1")
+PASS  purpose 9 characters           refused (bookings_purpose_check: new row for relation "bookings" violates check constraint "bookings_purpose_check")
+PASS  purpose 301 characters         refused (22001: value too long for type character varying(300))
+PASS  unknown status                 refused (bookings_status_check: new row for relation "bookings" violates check constraint "bookings_status_check")
+PASS  equipment that does not exist  refused (bookings_equipment_id_fkey: insert or update on table "bookings" violates foreign key constraint "bookings_equipment_id_fkey")
+
+RESULT: the database refuses every invalid row
