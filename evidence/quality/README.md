@@ -4,7 +4,7 @@ Run against the real app (`npm start`, PostgreSQL 16) on 6 Dec 2026, Windows 11.
 
 | Check | Tool | Chrome 158 | Edge | File |
 |---|---|---|---|---|
-| WCAG 2.1 A/AA + best practice, 6 pages (landing, catalog, detail, login, My Bookings as student, staff dashboard as staff) | axe-core 4.14 via `tests/browser/a11y-scan.js` | 0 violations | 0 violations | `a11y-axe-chrome.txt`, `a11y-axe-edge.txt` |
+| WCAG 2.1 A/AA + best practice, 7 pages (landing, catalog, detail, login, My Bookings as student, staff dashboard and Manage Equipment as staff) | axe-core 4.14 via `tests/browser/a11y-scan.js` | 0 violations | 0 violations | `a11y-axe-chrome.txt`, `a11y-axe-edge.txt` |
 | Same scan before fixes | | 2 violations (contrast, heading order) | | `a11y-axe-before-fix.txt` |
 | Keyboard only: Tab order, skip link first, visible focus on every stop, student journey (log in, filter, open item, reach and submit the form) | `tests/browser/keyboard-check.js` | pass | pass | `keyboard-check-chrome.txt`, `keyboard-check-edge.txt` |
 
@@ -33,13 +33,13 @@ Fixed during this step
 
 `tests/browser/regression.js` drives the real app (PostgreSQL) in a real browser: J1 search/filters/empty state,
 login error, role guards, J2 invalid form / valid booking / 409 overlap, stored HTML shown as text,
-J3 reject with reason / approve / return, student cancel, D-03 maintenance item, logout,
+J3 reject with reason / approve / return, staff equipment add / edit / refused delete / delete, student cancel, D-03 maintenance item, logout,
 375 px phone layout with no sideways scroll, and no console errors.
 
 | Browser | Version | Result | File |
 |---|---|---|---|
-| Google Chrome | 158.0.8127.108 | 16/16 pass | `regression-chrome.txt` |
-| Microsoft Edge | 158.0.4370.61 | 16/16 pass | `regression-edge.txt` |
+| Google Chrome | 158.0.8127.108 | 20/20 pass | `regression-chrome.txt` |
+| Microsoft Edge | 158.0.4370.61 | 20/20 pass | `regression-edge.txt` |
 | Firefox / Safari | not installed | not run | open item in `docs/open-defects.md` |
 
 First Chrome run was 15/16: the "invalid form" check waited for the top alert, but field errors from the
@@ -54,3 +54,8 @@ Re-run on 7 Dec 2026 after adding the login limit: two checks failed only on rep
   The test now uses a new address per run.
 - "logout" navigated while the app's own redirect to `login.html` was in flight (`net::ERR_ABORTED`).
   The test now waits for that redirect. Both were test faults; 4 consecutive runs then passed 16/16.
+
+Equipment management added on 7 Dec 2026: the suite grew to 20 checks. It only edits and deletes an item it
+creates itself during the run. (An earlier ad-hoc probe deleted the seed item Arduino Uno Kit, which had no
+bookings in the local database; it was restored from `db/seed.sql` with the same id and data.)
+Screenshots: `../ui/manage-equipment-desktop.png`, `../ui/manage-equipment-phone.png`.

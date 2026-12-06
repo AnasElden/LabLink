@@ -17,7 +17,8 @@ const pages = [
   { name: 'equipment detail', url: '/equipment.html?id=1' },
   { name: 'login', url: '/login.html' },
   { name: 'my bookings (student)', url: '/my-bookings.html', as: 'student' },
-  { name: 'staff dashboard', url: '/staff.html', as: 'staff' }
+  { name: 'staff dashboard', url: '/staff.html', as: 'staff' },
+  { name: 'manage equipment (staff)', url: '/manage-equipment.html', as: 'staff' }
 ];
 
 async function login(context, who) {

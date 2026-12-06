@@ -180,6 +180,55 @@ async function main() {
     await staff.locator('#requests-body tr', { hasText: `#${ids.approve}` }).waitFor();
   });
 
+  // ---------- Staff equipment management (only touches items this run creates) ----------
+  const itemName = `E2E item ${Date.now()}`;
+  await check('Equipment: staff adds an item; empty form shows field errors first', async () => {
+    await staff.goto(`${BASE}/manage-equipment.html`, { waitUntil: 'networkidle' });
+    await staff.click('#save-button');
+    const invalid = await staff.$$eval('#item-form [aria-invalid=true]', (els) => els.map((e) => e.id));
+    expect(invalid.join() === 'name,category,lab_location', `invalid: ${invalid}`);
+    await staff.fill('#name', itemName);
+    await staff.selectOption('#category', 'sensors');
+    await staff.fill('#lab_location', 'Lab C010');
+    await staff.fill('#description', 'Created by the regression suite');
+    await staff.click('#save-button');
+    await staff.waitForFunction(() => document.getElementById('page-alert').textContent.includes('was added'));
+    expect(await staff.locator('#items-body tr', { hasText: itemName }).count() === 1, 'row listed');
+    const catalog = await newPage();
+    await catalog.goto(`${BASE}/index.html`, { waitUntil: 'networkidle' });
+    expect(await catalog.locator('#equipment-list', { hasText: itemName }).count() === 1, 'visible in the public catalog');
+    await catalog.context().close();
+  });
+
+  await check('Equipment: staff edits the item and marks it under maintenance', async () => {
+    await staff.locator('#items-body tr', { hasText: itemName }).getByRole('button', { name: /^Edit/ }).click();
+    expect((await staff.textContent('#form-heading')).startsWith('Edit'), 'form switched to edit mode');
+    await staff.fill('#lab_location', 'Media Lab');
+    await staff.check('#under_maintenance');
+    await staff.click('#save-button');
+    await staff.waitForFunction(() => document.getElementById('page-alert').textContent.includes('was updated'));
+    const text = await staff.locator('#items-body tr', { hasText: itemName }).textContent();
+    expect(text.includes('Media Lab') && /maintenance/i.test(text), `row: ${text}`);
+  });
+
+  await check('Equipment delete rule: item with bookings is refused and kept', async () => {
+    await staff.locator('#items-body tr', { hasText: 'Temperature Sensor Pack' }).getByRole('button', { name: /^Delete/ }).click();
+    await staff.click('#delete-confirm');
+    await staff.waitForFunction(() => /cannot be deleted|pending or approved/.test(document.getElementById('page-alert').textContent));
+    expect(await staff.locator('#items-body tr', { hasText: 'Temperature Sensor Pack' }).count() === 1, 'still listed');
+  });
+
+  await check('Equipment: never-booked item is deleted after confirming; Keep it cancels', async () => {
+    const row = () => staff.locator('#items-body tr', { hasText: itemName });
+    await row().getByRole('button', { name: /^Delete/ }).click();
+    await staff.getByRole('button', { name: 'Keep it' }).click();
+    expect(await row().count() === 1, 'kept after Keep it');
+    await row().getByRole('button', { name: /^Delete/ }).click();
+    await staff.click('#delete-confirm');
+    await staff.waitForFunction(() => document.getElementById('page-alert').textContent.includes('was deleted'));
+    expect(await row().count() === 0, 'row gone');
+  });
+
   await check('Student can cancel own Pending booking from My Bookings', async () => {
     const msg = await book(student, 6, plus(10), plus(11), 'Regression suite: to be cancelled');
     const id = Number(msg.match(/Booking #(\d+)/)[1]);

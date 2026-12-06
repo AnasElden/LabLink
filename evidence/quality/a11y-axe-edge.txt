@@ -1,4 +1,4 @@
-axe-core 4.14.1 | msedge 158.0.4370.61 | 2026-12-06T22:23:07.571Z
+axe-core 4.14.1 | msedge 158.0.4370.61 | 2026-12-06T22:59:52.984Z
 
 landing (/landing.html): 0 violation(s), 40 rules passed
 catalog (/index.html): 0 violation(s), 43 rules passed
@@ -6,5 +6,6 @@ equipment detail (/equipment.html?id=1): 0 violation(s), 46 rules passed
 login (/login.html): 0 violation(s), 39 rules passed
 my bookings (student) (/my-bookings.html): 0 violation(s), 39 rules passed
 staff dashboard (/staff.html): 0 violation(s), 39 rules passed
+manage equipment (staff) (/manage-equipment.html): 0 violation(s), 39 rules passed
 
 TOTAL violations: 0
