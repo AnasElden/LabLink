@@ -1,12 +1,18 @@
-// LabLink server. M2: serves the front end only. The REST API and PostgreSQL arrive in M3.
-const path = require('path');
-const express = require('express');
+// LabLink server entry point: loads .env, checks the database, then listens.
+require('dotenv').config();
+const { createApp } = require('./app');
+const { query } = require('./db');
 
-const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.static(path.join(__dirname, '..', 'public')));
+async function start() {
+  await query('SELECT 1'); // fail early with a clear message if PostgreSQL is not reachable
+  createApp().listen(PORT, () => {
+    console.log(`LabLink running at http://localhost:${PORT}`);
+  });
+}
 
-app.listen(PORT, () => {
-  console.log(`LabLink running at http://localhost:${PORT}`);
+start().catch((err) => {
+  console.error('Could not start LabLink:', err.message);
+  process.exit(1);
 });

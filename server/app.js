@@ -1,0 +1,55 @@
+// Builds the Express app (kept apart from index.js so tests can use it without listening on a port).
+const path = require('path');
+const express = require('express');
+const session = require('express-session');
+
+const authRoutes = require('./routes/auth');
+const equipmentRoutes = require('./routes/equipment');
+const bookingRoutes = require('./routes/bookings');
+
+function createApp({ sessionSecret = process.env.SESSION_SECRET, sessionStore } = {}) {
+  if (!sessionSecret) throw new Error('SESSION_SECRET is not set. Copy .env.example to .env and fill it in.');
+
+  const app = express();
+  app.disable('x-powered-by');
+
+  app.use(express.json({ limit: '10kb' }));
+
+  app.use(session({
+    name: 'lablink.sid',
+    secret: sessionSecret,
+    store: sessionStore,
+    resave: false,
+    saveUninitialized: false,
+    cookie: { httpOnly: true, sameSite: 'lax', maxAge: 8 * 3600 * 1000 }
+  }));
+
+  // Changing requests must send JSON. A plain HTML form from another site cannot, which blocks simple CSRF.
+  app.use('/api', (req, res, next) => {
+    if (['POST', 'PATCH', 'PUT', 'DELETE'].includes(req.method) && req.path !== '/logout' && !req.is('application/json')) {
+      return res.status(415).json({ error: 'Send the request body as application/json.' });
+    }
+    next();
+  });
+
+  app.use('/api', authRoutes);
+  app.use('/api/equipment', equipmentRoutes);
+  app.use('/api/bookings', bookingRoutes);
+
+  app.use('/api', (req, res) => res.status(404).json({ error: 'No such API route.' }));
+
+  app.use(express.static(path.join(__dirname, '..', 'public')));
+
+  // Controlled errors: bad JSON is the client's fault (400); anything else is logged and hidden (500).
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Request body is not valid JSON.' });
+    if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Request body is too large.' });
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong on the server.' });
+  });
+
+  return app;
+}
+
+module.exports = { createApp };
