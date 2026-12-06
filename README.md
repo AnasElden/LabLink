@@ -66,6 +66,16 @@ evidence/    ui/ http/ validation/ quality/ security/
 docs/        report and presentation material
 ```
 
+## Run the current prototype (M2)
+
+```bash
+npm install
+npm start
+```
+
+Open http://localhost:3000/landing.html. Sample logins: `student@lablink.test` or `staff@lablink.test` (any password until M3).
+Until M3, data is a mock kept in the browser's localStorage (`public/js/api.js`); the API, password check and PostgreSQL come in M3.
+
 ## Setup (draft, to be tested before final tag)
 
 Prerequisites: Node.js 20+, PostgreSQL 15+.
@@ -85,9 +95,9 @@ Open http://localhost:3000.
 
 | Gate | Week | Status |
 |---|---|---|
-| M0 Scope, repo, README, J1–J3 | 9 | in progress |
-| M1 Semantic/responsive UI, forms, state plan | 10 | |
-| M2 Client interaction, modular JS, defect fix | 11 | |
+| M0 Scope, repo, README, J1–J3 | 9 | done |
+| M1 Semantic/responsive UI, forms, state plan | 10 | done |
+| M2 Client interaction, modular JS, defect fix | 11 | done (mock data in browser, see below) |
 | M3 API, server validation, persistence, E2E journey | 12 | |
 | M4 Accessibility, regression, security, business-rule test | 13 | |
 | M5 Final tag, report, demo | 14–15 | |
