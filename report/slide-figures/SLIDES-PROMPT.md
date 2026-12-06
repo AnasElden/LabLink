@@ -94,7 +94,7 @@ slide, no paragraphs, large readable text (body text 20 pt or larger).
 12. **Limitations, next steps and submitted version.**
     - Next: Firefox/Safari and screen-reader testing; a Content-Security-Policy; a database-level overlap
       constraint; hosting on Render.
-    - Submitted version: Git tag v1.0.0, github.com/AnasElden/LabLink.
+    - Submitted version: Git tag v1.0.1, github.com/AnasElden/LabLink.
     - Then a large "Thank you. Questions?"
 
 **Speaker notes.** Add 2–3 sentences of speaker notes to each slide. Anas presents slides 1–4, 9 and 11;

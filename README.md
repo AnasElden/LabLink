@@ -163,4 +163,4 @@ Check it with `git fetch --tags` and `git rev-parse v1.0.0^{commit}`. Both team 
 | M2 Client interaction, modular JS, defect fix | 11 | done (mock data in browser, see below) |
 | M3 API, server validation, persistence, E2E journey | 12 | done (restart proof in `evidence/validation/`) |
 | M4 Accessibility, regression, security, business-rule test | 13 | done (`evidence/quality/`, `docs/security.md`) |
-| M5 Final tag, report, demo | 14–15 | done (`report/`, `docs/demo-script.md`, tag `v1.0.0`) |
+| M5 Final tag, report, demo | 14–15 | done (`report/`, `docs/demo-script.md`, tag `v1.0.1`) |

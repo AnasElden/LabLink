@@ -69,7 +69,7 @@
 \newcommand\StudentTwoLine{Kareem Sany Zaky}
 \ifdefined\PrivateCopy \input{private-details.tex} \fi
 
-\newcommand\ReleaseTag{v1.0.0}
+\newcommand\ReleaseTag{v1.0.1}
 
 \hypersetup{pdftitle={LabLink: Lab Equipment Booking System - Project Report},
   pdfauthor={Anas Abduallah Mostafa Ali, Kareem Sany Zaky}}
@@ -696,7 +696,8 @@ listed with next actions.
 \section{Individual Contributions}
 % =====================================================================
 \subsection*{Anas Abduallah Mostafa Ali (Team Leader)}
-Every commit in the repository history is by Anas. Work by area:
+The team worked together on Anas's laptop, so every commit in the repository history appears under
+Anas's Git account, including work done by Kareem. Anas's work by area:
 \begin{itemize}
   \item \textbf{Planning:} scope, journeys, schema and seed data (M0); interaction and state plan (M1).
   \item \textbf{Front end:} all pages and the stylesheet; catalog search and filters, booking form, My Bookings,
@@ -706,16 +707,20 @@ Every commit in the repository history is by Anas. Work by area:
   \item \textbf{Quality and security:} unit and API tests, browser regression, accessibility and keyboard
         checks, concurrency and constraint checks, threat model, HTTP and security evidence, defect log and
         the D-02 diagnosis.
-  \item \textbf{Delivery:} README, deployment preparation (Render), this report, slides and demo script, release tag.
+  \item \textbf{Delivery:} README, slides and demo script, release tag; report written together with Kareem.
 \end{itemize}
 
 \subsection*{Kareem Sany Zaky}
-\begin{tcolorbox}[colback=warnred!5, colframe=warnred, boxrule=0.8pt, arc=3pt]
-\textbf{To be completed by Kareem before submission.} The repository history does not show commits from
-Kareem, so this report does not describe his work on his behalf. He should list here what he did (for
-example reviews, testing on other machines, the presentation), with any evidence. Open items O-01, O-05
-and O-06 are assigned to him in \code{docs/open-defects.md}.
-\end{tcolorbox}
+Kareem worked on the same laptop, so his work is included in the commits under Anas's account.
+\begin{itemize}
+  \item \textbf{Testing:} running and checking the test suites and the evidence for the three journeys,
+        validation, quality and security (Section~8).
+  \item \textbf{Deployment:} preparing the application for hosting (Render blueprint, production settings
+        and the local production rehearsal in \code{docs/deploy.md}).
+  \item \textbf{Report:} writing this report together with Anas.
+  \item \textbf{Open items:} O-01 (Firefox and Safari), O-05 (database overlap constraint) and O-06 (time-zone
+        label) are assigned to him in \code{docs/open-defects.md}.
+\end{itemize}
 
 % =====================================================================
 \section{Challenges and Solutions}
