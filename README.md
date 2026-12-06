@@ -77,16 +77,13 @@ Prerequisites: Node.js 20+, PostgreSQL 15+.
 ```bash
 npm install
 cp .env.example .env          # set DATABASE_URL, SESSION_SECRET and the two SEED_*_PASSWORD values
-psql -U postgres -c "CREATE DATABASE lablink"
-psql -U postgres -d lablink -f db/schema.sql
-psql -U postgres -d lablink -f db/seed.sql
-npm run seed                  # creates the sample accounts with hashed passwords
+npm run db:setup              # creates the database, tables, sample equipment and sample accounts
 npm start
 ```
 
 Open http://localhost:3000/landing.html. Sample accounts: `student@lablink.test`, `student2@lablink.test`, `staff@lablink.test`, with the passwords you set in `.env`.
 
-> These steps have not yet been run against a real PostgreSQL install. They must be tested before the final tag.
+> Tested on 6 Dec 2026 with Node.js 26 and PostgreSQL 16 on Windows 11. `npm run db:setup -- --reset` wipes and recreates the data.
 
 ## Tests
 
@@ -117,6 +114,6 @@ Runs the API tests (J1-J3 status codes, validation, the 409 overlap rule, role c
 | M0 Scope, repo, README, J1–J3 | 9 | done |
 | M1 Semantic/responsive UI, forms, state plan | 10 | done |
 | M2 Client interaction, modular JS, defect fix | 11 | done (mock data in browser, see below) |
-| M3 API, server validation, persistence, E2E journey | 12 | in progress: API and tests done; PostgreSQL restart proof pending |
+| M3 API, server validation, persistence, E2E journey | 12 | done (restart proof in `evidence/validation/`) |
 | M4 Accessibility, regression, security, business-rule test | 13 | |
 | M5 Final tag, report, demo | 14–15 | |
