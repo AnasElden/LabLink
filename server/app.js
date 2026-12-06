@@ -39,6 +39,9 @@ function createApp({ sessionSecret = process.env.SESSION_SECRET, sessionStore } 
   app.use('/api', (req, res) => res.status(404).json({ error: 'No such API route.' }));
 
   app.use(express.static(path.join(__dirname, '..', 'public')));
+  // Three.js for the 3D hero, served from the installed package (no CDN needed).
+  app.use('/vendor/three', express.static(path.join(__dirname, '..', 'node_modules', 'three', 'build')));
+  app.use('/vendor/three-addons', express.static(path.join(__dirname, '..', 'node_modules', 'three', 'examples', 'jsm')));
 
   // Controlled errors: bad JSON is the client's fault (400); anything else is logged and hidden (500).
   // eslint-disable-next-line no-unused-vars
