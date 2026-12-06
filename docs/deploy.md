@@ -56,6 +56,7 @@ started with `NODE_ENV=production`. Checked:
 
 ## After deploying
 
-- Run the browser suite against the live site: set `BASE` by editing `tests/browser/regression.js`
-  or run it locally first; record the live URL in the README.
+- Run the browser checks against the live site (PowerShell), then record the URL in the README:
+  `$env:LABLINK_URL = "https://<service-name>.onrender.com"; npm run check:e2e -- chrome`
+  The seed passwords in your local `.env` must match the ones you gave Render.
 - Check the Render logs for `LabLink running at ...` and no errors.

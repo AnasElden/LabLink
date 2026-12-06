@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright-core');
 
-const BASE = `http://localhost:${process.env.PORT || 3000}`;
+const BASE = process.env.LABLINK_URL || `http://localhost:${process.env.PORT || 3000}`; // LABLINK_URL to test a deployed site
 const channel = process.argv[2] || 'chrome';
 const AXE = require.resolve('axe-core/axe.min.js');
 
