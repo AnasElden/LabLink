@@ -59,7 +59,7 @@ export function renderUserBox() {
     const a = document.createElement('a');
     a.href = 'login.html';
     a.textContent = 'Log in';
-    a.style.color = '#fff';
+    a.className = 'button'; // D-05: was an inline white colour left from the old dark header
     box.append(a);
     return;
   }
