@@ -1,5 +1,5 @@
 # J1 Browse, search, filter (anyone)
-# 2026-12-06T23:01:36.525Z  against http://localhost:3000
+# 2026-12-06T23:03:21.527Z  against http://localhost:3000
 
 ## 1. List all equipment
 > GET /api/equipment

@@ -1,5 +1,5 @@
 # Equipment create / update / delete (staff) and the delete business rule
-# 2026-12-06T23:01:37.072Z  against http://localhost:3000
+# 2026-12-06T23:03:22.046Z  against http://localhost:3000
 
 ## 1. Log in as staff@lablink.test
 > POST /api/login   (as staff)
@@ -7,7 +7,7 @@
 > {"email":"staff@lablink.test","password":"<password>"}
 < 200 OK
 < content-type: application/json; charset=utf-8
-< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:01:37 GMT; HttpOnly; SameSite=Lax
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:03:22 GMT; HttpOnly; SameSite=Lax
 < x-content-type-options: nosniff
 < x-frame-options: DENY
 < referrer-policy: strict-origin-when-cross-origin
@@ -19,7 +19,7 @@
 > {"email":"student@lablink.test","password":"<password>"}
 < 200 OK
 < content-type: application/json; charset=utf-8
-< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:01:37 GMT; HttpOnly; SameSite=Lax
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:03:22 GMT; HttpOnly; SameSite=Lax
 < x-content-type-options: nosniff
 < x-frame-options: DENY
 < referrer-policy: strict-origin-when-cross-origin
@@ -29,7 +29,7 @@
 > POST /api/equipment   (as student)
 > Content-Type: application/json
 > Cookie: lablink.sid=<session id>
-> {"name":"Evidence Logic Analyzer 1796598097166","category":"electronics","lab_location":"Lab B204","description":"8-channel USB logic analyzer"}
+> {"name":"Evidence Logic Analyzer 1796598202140","category":"electronics","lab_location":"Lab B204","description":"8-channel USB logic analyzer"}
 < 403 Forbidden
 < content-type: application/json; charset=utf-8
 < x-content-type-options: nosniff
@@ -57,37 +57,37 @@ PASS: 400 with field errors
 > POST /api/equipment   (as staff)
 > Content-Type: application/json
 > Cookie: lablink.sid=<session id>
-> {"name":"Evidence Logic Analyzer 1796598097166","category":"electronics","lab_location":"Lab B204","description":"8-channel USB logic analyzer"}
+> {"name":"Evidence Logic Analyzer 1796598202140","category":"electronics","lab_location":"Lab B204","description":"8-channel USB logic analyzer"}
 < 201 Created
 < content-type: application/json; charset=utf-8
-< location: /api/equipment/13
+< location: /api/equipment/14
 < x-content-type-options: nosniff
 < x-frame-options: DENY
 < referrer-policy: strict-origin-when-cross-origin
-< {"id":13,"name":"Evidence Logic Analyzer 1796598097166","category":"electronics","lab_location":"Lab B204","description":"8-channel USB logic analyzer","under_maintenance":false,"status":"available"}
+< {"id":14,"name":"Evidence Logic Analyzer 1796598202140","category":"electronics","lab_location":"Lab B204","description":"8-channel USB logic analyzer","under_maintenance":false,"status":"available"}
 
 PASS: 201 with Location
 
 ## DB check: stored row
-> SELECT id, name, category, lab_location, under_maintenance FROM equipment WHERE id = $1  [13]
-= {"id":13,"name":"Evidence Logic Analyzer 1796598097166","category":"electronics","lab_location":"Lab B204","under_maintenance":false}
+> SELECT id, name, category, lab_location, under_maintenance FROM equipment WHERE id = $1  [14]
+= {"id":14,"name":"Evidence Logic Analyzer 1796598202140","category":"electronics","lab_location":"Lab B204","under_maintenance":false}
 
 ## 6. Update (mark under maintenance)
-> PUT /api/equipment/13   (as staff)
+> PUT /api/equipment/14   (as staff)
 > Content-Type: application/json
 > Cookie: lablink.sid=<session id>
-> {"name":"Evidence Logic Analyzer 1796598097166","category":"electronics","lab_location":"Lab C010","description":"8-channel USB logic analyzer","under_maintenance":true}
+> {"name":"Evidence Logic Analyzer 1796598202140","category":"electronics","lab_location":"Lab C010","description":"8-channel USB logic analyzer","under_maintenance":true}
 < 200 OK
 < content-type: application/json; charset=utf-8
 < x-content-type-options: nosniff
 < x-frame-options: DENY
 < referrer-policy: strict-origin-when-cross-origin
-< {"id":13,"name":"Evidence Logic Analyzer 1796598097166","category":"electronics","lab_location":"Lab C010","description":"8-channel USB logic analyzer","under_maintenance":true,"status":"maintenance"}
+< {"id":14,"name":"Evidence Logic Analyzer 1796598202140","category":"electronics","lab_location":"Lab C010","description":"8-channel USB logic analyzer","under_maintenance":true,"status":"maintenance"}
 
 PASS: 200, derived status is now maintenance
 
 ## DB check: row after update
-> SELECT lab_location, under_maintenance FROM equipment WHERE id = $1  [13]
+> SELECT lab_location, under_maintenance FROM equipment WHERE id = $1  [14]
 = {"lab_location":"Lab C010","under_maintenance":true}
 
 PASS: update stored
@@ -111,7 +111,7 @@ PASS: 409: items with bookings keep their history
 PASS: not deleted
 
 ## 8. Delete the never-booked item
-> DELETE /api/equipment/13   (as staff)
+> DELETE /api/equipment/14   (as staff)
 > Cookie: lablink.sid=<session id>
 < 204 No Content
 < x-content-type-options: nosniff
@@ -121,13 +121,13 @@ PASS: not deleted
 PASS: 204 No Content
 
 ## DB check: row after delete
-> SELECT id FROM equipment WHERE id = $1  [13]
+> SELECT id FROM equipment WHERE id = $1  [14]
 = (no rows)
 
 PASS: row removed from the database
 
 ## 9. Read the deleted item
-> GET /api/equipment/13
+> GET /api/equipment/14
 < 404 Not Found
 < content-type: application/json; charset=utf-8
 < x-content-type-options: nosniff

@@ -1,5 +1,5 @@
 # Authentication and session
-# 2026-12-06T23:01:36.583Z  against http://localhost:3000
+# 2026-12-06T23:03:21.564Z  against http://localhost:3000
 
 ## 1. Missing fields
 > POST /api/login
@@ -44,7 +44,7 @@ PASS: 401 with the same message for both, so accounts cannot be guessed
 > {"email":"student@lablink.test","password":"<password>"}
 < 200 OK
 < content-type: application/json; charset=utf-8
-< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:01:36 GMT; HttpOnly; SameSite=Lax
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:03:21 GMT; HttpOnly; SameSite=Lax
 < x-content-type-options: nosniff
 < x-frame-options: DENY
 < referrer-policy: strict-origin-when-cross-origin

@@ -1,5 +1,5 @@
 # Controlled errors
-# 2026-12-06T23:01:37.203Z  against http://localhost:3000
+# 2026-12-06T23:03:22.280Z  against http://localhost:3000
 
 ## 1. Malformed JSON
 > POST /api/login
