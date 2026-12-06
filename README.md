@@ -144,6 +144,16 @@ defects in `docs/defect-log.md`, open items in `docs/open-defects.md`.
 - Demo script: [`docs/demo-script.md`](docs/demo-script.md).
 - The repository copy of the report shows names only. A private copy with student IDs and emails is built from `report/lablink-report-private.tex` and `report/private-details.tex`, which are gitignored.
 
+## Submitted version
+
+| | |
+|---|---|
+| Tag | `v1.0.0` |
+| Commit | `54530930eee46961546ac4f963b394fbfbd0446b` |
+| Date | 7 Dec 2026 |
+
+Check it with `git fetch --tags` and `git rev-parse v1.0.0^{commit}`. Both team members confirm this tag and hash before submission. (This section was added in the commit after the tag, so the tagged commit itself does not contain its own hash.)
+
 ## Milestones
 
 | Gate | Week | Status |
