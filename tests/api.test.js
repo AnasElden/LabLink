@@ -1,0 +1,230 @@
+// API tests: real Express app and SQL, run against pg-mem (an in-memory PostgreSQL emulator)
+// so they work without a PostgreSQL install. Run: npm test
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const { newDb } = require('pg-mem');
+
+const db = require('../server/db');
+const { createApp } = require('../server/app');
+const { seedUsers } = require('../db/seed');
+
+process.env.SEED_STUDENT_PASSWORD = 'test-student-pass';
+process.env.SEED_STAFF_PASSWORD = 'test-staff-pass';
+
+let server;
+let base;
+
+before(async () => {
+  const mem = newDb();
+  // pg-mem implements few built-in functions; add the ones the schema and queries use.
+  mem.public.registerFunction({ name: 'now', returns: 'timestamptz', implementation: () => new Date(), impure: true });
+  mem.public.registerFunction({ name: 'char_length', args: ['varchar'], returns: 'int', implementation: (s) => s.length });
+  mem.public.registerFunction({ name: 'char_length', args: ['text'], returns: 'int', implementation: (s) => s.length });
+  const { Pool } = mem.adapters.createPg();
+  db.setPool(new Pool());
+  // pg-mem cannot subtract timestamps, so drop only the 7-day CHECK here (real PostgreSQL keeps it).
+  // The server enforces the same rule in validation.js, and a test below covers it.
+  const schema = fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8')
+    .replace(/,\s*CHECK \(end_time - start_time <= INTERVAL '7 days'\)/, '');
+  await db.query(schema);
+  await db.query(fs.readFileSync(path.join(__dirname, '..', 'db', 'seed.sql'), 'utf8'));
+  await seedUsers();
+
+  server = createApp({ sessionSecret: 'test-secret' }).listen(0);
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+
+after(() => server.close());
+
+// Tiny client that keeps the session cookie like a browser does.
+function client() {
+  let cookie = '';
+  return async function call(method, url, body) {
+    const res = await fetch(base + url, {
+      method,
+      headers: { ...(body !== undefined && { 'Content-Type': 'application/json' }), ...(cookie && { Cookie: cookie }) },
+      body: body !== undefined ? JSON.stringify(body) : undefined
+    });
+    const set = res.headers.get('set-cookie');
+    if (set) cookie = set.split(';')[0];
+    const text = await res.text();
+    return { status: res.status, body: text ? JSON.parse(text) : null };
+  };
+}
+
+async function loggedIn(email, password) {
+  const call = client();
+  const r = await call('POST', '/api/login', { email, password });
+  assert.equal(r.status, 200, `login ${email}`);
+  return call;
+}
+
+const hours = (h) => new Date(Date.now() + h * 3600e3).toISOString();
+const validBody = (over = {}) => ({ equipment_id: 3, start_time: hours(24), end_time: hours(27), purpose: 'Measuring PWM signals', ...over });
+
+// ---------- J1 ----------
+test('J1: GET /api/equipment returns all items with derived status', async () => {
+  const r = await client()('GET', '/api/equipment');
+  assert.equal(r.status, 200);
+  assert.equal(r.body.length, 8);
+  assert.equal(r.body.find((e) => e.name === 'Analog Oscilloscope').status, 'maintenance');
+});
+
+test('J1: search + category + available filter', async () => {
+  const r = await client()('GET', '/api/equipment?search=oscilloscope&category=electronics&available=true');
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.map((e) => e.name), ['Digital Oscilloscope']);
+});
+
+test('J1: no match returns 200 with empty array', async () => {
+  const r = await client()('GET', '/api/equipment?search=zzzz');
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body, []);
+});
+
+test('J1: unknown category is 400, unknown id is 404, bad id is 400', async () => {
+  const call = client();
+  assert.equal((await call('GET', '/api/equipment?category=boats')).status, 400);
+  assert.equal((await call('GET', '/api/equipment/999')).status, 404);
+  assert.equal((await call('GET', '/api/equipment/abc')).status, 400);
+});
+
+// ---------- Auth ----------
+test('Auth: wrong password is 401 with a generic message', async () => {
+  const r = await client()('POST', '/api/login', { email: 'student@lablink.test', password: 'wrong' });
+  assert.equal(r.status, 401);
+  assert.equal(r.body.error, 'Email or password is incorrect.');
+  assert.equal(r.body.password_hash, undefined);
+});
+
+test('Auth: login response never includes the password hash', async () => {
+  const call = client();
+  const r = await call('POST', '/api/login', { email: 'student@lablink.test', password: 'test-student-pass' });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.role, 'student');
+  assert.equal('password_hash' in r.body, false);
+});
+
+// ---------- J2 ----------
+test('J2: not logged in is 401; staff creating a booking is 403', async () => {
+  assert.equal((await client()('POST', '/api/bookings', validBody())).status, 401);
+  const staff = await loggedIn('staff@lablink.test', 'test-staff-pass');
+  assert.equal((await staff('POST', '/api/bookings', validBody())).status, 403);
+});
+
+test('J2: invalid bodies are 400 with field errors and add no rows', async () => {
+  const student = await loggedIn('student@lablink.test', 'test-student-pass');
+  const count = async () => (await db.query('SELECT count(*)::int AS n FROM bookings')).rows[0].n;
+  const n0 = await count();
+
+  const missing = await student('POST', '/api/bookings', { equipment_id: 3 });
+  assert.equal(missing.status, 400);
+  assert.ok(missing.body.fields.start_time && missing.body.fields.end_time && missing.body.fields.purpose);
+
+  const backwards = await student('POST', '/api/bookings', validBody({ start_time: hours(30), end_time: hours(28) }));
+  assert.equal(backwards.status, 400);
+  assert.equal(backwards.body.fields.end_time, 'End must be after the start.');
+
+  const past = await student('POST', '/api/bookings', validBody({ start_time: hours(-5), end_time: hours(2) }));
+  assert.equal(past.body.fields.start_time, 'Start must be in the future.');
+
+  const tooLong = await student('POST', '/api/bookings', validBody({ end_time: hours(24 + 8 * 24) }));
+  assert.equal(tooLong.body.fields.end_time, 'A booking can be at most 7 days.');
+
+  const shortPurpose = await student('POST', '/api/bookings', validBody({ purpose: 'short' }));
+  assert.equal(shortPurpose.status, 400);
+
+  const noItem = await student('POST', '/api/bookings', validBody({ equipment_id: 999 }));
+  assert.equal(noItem.status, 400);
+
+  assert.equal(await count(), n0, 'no booking rows were added');
+});
+
+test('J2: valid booking is 201 and stored as Pending for that student', async () => {
+  const student = await loggedIn('student@lablink.test', 'test-student-pass');
+  const r = await student('POST', '/api/bookings', validBody());
+  assert.equal(r.status, 201);
+  assert.equal(r.body.status, 'Pending');
+  const row = (await db.query('SELECT b.status, u.email FROM bookings b JOIN users u ON u.id = b.student_id WHERE b.id = $1', [r.body.id])).rows[0];
+  assert.deepEqual(row, { status: 'Pending', email: 'student@lablink.test' });
+});
+
+test('J2 business rule: overlapping booking is 409 and adds no row', async () => {
+  const other = await loggedIn('student2@lablink.test', 'test-student-pass');
+  const before = (await db.query('SELECT count(*)::int AS n FROM bookings')).rows[0].n;
+  const r = await other('POST', '/api/bookings', validBody({ start_time: hours(26), end_time: hours(30) }));
+  assert.equal(r.status, 409);
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM bookings')).rows[0].n, before);
+
+  // touching edges is not an overlap: new booking starts exactly when the other ends
+  const edge = await other('POST', '/api/bookings', validBody({ start_time: hours(27), end_time: hours(29) }));
+  assert.equal(edge.status, 201);
+});
+
+test('J2: item under maintenance is 409', async () => {
+  const student = await loggedIn('student@lablink.test', 'test-student-pass');
+  assert.equal((await student('POST', '/api/bookings', validBody({ equipment_id: 4 }))).status, 409);
+});
+
+// ---------- J3 ----------
+test('J3: staff lists pending; student gets 403; anonymous gets 401', async () => {
+  const staff = await loggedIn('staff@lablink.test', 'test-staff-pass');
+  const student = await loggedIn('student@lablink.test', 'test-student-pass');
+  const list = await staff('GET', '/api/bookings?status=Pending');
+  assert.equal(list.status, 200);
+  assert.ok(list.body.every((b) => b.status === 'Pending'));
+  assert.equal((await student('GET', '/api/bookings?status=Pending')).status, 403);
+  assert.equal((await client()('GET', '/api/bookings?status=Pending')).status, 401);
+});
+
+test('J3: approve then return; stored row records staff and time; invalid transition is 400', async () => {
+  const staff = await loggedIn('staff@lablink.test', 'test-staff-pass');
+  const student = await loggedIn('student@lablink.test', 'test-student-pass');
+  const created = await student('POST', '/api/bookings', validBody({ equipment_id: 7 }));
+  const id = created.body.id;
+
+  assert.equal((await student('PATCH', `/api/bookings/${id}/status`, { status: 'Approved' })).status, 403);
+  assert.equal((await client()('PATCH', `/api/bookings/${id}/status`, { status: 'Approved' })).status, 401);
+
+  const approved = await staff('PATCH', `/api/bookings/${id}/status`, { status: 'Approved' });
+  assert.equal(approved.status, 200);
+  const row = (await db.query('SELECT status, decided_by, decided_at FROM bookings WHERE id = $1', [id])).rows[0];
+  assert.equal(row.status, 'Approved');
+  assert.ok(row.decided_by && row.decided_at);
+
+  assert.equal((await student('PATCH', `/api/bookings/${id}/status`, { status: 'Cancelled' })).status, 400, 'cannot cancel once approved');
+  assert.equal((await staff('PATCH', `/api/bookings/${id}/status`, { status: 'Returned' })).status, 200);
+});
+
+test('J3: reject needs a reason; Rejected -> Returned is 400', async () => {
+  const staff = await loggedIn('staff@lablink.test', 'test-staff-pass');
+  const student = await loggedIn('student@lablink.test', 'test-student-pass');
+  const id = (await student('POST', '/api/bookings', validBody({ equipment_id: 8 }))).body.id;
+
+  assert.equal((await staff('PATCH', `/api/bookings/${id}/status`, { status: 'Rejected' })).status, 400);
+  const rej = await staff('PATCH', `/api/bookings/${id}/status`, { status: 'Rejected', reason: 'Laptop reserved for exams' });
+  assert.equal(rej.status, 200);
+  assert.equal(rej.body.reject_reason, 'Laptop reserved for exams');
+  const bad = await staff('PATCH', `/api/bookings/${id}/status`, { status: 'Returned' });
+  assert.equal(bad.status, 400);
+  assert.equal((await db.query('SELECT status FROM bookings WHERE id = $1', [id])).rows[0].status, 'Rejected');
+});
+
+test('Student can cancel own pending booking but not someone else\'s', async () => {
+  const s1 = await loggedIn('student@lablink.test', 'test-student-pass');
+  const s2 = await loggedIn('student2@lablink.test', 'test-student-pass');
+  const id = (await s1('POST', '/api/bookings', validBody({ equipment_id: 5 }))).body.id;
+  assert.equal((await s2('PATCH', `/api/bookings/${id}/status`, { status: 'Cancelled' })).status, 403);
+  assert.equal((await s1('PATCH', `/api/bookings/${id}/status`, { status: 'Cancelled' })).status, 200);
+});
+
+// ---------- Controlled errors ----------
+test('Malformed JSON is 400, non-JSON body is 415, unknown API route is 404', async () => {
+  const bad = await fetch(base + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{oops' });
+  assert.equal(bad.status, 400);
+  const form = await fetch(base + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'email=a' });
+  assert.equal(form.status, 415);
+  assert.equal((await client()('GET', '/api/nothing')).status, 404);
+});
