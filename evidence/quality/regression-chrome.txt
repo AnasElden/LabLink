@@ -1,0 +1,20 @@
+LabLink browser regression | chrome 158.0.8127.108 | 2026-12-06T22:33:32.843Z | slot base 2027-03-12T09:00:00.000Z
+
+PASS  J1: catalog lists all 8 items with status badges (1259 ms)
+PASS  J1: search, category filter, available-only, and empty state (3029 ms)
+PASS  Auth: wrong password shows a generic error and stays on login (731 ms)
+PASS  Role guard: anonymous My Bookings -> login; student on staff page -> catalog (936 ms)
+PASS  J2: invalid form (end before start) shows field error, nothing sent (592 ms)
+PASS  J2: valid booking -> success message and Pending in My Bookings (1167 ms)
+PASS  J2 business rule: overlapping request is refused (409 message shown) (1334 ms)
+PASS  Stored HTML in purpose is shown as text and never runs (592 ms)
+PASS  (cont.) staff view: payload text visible, no <img> injected, no script ran (14 ms)
+PASS  J3: staff rejects with a reason; student sees Rejected and the reason (613 ms)
+PASS  J3: approve, then mark returned (639 ms)
+PASS  Student can cancel own Pending booking from My Bookings (1130 ms)
+PASS  Maintenance item shows no booking form (D-03) (536 ms)
+PASS  Logout returns to a logged-out state (598 ms)
+PASS  Phone width 375 px: no page scrolls sideways (3498 ms)
+PASS  No console errors on any page (3300 ms)
+
+16/16 passed

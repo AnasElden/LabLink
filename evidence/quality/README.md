@@ -28,3 +28,23 @@ Fixed during this step
   backgrounds darkened so white initials reach 4.5:1.
 - Landing hero: the equipment cards used `<h3>` straight after the `<h1>`. Added a hidden `<h2>Featured equipment</h2>`.
 - D-03 (see `docs/defect-log.md`): booking form shown for an item under maintenance.
+
+# M4 compatibility and regression (browser E2E)
+
+`tests/browser/regression.js` drives the real app (PostgreSQL) in a real browser: J1 search/filters/empty state,
+login error, role guards, J2 invalid form / valid booking / 409 overlap, stored HTML shown as text,
+J3 reject with reason / approve / return, student cancel, D-03 maintenance item, logout,
+375 px phone layout with no sideways scroll, and no console errors.
+
+| Browser | Version | Result | File |
+|---|---|---|---|
+| Google Chrome | 158.0.8127.108 | 16/16 pass | `regression-chrome.txt` |
+| Microsoft Edge | 158.0.4370.61 | 16/16 pass | `regression-edge.txt` |
+| Firefox / Safari | not installed | not run | open item in `docs/open-defects.md` |
+
+First Chrome run was 15/16: the "invalid form" check waited for the top alert, but field errors from the
+browser-side check appear under the field instead. The test was wrong, not the app; fixed the wait.
+
+```
+node tests/browser/regression.js chrome     # or msedge
+```
