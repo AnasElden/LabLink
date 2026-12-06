@@ -22,6 +22,8 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "pg-mem": "^3.0.14"
+    "axe-core": "^4.14.1",
+    "pg-mem": "^3.0.14",
+    "playwright-core": "^1.65.2"
   }
 }
