@@ -23,6 +23,7 @@ LabLink is one place where students see available equipment, request a booking f
 - Equipment catalog with search and filters (category, availability)
 - Booking request form with server-side validation
 - Lab staff dashboard: approve, reject, mark returned
+- Manage Equipment page for staff: add, edit and delete items (an item can only be deleted if it was never booked; otherwise it is marked under maintenance, so booking history is kept)
 - Local login with two roles: `student` and `staff`
 - Students view and cancel their own pending requests
 - Persistent storage in PostgreSQL
@@ -52,6 +53,8 @@ Only `staff` can act. Staff open Pending Requests and approve or reject (reject 
 `PATCH /api/bookings/:id/status` → `200`; student → `403`; not logged in → `401`; invalid transition (e.g. Rejected → Returned) → `400`.
 
 Allowed transitions: `Pending → Approved | Rejected | Cancelled (by owner)`, `Approved → Returned`.
+
+Staff also keep the catalog current on **Manage Equipment**: `POST /api/equipment` (201), `PUT /api/equipment/:id` (200), `DELETE /api/equipment/:id` (204, or `409` when the item has bookings).
 
 ## Tech stack
 
@@ -107,7 +110,12 @@ npm run check:keyboard -- chrome     # keyboard-only journey and focus checks
 npm run check:concurrency            # 10 simultaneous overlapping bookings -> one 201, nine 409
 ```
 
-Results are in `evidence/quality/` and `evidence/validation/`; security controls in `docs/security.md`,
+```bash
+node tests/pg/http-evidence.js        # HTTP transcripts with stored-row checks -> evidence/http/
+node tests/pg/security-evidence.js    # each security control verified -> evidence/security/
+```
+
+Results are in `evidence/http/`, `evidence/security/`, `evidence/quality/`, `evidence/validation/` and `evidence/ui/`; security controls in `docs/security.md`,
 defects in `docs/defect-log.md`, open items in `docs/open-defects.md`.
 
 ## API
@@ -123,6 +131,9 @@ defects in `docs/defect-log.md`, open items in `docs/open-defects.md`.
 | GET | `/api/bookings/mine` | logged in | 200 | 401 |
 | GET | `/api/bookings?status=` | staff | 200 | 400, 401, 403 |
 | PATCH | `/api/bookings/:id/status` | staff (Approved/Rejected/Returned), owner (Cancelled) | 200 | 400 invalid transition, 401, 403, 404 |
+| POST | `/api/equipment` | staff | 201 | 400 fields, 401, 403 |
+| PUT | `/api/equipment/:id` | staff | 200 | 400, 401, 403, 404 |
+| DELETE | `/api/equipment/:id` | staff | 204 | 400, 401, 403, 404, 409 item has bookings |
 
 ## Milestones
 

@@ -1,11 +1,14 @@
 # LabLink security: threats and controls (M4)
 
+Verified evidence for every row: [`evidence/security/`](../evidence/security/README.md) (requests, responses and
+database checks against the running app). Tests named below are in `tests/api.test.js` unless stated.
+
 Scope: the LabLink web app (Express API, static front end, PostgreSQL). Users: students and lab staff with
 accounts created by the lab. Assets: accounts and sessions, booking records, staff decisions.
 
 | # | Threat | Control in LabLink | Where | Evidence (test) |
 |---|---|---|---|---|
-| T1 | Student calls staff actions (approve, reject, return) or sees all bookings | Role checked on the server for every request: `requireLogin` (401) and `requireRole` (403) | `server/middleware/auth.js`, `routes/bookings.js` | api.test.js "J3: staff lists pending; student gets 403; anonymous gets 401", "J3: approve then return ..." |
+| T1 | Student calls staff actions (approve, reject, return, manage equipment) or sees all bookings | Role checked on the server for every request: `requireLogin` (401) and `requireRole` (403) | `server/middleware/auth.js`, `routes/bookings.js` | api.test.js "J3: staff lists pending; student gets 403; anonymous gets 401", "J3: approve then return ..." |
 | T2 | Student changes another student's booking (IDOR) | Cancel allowed only when `student_id` equals the session user | `routes/bookings.js` PATCH | "Student can cancel own pending booking but not someone else's" (403) |
 | T3 | SQL injection through search, filters or ids | Parameterised queries only (`$1`); category whitelist; ids must be positive integers; LIKE wildcards escaped | `routes/equipment.js`, `validation.js` | "Security: SQL injection in search and ids is treated as plain data" |
 | T4 | Stored XSS through booking purpose or reject reason | Data rendered with `textContent` / `el()` helper; the few `innerHTML` uses only insert whitelisted values (room names from a fixed table, category keys) | `public/js/ui.js`, `floor-map.js`, `art.js` | "Security: HTML in a booking purpose is stored and returned as plain text"; browser regression suite checks no script runs |
