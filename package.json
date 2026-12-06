@@ -12,7 +12,8 @@
     "check:a11y": "node tests/browser/a11y-scan.js",
     "check:keyboard": "node tests/browser/keyboard-check.js",
     "check:e2e": "node tests/browser/regression.js",
-    "check:concurrency": "node tests/pg/concurrency-check.js"
+    "check:concurrency": "node tests/pg/concurrency-check.js",
+    "db:demo": "node db/demo-data.js"
   },
   "engines": {
     "node": ">=20"
