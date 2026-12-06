@@ -1,0 +1,308 @@
+# T1 role checks and T2 ownership (IDOR) on every protected route
+# 2026-12-06T23:03:20.470Z  against http://localhost:3000
+
+## 1. Log in as student@lablink.test
+> POST /api/login   (as student)
+> Content-Type: application/json
+> {"email":"student@lablink.test","password":"<password>"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:03:20 GMT; HttpOnly; SameSite=Lax
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":1,"name":"Sample Student","email":"student@lablink.test","role":"student"}
+
+## 2. Log in as student2@lablink.test
+> POST /api/login   (as student2)
+> Content-Type: application/json
+> {"email":"student2@lablink.test","password":"<password>"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:03:20 GMT; HttpOnly; SameSite=Lax
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":2,"name":"Second Student","email":"student2@lablink.test","role":"student"}
+
+## 3. Log in as staff@lablink.test
+> POST /api/login   (as staff)
+> Content-Type: application/json
+> {"email":"staff@lablink.test","password":"<password>"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:03:20 GMT; HttpOnly; SameSite=Lax
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":3,"name":"Sample Staff","email":"staff@lablink.test","role":"staff"}
+
+## 4. Setup: student creates a booking
+> POST /api/bookings   (as student)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"equipment_id":7,"start_time":"2028-06-25T09:00:00.000Z","end_time":"2028-06-25T11:00:00.000Z","purpose":"Security evidence booking"}
+< 201 Created
+< content-type: application/json; charset=utf-8
+< location: /api/bookings/74
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":74,"equipment_id":7,"student_id":1,"start_time":"2028-06-25T09:00:00.000Z","end_time":"2028-06-25T11:00:00.000Z","purpose":"Security evidence booking","status":"Pending","reject_reason":null,"decided_by":null,"decided_at":null,"created_at":"2026-12-06T23:03:20.672Z","equipment_name":"DSLR Camera","student_name":"Sample Student"}
+
+## 5. GET /api/bookings/mine as anonymous
+> GET /api/bookings/mine
+< 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Please log in first."}
+
+PASS: GET /api/bookings/mine as anonymous -> 401 (expected 401)
+
+## 6. GET /api/bookings/mine as student
+> GET /api/bookings/mine   (as student)
+> Cookie: lablink.sid=<session id>
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< [{"id":74,"equipment_id":7,"student_id":1,"start_time":"2028-06-25T09:00:00.000Z","end_time":"2028-06-25T11:00:00.000Z","purpose":"Security evidence b ...(24362 bytes)
+
+PASS: GET /api/bookings/mine as student -> 200 (expected 200)
+
+## 7. GET /api/bookings/mine as staff
+> GET /api/bookings/mine   (as staff)
+> Cookie: lablink.sid=<session id>
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< []
+
+PASS: GET /api/bookings/mine as staff -> 200 (expected 200)
+
+## 8. GET /api/bookings?status=Pending as anonymous
+> GET /api/bookings?status=Pending
+< 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Please log in first."}
+
+PASS: GET /api/bookings?status=Pending as anonymous -> 401 (expected 401)
+
+## 9. GET /api/bookings?status=Pending as student
+> GET /api/bookings?status=Pending   (as student)
+> Cookie: lablink.sid=<session id>
+< 403 Forbidden
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Only lab staff can do this."}
+
+PASS: GET /api/bookings?status=Pending as student -> 403 (expected 403)
+
+## 10. GET /api/bookings?status=Pending as staff
+> GET /api/bookings?status=Pending   (as staff)
+> Cookie: lablink.sid=<session id>
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< [{"id":1,"equipment_id":3,"student_id":1,"start_time":"2026-12-09T22:00:00.000Z","end_time":"2026-12-10T01:00:00.000Z","purpose":"Persistence check: P ...(2104 bytes)
+
+PASS: GET /api/bookings?status=Pending as staff -> 200 (expected 200)
+
+## 11. POST /api/bookings as anonymous
+> POST /api/bookings
+> Content-Type: application/json
+> {"equipment_id":7,"start_time":"2028-06-25T14:00:00.000Z","end_time":"2028-06-25T15:00:00.000Z","purpose":"Matrix check booking"}
+< 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Please log in first."}
+
+PASS: POST /api/bookings as anonymous -> 401 (expected 401)
+
+## 12. POST /api/bookings as staff
+> POST /api/bookings   (as staff)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"equipment_id":7,"start_time":"2028-06-25T14:00:00.000Z","end_time":"2028-06-25T15:00:00.000Z","purpose":"Matrix check booking"}
+< 403 Forbidden
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Only students can do this."}
+
+PASS: POST /api/bookings as staff -> 403 (expected 403)
+
+## 13. PATCH /api/bookings/74/status as anonymous
+> PATCH /api/bookings/74/status
+> Content-Type: application/json
+> {"status":"Approved"}
+< 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Please log in first."}
+
+PASS: PATCH /api/bookings/74/status as anonymous -> 401 (expected 401)
+
+## 14. PATCH /api/bookings/74/status as student
+> PATCH /api/bookings/74/status   (as student)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"status":"Approved"}
+< 403 Forbidden
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Only lab staff can change a booking status."}
+
+PASS: PATCH /api/bookings/74/status as student -> 403 (expected 403)
+
+## 15. POST /api/equipment as anonymous
+> POST /api/equipment
+> Content-Type: application/json
+> {"name":"Access check item","category":"cameras","lab_location":"Media Lab"}
+< 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Please log in first."}
+
+PASS: POST /api/equipment as anonymous -> 401 (expected 401)
+
+## 16. POST /api/equipment as student
+> POST /api/equipment   (as student)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"name":"Access check item","category":"cameras","lab_location":"Media Lab"}
+< 403 Forbidden
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Only lab staff can do this."}
+
+PASS: POST /api/equipment as student -> 403 (expected 403)
+
+## 17. PUT /api/equipment/7 as anonymous
+> PUT /api/equipment/7
+> Content-Type: application/json
+> {"name":"DSLR Camera","category":"cameras","lab_location":"Media Lab","description":"Canon EOS with 18-55mm lens"}
+< 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Please log in first."}
+
+PASS: PUT /api/equipment/7 as anonymous -> 401 (expected 401)
+
+## 18. PUT /api/equipment/7 as student
+> PUT /api/equipment/7   (as student)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"name":"DSLR Camera","category":"cameras","lab_location":"Media Lab","description":"Canon EOS with 18-55mm lens"}
+< 403 Forbidden
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Only lab staff can do this."}
+
+PASS: PUT /api/equipment/7 as student -> 403 (expected 403)
+
+## 19. DELETE /api/equipment/7 as anonymous
+> DELETE /api/equipment/7
+< 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Please log in first."}
+
+PASS: DELETE /api/equipment/7 as anonymous -> 401 (expected 401)
+
+## 20. DELETE /api/equipment/7 as student
+> DELETE /api/equipment/7   (as student)
+> Cookie: lablink.sid=<session id>
+< 403 Forbidden
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Only lab staff can do this."}
+
+PASS: DELETE /api/equipment/7 as student -> 403 (expected 403)
+
+   Summary:
+   | Route | anonymous | student | staff |
+   |---|---|---|---|
+   | `GET /api/bookings/mine` | 401 | 200 | 200 |
+   | `GET /api/bookings?status=Pending` | 401 | 403 | 200 |
+   | `POST /api/bookings` | 401 | (allowed, not sent here) | 403 |
+   | `PATCH /api/bookings/:id/status` | 401 | 403 | (allowed, not sent here) |
+   | `POST /api/equipment` | 401 | 403 | (allowed, not sent here) |
+   | `PUT /api/equipment/7` | 401 | 403 | (allowed, not sent here) |
+   | `DELETE /api/equipment/7` | 401 | 403 | (allowed, not sent here) |
+
+## 21. T2: another student cancels this booking
+> PATCH /api/bookings/74/status   (as student2)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"status":"Cancelled"}
+< 403 Forbidden
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"You can only cancel your own bookings."}
+
+PASS: 403: only the owner can cancel
+
+## DB check: booking unchanged
+> SELECT id, status FROM bookings WHERE id = $1  [74]
+= {"id":74,"status":"Pending"}
+
+PASS: still Pending
+
+## 22. T2: second student lists own bookings
+> GET /api/bookings/mine   (as student2)
+> Cookie: lablink.sid=<session id>
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< [{"id":70,"equipment_id":5,"student_id":2,"start_time":"2027-08-03T15:00:00.000Z","end_time":"2027-08-03T16:00:00.000Z","purpose":"Second team, next slot","status":"Cancelled","reject_reason":null,"de ...(719 bytes)
+
+PASS: the other student's booking is not included
+
+## 23. Clean-up: owner cancels
+> PATCH /api/bookings/74/status   (as student)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"status":"Cancelled"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":74,"equipment_id":7,"student_id":1,"start_time":"2028-06-25T09:00:00.000Z","end_time":"2028-06-25T11:00:00.000Z","purpose":"Security evidence booking","status":"Cancelled","reject_reason":null,"decided_by":null,"decided_at":null,"created_at":"2026-12-06T23:03:20.672Z","equipment_name":"DSLR Camera","student_name":"Sample Student"}
+

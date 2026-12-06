@@ -1,0 +1,120 @@
+# T8 sessions, T11 headers, T12 request limits
+# 2026-12-06T23:03:21.199Z  against http://localhost:3000
+
+## 1. Login 1
+> POST /api/login
+> Content-Type: application/json
+> {"email":"student@lablink.test","password":"<password>"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:03:21 GMT; HttpOnly; SameSite=Lax
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":1,"name":"Sample Student","email":"student@lablink.test","role":"student"}
+
+## 2. Login 2 (same user)
+> POST /api/login
+> Content-Type: application/json
+> {"email":"student@lablink.test","password":"<password>"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:03:21 GMT; HttpOnly; SameSite=Lax
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":1,"name":"Sample Student","email":"student@lablink.test","role":"student"}
+
+PASS: a new session id on every login (prevents session fixation)
+
+PASS: cookie expires (8 hours)
+
+   Production (NODE_ENV=production behind HTTPS) adds Secure to the cookie: checked in the local
+   production rehearsal, docs/deploy.md ("Rehearsed locally").
+
+## 3. Headers on /landing.html
+> GET /landing.html
+< 200 OK
+< content-type: text/html; charset=UTF-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="v ...(29981 bytes)
+
+PASS: nosniff, DENY framing, no X-Powered-By
+
+## 4. Headers on /api/equipment
+> GET /api/equipment
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< [{"id":4,"name":"Analog Oscilloscope","category":"electronics","lab_location":"L ...(1404 bytes)
+
+PASS: nosniff, DENY framing, no X-Powered-By
+
+## 5. Headers on /js/api.js
+> GET /js/api.js
+< 200 OK
+< content-type: application/javascript; charset=UTF-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< // Data access for every page: thin wrappers around the LabLink REST API.
+// Fu ...(3019 bytes)
+
+PASS: nosniff, DENY framing, no X-Powered-By
+
+## 6. Headers on /health
+> GET /health
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"ok":true,"startedAt":"2026-12-06T22:54:58.684Z","pid":31556}
+
+PASS: nosniff, DENY framing, no X-Powered-By
+
+## 7. Headers on /api/nothing
+> GET /api/nothing
+< 404 Not Found
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"No such API route."}
+
+PASS: nosniff, DENY framing, no X-Powered-By
+
+## 8. Body over 10 kB
+> POST /api/login
+> Content-Type: application/json
+> {"x":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ...(20008 bytes)
+< 413 Payload Too Large
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Request body is too large."}
+
+PASS: 413
+
+## 9. Malformed JSON
+> POST /api/login
+> Content-Type: application/json
+> {"a":
+< 400 Bad Request
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Request body is not valid JSON."}
+
+PASS: 400 with a short message, no stack trace
+

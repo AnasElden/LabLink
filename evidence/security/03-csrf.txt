@@ -1,0 +1,131 @@
+# T5 cross-site request forgery
+# 2026-12-06T23:03:20.968Z  against http://localhost:3000
+
+## 1. Log in as staff@lablink.test
+> POST /api/login   (as staff)
+> Content-Type: application/json
+> {"email":"staff@lablink.test","password":"<password>"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:03:21 GMT; HttpOnly; SameSite=Lax
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":3,"name":"Sample Staff","email":"staff@lablink.test","role":"staff"}
+
+   An attacker page can make the browser send a cross-site <form> POST with the victim's cookie only
+   if SameSite allows it, and a form can only send urlencoded, multipart or text/plain bodies.
+   Both defences are checked: such bodies are refused (415) even WITH a valid staff cookie.
+
+## 2. Form-style application/x-www-form-urlencoded body with staff cookie
+> PATCH /api/bookings/1/status   (as staff)
+> Content-Type: application/x-www-form-urlencoded
+> Origin: https://evil.example
+> Cookie: lablink.sid=<session id>
+> status=Approved
+< 415 Unsupported Media Type
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Send the request body as application/json."}
+
+PASS: 415, nothing changed
+
+## 3. Form-style application/x-www-form-urlencoded POST to create equipment
+> POST /api/equipment   (as staff)
+> Content-Type: application/x-www-form-urlencoded
+> Origin: https://evil.example
+> Cookie: lablink.sid=<session id>
+> status=Approved
+< 415 Unsupported Media Type
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Send the request body as application/json."}
+
+PASS: 415, nothing created
+
+## 4. Form-style multipart/form-data body with staff cookie
+> PATCH /api/bookings/1/status   (as staff)
+> Content-Type: multipart/form-data; boundary=x
+> Origin: https://evil.example
+> Cookie: lablink.sid=<session id>
+> --x
+Content-Disposition: form-data; name="status"
+
+Approved
+--x--
+< 415 Unsupported Media Type
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Send the request body as application/json."}
+
+PASS: 415, nothing changed
+
+## 5. Form-style multipart/form-data POST to create equipment
+> POST /api/equipment   (as staff)
+> Content-Type: multipart/form-data; boundary=x
+> Origin: https://evil.example
+> Cookie: lablink.sid=<session id>
+> --x
+Content-Disposition: form-data; name="status"
+
+Approved
+--x--
+< 415 Unsupported Media Type
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Send the request body as application/json."}
+
+PASS: 415, nothing created
+
+## 6. Form-style text/plain body with staff cookie
+> PATCH /api/bookings/1/status   (as staff)
+> Content-Type: text/plain
+> Origin: https://evil.example
+> Cookie: lablink.sid=<session id>
+> {"status":"Approved"}
+< 415 Unsupported Media Type
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Send the request body as application/json."}
+
+PASS: 415, nothing changed
+
+## 7. Form-style text/plain POST to create equipment
+> POST /api/equipment   (as staff)
+> Content-Type: text/plain
+> Origin: https://evil.example
+> Cookie: lablink.sid=<session id>
+> {"status":"Approved"}
+< 415 Unsupported Media Type
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Send the request body as application/json."}
+
+PASS: 415, nothing created
+
+## 8. Cookie attributes
+> POST /api/login
+> Content-Type: application/json
+> {"email":"staff@lablink.test","password":"<password>"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:03:21 GMT; HttpOnly; SameSite=Lax
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":3,"name":"Sample Staff","email":"staff@lablink.test","role":"staff"}
+
+PASS: SameSite=Lax (not sent on cross-site POST) and HttpOnly
+

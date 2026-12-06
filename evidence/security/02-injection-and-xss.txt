@@ -1,0 +1,170 @@
+# T3 SQL injection and T4 stored XSS
+# 2026-12-06T23:03:20.725Z  against http://localhost:3000
+
+## 1. Log in as student@lablink.test
+> POST /api/login   (as student)
+> Content-Type: application/json
+> {"email":"student@lablink.test","password":"<password>"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:03:20 GMT; HttpOnly; SameSite=Lax
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":1,"name":"Sample Student","email":"student@lablink.test","role":"student"}
+
+## 2. Log in as staff@lablink.test
+> POST /api/login   (as staff)
+> Content-Type: application/json
+> {"email":"staff@lablink.test","password":"<password>"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:03:20 GMT; HttpOnly; SameSite=Lax
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":3,"name":"Sample Staff","email":"staff@lablink.test","role":"staff"}
+
+## DB check: row counts before
+> SELECT (SELECT count(*) FROM equipment)::int AS equipment, (SELECT count(*) FROM users)::int AS users  
+= {"equipment":8,"users":3}
+
+## 3. search=' OR 1=1 --
+> GET /api/equipment?search='%20OR%201%3D1%20--
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< []
+
+PASS: treated as literal text: 0 matches
+
+## 4. search='; DROP TABLE equipment; --
+> GET /api/equipment?search='%3B%20DROP%20TABLE%20equipment%3B%20--
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< []
+
+PASS: treated as literal text: 0 matches
+
+## 5. search=%
+> GET /api/equipment?search=%25
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< []
+
+PASS: treated as literal text: 0 matches
+
+## 6. search=_
+> GET /api/equipment?search=_
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< []
+
+PASS: treated as literal text: 0 matches
+
+## 7. search=\
+> GET /api/equipment?search=%5C
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< []
+
+PASS: treated as literal text: 0 matches
+
+## 8. id = 1 OR 1=1
+> GET /api/equipment/1%20OR%201%3D1
+< 400 Bad Request
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Equipment id must be a positive whole number."}
+
+PASS: 400: ids must be whole numbers
+
+## 9. category = sensors' --
+> GET /api/equipment?category=sensors'%20--
+< 400 Bad Request
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Unknown category \"sensors' --\"."}
+
+PASS: 400: category whitelist
+
+## 10. login with SQL in email
+> POST /api/login
+> Content-Type: application/json
+> {"email":"' OR '1'='1","password":"' OR '1'='1"}
+< 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Email or password is incorrect."}
+
+PASS: 401: no login bypass
+
+## DB check: row counts after
+> SELECT (SELECT count(*) FROM equipment)::int AS equipment, (SELECT count(*) FROM users)::int AS users  
+= {"equipment":8,"users":3}
+
+PASS: tables intact
+
+## 11. T4: booking purpose containing HTML/script
+> POST /api/bookings   (as student)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"equipment_id":7,"start_time":"2028-06-25T19:00:00.000Z","end_time":"2028-06-25T20:00:00.000Z","purpose":"<script>alert(1)</script><img src=x onerror=\"alert(2)\"> scope"}
+< 201 Created
+< content-type: application/json; charset=utf-8
+< location: /api/bookings/75
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":75,"equipment_id":7,"student_id":1,"start_time":"2028-06-25T19:00:00.000Z","end_time":"2028-06-25T20:00:00.000Z","purpose":"<script>alert(1)</script><img src=x onerror=\"alert(2)\"> scope","status":"Pending","reject_reason":null,"decided_by":null,"decided_at":null,"created_at":"2026-12-06T23:03:20.959Z","equipment_name":"DSLR Camera","student_name":"Sample Student"}
+
+PASS: stored and returned unchanged, as JSON (content-type application/json, nosniff)
+
+## 12. Staff list returns it as JSON text
+> GET /api/bookings?status=Pending   (as staff)
+> Cookie: lablink.sid=<session id>
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< [ ...(2142 bytes)
+
+PASS: never served as HTML
+
+   Browser side: the staff table renders purpose with textContent. tests/browser/regression.js
+   "(cont.) staff view: payload text visible, no <img> injected, no script ran" passes in Chrome and Edge
+   (evidence/quality/regression-*.txt).
+
+## 13. Clean-up: owner cancels
+> PATCH /api/bookings/75/status   (as student)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"status":"Cancelled"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":75,"equipment_id":7,"student_id":1,"start_time":"2028-06-25T19:00:00.000Z","end_time":"2028-06-25T20:00:00.000Z","purpose":"<script>alert(1)</script><img src=x onerror=\"alert(2)\"> scope","status":"Cancelled","reject_reason":null,"decided_by":null,"decided_at":null,"created_at":"2026-12-06T23:03:20.959Z","equipment_name":"DSLR Camera","student_name":"Sample Student"}
+
