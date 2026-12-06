@@ -1,0 +1,790 @@
+% LabLink final project report (CSE5531/CSE362c, Fall 2026)
+% Styled after CSE5531-CSE362c_Project_Report_Template_2026.docx.
+% Build:  tectonic lablink-report.tex            -> names only (repository copy)
+%         tectonic lablink-report-private.tex    -> with student IDs and emails (gitignored)
+% Visual design follows the MSA University thesis template (A4, 1 in margins, Latin Modern,
+% MSA/Greenwich title page, centred page numbers, lists of figures and tables); the section
+% layout follows the course report template.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1.0in,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\usepackage[english]{babel}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,longtable,array,multirow}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.multipart,fit,calc,backgrounds}
+\usepackage{needspace}
+\usepackage{adjustbox}
+\tikzset{every node/.append style={execute at begin node=\setstretch{1}}}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{tcolorbox}
+
+% ---- template colours and headings
+\definecolor{tplblue}{HTML}{1F4E79}
+\definecolor{tplgrey}{HTML}{595959}
+\definecolor{rowgrey}{HTML}{F2F5F9}
+\definecolor{okgreen}{HTML}{2E7D32}
+\definecolor{warnred}{HTML}{B3261E}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{5pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.4em}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\renewcommand{\arraystretch}{1.15}
+\AtBeginEnvironment{tabularx}{\singlespacing\small}
+\AtBeginEnvironment{longtable}{\singlespacing}
+\AtBeginEnvironment{tcolorbox}{\singlespacing}
+
+% MSA template: no header rule, page number centred in the footer
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\thepage}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\thepage}}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ev}[1]{\texttt{\small #1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ---- student lines: names only by default; the private build overrides them
+\newcommand\StudentOneLine{Anas Abduallah Mostafa Ali (Team Leader)}
+\newcommand\StudentTwoLine{Kareem Sany Zaky}
+\ifdefined\PrivateCopy \input{private-details.tex} \fi
+
+\newcommand\ReleaseTag{v1.0.0}
+
+\hypersetup{pdftitle={LabLink: Lab Equipment Booking System - Project Report},
+  pdfauthor={Anas Abduallah Mostafa Ali, Kareem Sany Zaky}}
+
+\begin{document}
+
+% =====================================================================
+% Title block (template layout)
+% =====================================================================
+\begin{titlepage}
+\begin{center}
+\vspace*{0.3cm}
+\includegraphics[width=\linewidth]{figures/msa-logo.png}
+
+\vspace{1.0cm}
+{\Large\textbf{October University for Modern Sciences \& Arts}\par}
+{\Large\textbf{Faculty of Engineering}\par}
+\vspace{0.7cm}
+{\Large\textbf{Department of Computer Systems Engineering}\par}
+\vspace{1.2cm}
+
+{\LARGE\textbf{LabLink: Lab Equipment Booking System}\par}
+\vspace{0.6cm}
+{\Large Project Report\par}
+\vspace{0.3cm}
+{\large CSE5531/CSE362c \textbar{} Web Design Concepts\par}
+{\large Lecture Group C\par}
+\vspace{1.0cm}
+
+{\large Prepared By\par}
+\vspace{0.2cm}
+{\large \StudentOneLine\par}
+{\large \StudentTwoLine\par}
+\vspace{0.8cm}
+{\large Supervised By\par}
+\vspace{0.2cm}
+{\large Dr.\ Ahmed Ayoub\par}
+
+\vfill
+{\large Fall 2026\par}
+\vspace{0.3cm}
+{\small Repository: \url{https://github.com/AnasElden/LabLink} \quad Submitted version: tag \code{\ReleaseTag}\par}
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+\begin{onehalfspace}
+\tableofcontents
+\end{onehalfspace}
+\vspace{6pt}
+{\small
+Sections 1, 2, 6, 9, 10, 11, 13 and 14 follow the course template. Sections 3, 4, 5, 7, 8 and 12 add the
+items the project rules ask for: scope and journeys, process, technologies, API and validation, data,
+quality and security tests with the diagnosis, and individual contributions.}
+\newpage
+\listoffigures
+\addcontentsline{toc}{section}{List of Figures}
+
+\section*{List of Abbreviations}
+\begin{tabular}{@{}p{2.2cm} l@{}}
+API & Application Programming Interface \\
+CRUD & Create, Read, Update, Delete \\
+CSP & Content-Security-Policy \\
+CSRF & Cross-Site Request Forgery \\
+ER & Entity--Relationship \\
+HTTP & Hypertext Transfer Protocol \\
+IDOR & Insecure Direct Object Reference \\
+JSON & JavaScript Object Notation \\
+PID & Process Identifier \\
+REST & Representational State Transfer \\
+SQL & Structured Query Language \\
+SSO & Single Sign-On \\
+WCAG & Web Content Accessibility Guidelines \\
+XSS & Cross-Site Scripting \\
+\end{tabular}
+\newpage
+\pagenumbering{arabic}
+\onehalfspacing
+
+% =====================================================================
+\section{Executive Summary}
+% =====================================================================
+Students at MSA University book lab equipment by asking the lab staff in person or over WhatsApp. They
+cannot see what is free, two students can book the same item for the same hours, and staff have no
+clear record of who has what. LabLink replaces this with one web application. Students browse the
+equipment catalog, request an item for a time slot and follow the request. Lab staff approve or reject
+requests, mark items as returned and manage the equipment list.
+
+The system is a Node.js/Express REST API with a PostgreSQL database and a front end in HTML, CSS and
+plain JavaScript. All three required journeys work end to end on stored data: browse (J1), create a
+booking (J2) and review it (J3). Equipment has full create, read, update and delete for staff. The
+central business rule (no two active bookings of one item may overlap) is enforced on the server inside
+a transaction that locks the equipment row; a real PostgreSQL test fires 10 simultaneous requests for
+the same slot and gets exactly one \code{201} and nine \code{409}, in 5 out of 5 rounds.
+
+Quality and security are backed by evidence that can be re-run: 39 automated unit and API tests, a
+20-check browser regression suite passing in Chrome~158 and Edge~158, an axe-core scan with 0
+violations on 7 pages, a keyboard-only check, 54 recorded HTTP checks for the journeys and 57 for 13
+security threats. The report also explains one insufficient-evidence case (D-02, a ``restart'' that
+was not a restart), the defects found and fixed, and what is still open.
+
+% =====================================================================
+\section{Introduction}
+% =====================================================================
+\subsection{Problem}
+Equipment such as Arduino kits, sensor packs, oscilloscopes, cameras and laptops is shared by many
+students. Today a request is a chat message. Nobody can see availability, conflicts are found only when
+two people arrive for the same kit, and the lab keeps no history of decisions.
+
+\subsection{Users}
+\begin{itemize}
+  \item \textbf{Students} who need equipment for course work and graduation projects.
+  \item \textbf{Lab staff} who own the equipment, decide on requests and track returns.
+\end{itemize}
+
+\subsection{Objectives}
+\begin{enumerate}
+  \item Show the equipment catalog with live status (Available, Booked now, Under maintenance), search and filters.
+  \item Let a logged-in student request an item for a time slot, with clear validation and no double booking.
+  \item Let staff approve, reject with a reason, and mark returned, with the decision stored.
+  \item Let staff add, edit and remove equipment safely.
+  \item Store everything in PostgreSQL so data survives a restart, and prove each behaviour with evidence.
+\end{enumerate}
+
+\subsection{Report structure}
+Section~3 fixes the scope and the three journeys. Sections~4--7 describe the process, technologies,
+design and implementation. Section~8 presents the tests, security controls and the diagnosis.
+Sections~9--14 discuss results, conclusions, future work, contributions, challenges and
+recommendations. The appendix gives the setup steps, the evidence index and the submitted version.
+
+% =====================================================================
+\section{Scope and Requirements}
+% =====================================================================
+\subsection{Included and excluded}
+\begin{tabularx}{\linewidth}{@{}L L@{}}
+\toprule
+\textbf{Included} & \textbf{Excluded} \\
+\midrule
+Equipment catalog with search, category filter and ``available only'' &
+Payments, fines and late fees \\
+Booking request form with server-side validation &
+Email or SMS notifications \\
+Staff dashboard: approve, reject with reason, mark returned &
+University single sign-on (a local login is used) \\
+Login with two roles (student, lab staff) &
+Native mobile app \\
+Students view and cancel their own pending requests &
+QR code or barcode scanning \\
+Staff equipment management (add, edit, delete, maintenance flag) &
+Production hosting (prepared, not required) \\
+Persistent storage in PostgreSQL & \\
+\bottomrule
+\end{tabularx}
+
+\subsection{The three user journeys}
+\begin{tabularx}{\linewidth}{@{}P{0.9cm} P{2.3cm} L@{}}
+\toprule
+\textbf{ID} & \textbf{Journey} & \textbf{What happens and what proves it} \\
+\midrule
+J1 & Browse or discover &
+A visitor opens the catalog, types a search term, picks a category or ``available only''. The list updates
+from state; with no match an empty state appears. Clicking a card opens the detail page with upcoming
+bookings and a floor map. \emph{Evidence:} \ev{GET /api/equipment?search=\&category=\&available=true} returns
+200 with a JSON array; screenshots of search, empty state and phone layout. \\
+\addlinespace
+J2 & Create or submit &
+A logged-in student submits start, end and purpose. The server checks required fields, that the item
+exists and is not under maintenance, start in the future, end after start, at most 7 days, purpose 10--300
+characters, and no overlap with a Pending or Approved booking. A valid request is stored as \emph{Pending}
+and answered with \code{201} and a \code{Location} header. \emph{Evidence:} 201 with the new row; 400 with
+field errors; 409 for an overlap with no row added; the row survives a verified restart. \\
+\addlinespace
+J3 & Review or update &
+Only staff can act. Staff open the Pending list and approve, reject (a reason is required) or later mark
+returned. The new status, the staff member and the time are stored, and the student sees the change in
+My Bookings. \emph{Evidence:} \code{PATCH /api/bookings/:id/status} returns 200 for staff, 403 for a student,
+401 without login and 400 for an invalid transition; the stored row before and after. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Non-functional requirements}
+\begin{itemize}
+  \item \textbf{Persistence:} all data in PostgreSQL; verified across a restart with a changed process id.
+  \item \textbf{Security:} server-side role checks, hashed passwords, parameterised SQL, safe rendering of user text.
+  \item \textbf{Accessibility:} labelled forms, keyboard use, visible focus, 0 axe violations.
+  \item \textbf{Compatibility:} Chrome and Edge on Windows, widths from 375~px to 1440~px.
+  \item \textbf{Reproducibility:} one command creates the database, schema, seed data and sample accounts.
+\end{itemize}
+
+% =====================================================================
+\section{Methodology and Process}
+% =====================================================================
+The work followed the course milestones. Each milestone ended with evidence in the repository, and each
+change was committed with a message that names the milestone or defect.
+
+\begin{tabularx}{\linewidth}{@{}P{1.1cm} L L@{}}
+\toprule
+\textbf{Stage} & \textbf{Work} & \textbf{Output} \\
+\midrule
+M0 & Scope, journeys, schema, seed data, folder structure & README scope, \code{db/schema.sql}, \code{db/seed.sql} \\
+M1 & Static pages and a shared responsive stylesheet & Six pages, interaction and state plan \\
+M2 & Front-end behaviour with a mock API; state $\rightarrow$ render pattern & Search and filters, booking form, dashboards; defect D-01 \\
+M3 & Express API, PostgreSQL, sessions, validation, API tests & 201/400/401/403/404/409 behaviour; persistence proof (D-02) \\
+M4 & Quality and security: browser regression, axe, keyboard, concurrency, constraints, threat model & Evidence folders; D-03; open-defect list \\
+M5 & Equipment CRUD, HTTP and security transcripts, report, slides, release tag & D-05; tag \code{\ReleaseTag} \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Working rules.} Every user-facing behaviour came with a test or a recorded check. A defect was
+written down with its evidence before and after the fix (\code{docs/defect-log.md}). Secrets stayed out of
+the repository: \code{.env} is ignored, \code{.env.example} holds placeholders, and the evidence recorder
+refuses to write a file that contains a password or session secret.
+
+% =====================================================================
+\section{Technologies}
+% =====================================================================
+\begin{tabularx}{\linewidth}{@{}P{3.2cm} P{3.6cm} L@{}}
+\toprule
+\textbf{Layer} & \textbf{Choice} & \textbf{Why} \\
+\midrule
+Front end & HTML5, CSS3, plain JavaScript (ES modules, \code{fetch}) & Required by the course; no framework hides the DOM or state handling. \\
+3D landing graphic & Three.js 0.187 & Decorative hero only; served from \code{node\_modules}, no CDN. \\
+Server & Node.js $\geq$20, Express 4.22 & Small, well known, easy middleware for auth and validation. \\
+Database & PostgreSQL & Relational data with constraints, transactions and row locks for the overlap rule. \\
+Driver & \code{pg} 8.23 & Parameterised queries and a connection pool. \\
+Sessions & \code{express-session} + \code{connect-pg-simple} & Server-side sessions stored in PostgreSQL, so logins survive a restart. \\
+Passwords & \code{bcryptjs} (cost 10) & Salted hashes; plain passwords are never stored. \\
+Tests & \code{node:test}, \code{pg-mem} & Fast API tests on an in-memory PostgreSQL emulation. \\
+Browser checks & \code{playwright-core}, \code{axe-core} & Drive the installed Chrome and Edge; accessibility rules. \\
+Tooling & Git, GitHub, Tectonic (this report) & History, collaboration, reproducible PDF. \\
+\bottomrule
+\end{tabularx}
+
+% =====================================================================
+\section{System Design}
+% =====================================================================
+\subsection{Architecture}
+LabLink is a three-tier web application (Figure~\ref{fig:arch}). The browser loads static pages from the
+same Express server that serves the JSON API, so there are no cross-origin requests. Each page script keeps
+its data in a \code{state} object and redraws from it; all server calls go through one module,
+\code{public/js/api.js}.
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  box/.style={draw=tplblue, very thick, rounded corners=4pt, fill=white, align=center, inner sep=6pt},
+  layer/.style={draw=tplblue!35, rounded corners=6pt, fill=tplblue!5, inner sep=8pt},
+  arr/.style={-{Stealth[length=7pt]}, thick, color=tplblue!80!black},
+  lbl/.style={font=\sffamily\scriptsize, fill=white, inner sep=1.5pt}]
+  % browser
+  \node[box, minimum width=3.8cm] (pages) {Pages (HTML/CSS)\\[-1pt]{\scriptsize catalog, detail, login,}\\[-1pt]{\scriptsize my bookings, staff, manage}};
+  \node[box, below=0.5cm of pages, minimum width=3.8cm] (js) {Page scripts\\[-1pt]{\scriptsize event $\rightarrow$ state $\rightarrow$ render}};
+  \node[box, below=0.5cm of js, minimum width=3.8cm] (api) {\code{api.js} (fetch)\\[-1pt]{\scriptsize JSON, cookie session}};
+  \draw[arr] (pages) -- (js); \draw[arr] (js) -- (api);
+  \begin{scope}[on background layer]\node[layer, fit=(pages)(js)(api), label={[font=\sffamily\bfseries\color{tplblue}]above:Browser}] (bl) {};\end{scope}
+  % server
+  \node[box, right=2.4cm of pages, minimum width=4.3cm] (mw) {Middleware\\[-1pt]{\scriptsize security headers, JSON guard (415),}\\[-1pt]{\scriptsize body limit, session, static files}};
+  \node[box, below=0.5cm of mw, minimum width=4.3cm] (routes) {Routes\\[-1pt]{\scriptsize auth, equipment, bookings}\\[-1pt]{\scriptsize \code{requireLogin}/\code{requireRole}}};
+  \node[box, below=0.5cm of routes, minimum width=4.3cm] (val) {\code{validation.js}\\[-1pt]{\scriptsize field rules, status transitions}};
+  \draw[arr] (mw) -- (routes); \draw[arr] (routes) -- (val);
+  \begin{scope}[on background layer]\node[layer, fit=(mw)(routes)(val), label={[font=\sffamily\bfseries\color{tplblue}]above:Node.js / Express}] (sl) {};\end{scope}
+  % db
+  \node[box, right=2.0cm of routes, minimum width=3.3cm] (db) {PostgreSQL\\[-1pt]{\scriptsize users, equipment,}\\[-1pt]{\scriptsize bookings, sessions}\\[-1pt]{\scriptsize CHECK + FK constraints}};
+  \begin{scope}[on background layer]\node[layer, fit=(db), label={[font=\sffamily\bfseries\color{tplblue}]above:Data}] {};\end{scope}
+  \draw[arr] (api.east) -- node[lbl, above, pos=0.5]{HTTP / JSON} (api.east -| sl.west);
+  \draw[arr] (sl.west |- pages.east) -- node[lbl, above]{HTML, CSS, JS} (pages.east);
+  \draw[arr] (routes.east) -- node[lbl, above]{SQL (\$1)} (db.west);
+  \draw[arr, dashed] (db.south) |- node[lbl, pos=0.75, below]{transaction, \code{FOR UPDATE}} (val.east);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{System structure: one Express server serves the pages and the REST API; PostgreSQL holds all data and sessions.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Request flow for a booking (J2)}
+\begin{enumerate}
+  \item The form script checks the fields locally and shows errors next to each field; nothing is sent while errors remain.
+  \item \code{POST /api/bookings} passes the JSON guard, the session check and \code{requireRole('student')}.
+  \item \code{validateBooking()} checks every field again on the server and returns all field errors at once (400).
+  \item In one transaction the server locks the equipment row (\code{SELECT \ldots{} FOR UPDATE}), refuses an item under
+        maintenance or an overlapping Pending/Approved booking (409), and inserts the row as \emph{Pending}.
+  \item The response is \code{201} with the new booking and a \code{Location} header; the page shows ``Booking \#$n$ sent''.
+\end{enumerate}
+
+\subsection{Booking status model (J3)}
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[font=\sffamily\small,
+  st/.style={draw=tplblue, very thick, rounded corners=9pt, minimum width=2.3cm, minimum height=0.8cm, fill=white},
+  arr/.style={-{Stealth[length=7pt]}, thick, color=tplblue!80!black},
+  lbl/.style={font=\sffamily\scriptsize, fill=white, inner sep=1.5pt, align=center}]
+  \node[st, fill=yellow!15] (p) {Pending};
+  \node[st, right=2.8cm of p, fill=green!10] (a) {Approved};
+  \node[st, right=2.8cm of a, fill=tplblue!8] (r) {Returned};
+  \node[st, below=1.0cm of a, fill=red!8] (rj) {Rejected};
+  \node[st, below=1.0cm of p, fill=gray!12] (c) {Cancelled};
+  \draw[arr] (p) -- node[lbl, above]{staff approves} (a);
+  \draw[arr] (a) -- node[lbl, above]{staff marks returned} (r);
+  \draw[arr] (p.south east) -- node[lbl, sloped, above]{staff rejects + reason} (rj.west);
+  \draw[arr] (p) -- node[lbl, right]{owner cancels} (c);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Allowed status changes. Any other change (for example Rejected $\rightarrow$ Returned) is refused with 400.}
+\label{fig:states}
+\end{figure}
+
+\subsection{Design decisions}
+\begin{tabularx}{\linewidth}{@{}P{4.3cm} L@{}}
+\toprule
+\textbf{Decision} & \textbf{Reason and trade-off} \\
+\midrule
+Server-side sessions in PostgreSQL, not JWT & Logout really ends the session and logins survive a restart. Costs one table and a query per request. \\
+Row lock on the equipment item for the overlap rule & Two requests at the same moment cannot both pass the check. Requests for one item are serialised, which is fine at lab scale. \\
+Overlap rule also guarded by CHECK constraints, not an exclusion constraint & Keeps the schema portable to \code{pg-mem} for tests. A direct SQL insert could still overlap (open item O-05). \\
+Equipment delete only when never booked & Keeps booking history intact. Staff mark worn-out items ``under maintenance'' instead. \\
+JSON-only for changing requests (415 otherwise) & A plain cross-site HTML form cannot send JSON, which blocks CSRF together with \code{SameSite=Lax}. \\
+State $\rightarrow$ render in every page script & One place decides what the page shows, so loading, empty, error and success states are consistent. \\
+Same origin for pages and API & No CORS configuration, cookies work without extra flags. \\
+User text rendered with \code{textContent} & Stored HTML in a purpose or reason is shown as text and never runs. \\
+\bottomrule
+\end{tabularx}
+
+% =====================================================================
+\section{Implementation}
+% =====================================================================
+\subsection{Project structure}
+\begin{tabularx}{\linewidth}{@{}P{4.5cm} L@{}}
+\toprule
+\code{server/app.js} & App factory: headers, JSON guard, body limit, sessions, static files, routes, error handler. \\
+\code{server/routes/} & \code{auth.js}, \code{equipment.js}, \code{bookings.js}. \\
+\code{server/middleware/} & \code{auth.js} (login and role guards), \code{login-limit.js}. \\
+\code{server/validation.js} & Booking and equipment field rules, status transitions. \\
+\code{public/} & Seven pages, \code{css/styles.css}, page scripts in \code{js/}. \\
+\code{db/} & \code{schema.sql}, \code{seed.sql}, \code{setup.js}, \code{demo-data.js}. \\
+\code{tests/} & API and unit tests, \code{browser/} checks, \code{pg/} real-PostgreSQL checks and evidence scripts. \\
+\code{docs/}, \code{evidence/} & Security, defects, state plan, deploy guide; evidence by type. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{REST API}
+All responses are JSON. Errors have the form \code{\{"error": "...", "fields": \{...\}\}}, where
+\code{fields} appears only for validation errors.
+
+{\small
+\begin{longtable}{@{}P{1.25cm} P{4.7cm} P{2.6cm} P{0.8cm} P{4.2cm}@{}}
+\toprule
+\textbf{Method} & \textbf{Route} & \textbf{Who} & \textbf{OK} & \textbf{Errors} \\
+\midrule
+\endhead
+GET & \code{/api/equipment?search=}\newline\code{\&category=\&available=true} & anyone & 200 & 400 bad category \\
+GET & \code{/api/equipment/:id} & anyone & 200 & 400, 404 \\
+POST & \code{/api/login} & anyone & 200 & 400, 401, 429 too many attempts \\
+POST & \code{/api/logout} & logged in & 204 & \\
+GET & \code{/api/me} & logged in & 200 & 401 \\
+POST & \code{/api/bookings} & student & 201 & 400 fields, 401, 403, 409 overlap or maintenance \\
+GET & \code{/api/bookings/mine} & logged in & 200 & 401 \\
+GET & \code{/api/bookings?status=} & staff & 200 & 400, 401, 403 \\
+PATCH & \code{/api/bookings/:id/status} & staff; owner for Cancelled & 200 & 400 invalid transition, 401, 403, 404 \\
+POST & \code{/api/equipment} & staff & 201 & 400 fields, 401, 403 \\
+PUT & \code{/api/equipment/:id} & staff & 200 & 400, 401, 403, 404 \\
+DELETE & \code{/api/equipment/:id} & staff & 204 & 400, 401, 403, 404, 409 has bookings \\
+\bottomrule
+\end{longtable}}
+
+\subsection{Validation}
+Validation runs twice: in the browser for quick feedback, and on the server, which is the one that counts.
+The server collects every field error and returns them together, so the form can mark each field.
+
+\begin{tabularx}{\linewidth}{@{}P{3.5cm} L P{1.9cm}@{}}
+\toprule
+\textbf{Field} & \textbf{Rule} & \textbf{Status} \\
+\midrule
+\code{equipment\_id} & Positive integer of an existing item & 400, 404 \\
+\code{start\_time} & Valid date-time, in the future & 400 \\
+\code{end\_time} & After the start; booking at most 7 days & 400 \\
+\code{purpose} & Text, 10--300 characters after trimming & 400 \\
+Item state & Not under maintenance; no overlapping Pending/Approved booking & 409 \\
+\code{status} change & Only the transitions in Figure~\ref{fig:states}; reject needs a reason & 400 \\
+Equipment \code{name}, \code{lab\_location} & Text, 2--100 characters & 400 \\
+Equipment \code{category} & One of the fixed categories (whitelist) & 400 \\
+\code{under\_maintenance} & Boolean & 400 \\
+Request format & \code{application/json} for POST/PUT/PATCH; body $\leq$10~kB; valid JSON & 415, 413, 400 \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Data}
+Figure~\ref{fig:er} shows the schema. Constraints in the database repeat the most important rules, so bad
+rows are refused even if they do not come through the API (tested in \ev{db-constraints-real-postgres.txt}
+in \ev{evidence/validation/}).
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[font=\sffamily\scriptsize,
+  ent/.style={rectangle split, rectangle split parts=2, draw=tplblue, very thick, rounded corners=3pt,
+     rectangle split part fill={tplblue!85, white}, align=left, inner sep=4pt, text width=4.3cm},
+  rel/.style={thick, color=tplblue!80!black}]
+  \node[ent] (u) {\textcolor{white}{\textbf{users}}
+    \nodepart{two} \textbf{id} serial PK\\ name varchar(100)\\ email varchar(150) UNIQUE\\ password\_hash text (bcrypt)\\ role: student $\mid$ staff\\ created\_at};
+  \node[ent, right=1.3cm of u] (b) {\textcolor{white}{\textbf{bookings}}
+    \nodepart{two} \textbf{id} serial PK\\ equipment\_id FK $\rightarrow$ equipment\\ student\_id FK $\rightarrow$ users\\ start\_time, end\_time timestamptz\\ purpose varchar(300), 10--300\\ status (5 values), reject\_reason\\ decided\_by FK $\rightarrow$ users\\ decided\_at\\ CHECK end $>$ start, $\leq$ 7 days};
+  \node[ent, right=1.3cm of b] (e) {\textcolor{white}{\textbf{equipment}}
+    \nodepart{two} \textbf{id} serial PK\\ name varchar(100)\\ category varchar(50)\\ lab\_location varchar(100)\\ description text\\ under\_maintenance boolean};
+  \draw[rel] (u.east) ++(0,0.25) -- node[above, font=\sffamily\tiny]{1 \quad requests \quad n} ($(b.west)+(0,0.25)$);
+  \draw[rel, dashed] (u.east) ++(0,-0.35) -- node[below, font=\sffamily\tiny]{1 \quad decides \quad n} ($(b.west)+(0,-0.35)$);
+  \draw[rel] (e.west) -- node[above, font=\sffamily\tiny]{1 \quad booked in \quad n} (b.east);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Data model. A fourth table, \code{sessions}, is created by \code{connect-pg-simple}.}
+\label{fig:er}
+\end{figure}
+
+\textbf{Reproducible data.} \code{npm run db:setup} creates the database if it is missing, loads
+\code{schema.sql} and \code{seed.sql} (8 equipment items) and creates three sample accounts whose
+passwords come from \code{.env}. \code{npm run db:demo} adds 8 realistic bookings relative to today
+(approved, pending, returned, one rejected with a reason) for demonstrations; it refuses to run if
+bookings already exist.
+
+\subsection{User interface}
+Figures~\ref{fig:j1}--\ref{fig:manage} show the main screens, taken from the demo database.
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=5.4cm]{figures/catalog-search.png}\hfill
+\includegraphics[height=5.4cm,width=0.43\linewidth,keepaspectratio]{figures/catalog-empty.png}
+\caption{J1: catalog filtered by a search term and category (left) and the empty state (right).}
+\label{fig:j1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\linewidth]{figures/booking-form-errors.png}\\[6pt]
+\includegraphics[width=0.66\linewidth]{figures/my-bookings.png}
+\caption{J2: booking form with field errors (top) and the student's My Bookings list (bottom).}
+\label{fig:j2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\linewidth]{figures/staff-dashboard.png}\\[6pt]
+\includegraphics[width=0.66\linewidth]{figures/staff-reject-dialog.png}
+\caption{J3: staff dashboard with pending requests (top) and the reject dialog that requires a reason (bottom).}
+\label{fig:j3}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=6.8cm]{figures/manage-equipment.png}\hfill
+\includegraphics[height=6.8cm]{figures/catalog-phone.png}
+\caption{Staff equipment management (left) and the catalog at 375~px phone width (right).}
+\label{fig:manage}
+\end{figure}
+
+% =====================================================================
+\Needspace{14\baselineskip}
+\section{Testing, Quality and Security}
+% =====================================================================
+\subsection{Test summary}
+\begin{tabularx}{\linewidth}{@{}P{4.3cm} L P{2.4cm}@{}}
+\toprule
+\textbf{Suite} & \textbf{What it covers} & \textbf{Result} \\
+\midrule
+\code{npm test} (unit + API) & Validation boundaries, status transitions, login limiter; every API route with positive and negative cases, roles, stored rows & \textcolor{okgreen}{\textbf{39/39 pass}} \\
+Browser regression (\code{npm run check:regression}) & J1--J3 in a real browser, roles, XSS display, cancel, equipment CRUD, logout, phone width, console errors & \textcolor{okgreen}{\textbf{20/20}} Chrome 158, Edge 158 \\
+Accessibility (axe-core) & 7 pages, WCAG rules; undecidable contrast listed for manual review & \textcolor{okgreen}{\textbf{0 violations}} \\
+Keyboard-only check & Focus order, visible focus, student journey by keyboard & \textcolor{okgreen}{\textbf{Pass}} \\
+Concurrency (real PostgreSQL) & 10 simultaneous requests for one slot, 5 rounds & \textcolor{okgreen}{\textbf{1$\times$201 + 9$\times$409}} each round \\
+Database constraints & Invalid rows inserted directly by SQL & \textcolor{okgreen}{\textbf{All refused}} \\
+Persistence & Booking still present after a restart with a new process id & \textcolor{okgreen}{\textbf{Pass}} \\
+HTTP evidence & J1, auth, J2, J3, equipment CRUD, controlled errors & \textcolor{okgreen}{\textbf{54 checks pass}} \\
+Security evidence & Threats T1--T13 against the running app & \textcolor{okgreen}{\textbf{57 checks pass}} \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Positive, negative and business-rule tests}
+\begin{tabularx}{\linewidth}{@{}P{2.2cm} L P{3.3cm}@{}}
+\toprule
+\textbf{Kind} & \textbf{Example} & \textbf{Expected} \\
+\midrule
+Positive & Student books a free slot with a valid purpose & 201, row Pending \\
+Positive & Staff approves, then marks returned & 200, \code{decided\_by} stored \\
+Negative & End before start; purpose of 5 characters; missing fields & 400 with field errors \\
+Negative & Student calls \code{PATCH} status; no session & 403; 401 \\
+Negative & Rejected $\rightarrow$ Returned & 400 \\
+Business rule & Booking that partly overlaps, lies inside, or encloses a Pending one & 409, no row added \\
+Business rule & Booking that starts exactly when another ends & 201 (touching is allowed) \\
+Business rule & Delete an item with past bookings & 409, item kept \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Compatibility and accessibility}
+The regression suite drives the installed Chrome~158 and Edge~158 through Playwright and passes 20/20 in
+both. Layout was checked from 375~px to 1440~px with no sideways scrolling. Forms use real
+\code{<label>} elements, errors are linked with \code{aria-describedby}, alerts use \code{role="alert"},
+and dialogs are native \code{<dialog>} elements. Firefox and Safari were not available on the test machine
+(open item O-01).
+
+\subsection{Security: threats, controls and evidence}
+{\small
+\begin{longtable}{@{}P{0.7cm} P{3.4cm} P{6.6cm} P{2.6cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Threat} & \textbf{Control} & \textbf{Evidence} \\
+\midrule
+\endhead
+T1 & Student uses staff actions & Role checked on the server for every request (401/403) & \ev{security/01} \\
+T2 & Student changes another student's booking & Cancel only when \code{student\_id} is the session user & \ev{security/01} \\
+T3 & SQL injection & Parameterised queries only; category whitelist; integer ids; LIKE wildcards escaped & \ev{security/02} \\
+T4 & Stored XSS & User text rendered with \code{textContent}; \code{innerHTML} only for fixed values & \ev{security/02} \\
+T5 & Cross-site request forgery & JSON-only changes (415 otherwise); cookie \code{SameSite=Lax} & \ev{security/03} \\
+T6 & Password guessing & Same message for wrong email or password; 5 failures per email+IP in 15 min $\rightarrow$ 429 & \ev{security/04} \\
+T7 & Password leak & bcrypt hashes; hash never returned; seed passwords from \code{.env} & \ev{security/04} \\
+T8 & Session theft or fixation & New session id at login; \code{HttpOnly}, \code{SameSite}, \code{Secure} in production; 8~h; logout destroys & \ev{security/05} \\
+T9 & Double booking by a race & Transaction + \code{SELECT \ldots{} FOR UPDATE} & \ev{validation/}\newline\ev{concurrency} \\
+T10 & Bad rows past the API & CHECK constraints and foreign keys & \ev{validation/}\newline\ev{db-constraints} \\
+T11 & Clickjacking, sniffing, leaks & \code{X-Frame-Options: DENY}, \code{nosniff}, Referrer-Policy, generic 500 messages & \ev{security/05} \\
+T12 & Large or malformed bodies & 10~kB limit (413); bad JSON 400 & \ev{security/05} \\
+T13 & Secrets in the repository & \code{.env} ignored; placeholders only; recorder refuses secrets & \ev{security/06} \\
+\bottomrule
+\end{longtable}}
+
+\subsection{Regression checks}
+After each fix the full suite was run again in both browsers, and the result files in
+\ev{evidence/quality/} were regenerated. Every defect in the log has a check that would catch it again:
+D-01 by the detail-page layout check, D-03 by ``maintenance item shows no booking form'', D-05 by the
+axe scan, which now lists undecidable contrast items for review.
+
+\subsection{Insufficient-evidence diagnosis (D-02)}
+\begin{tcolorbox}[colback=tplblue!4, colframe=tplblue, boxrule=0.8pt, arc=3pt, left=6pt, right=6pt,
+  title={\sffamily\bfseries D-02: a restart ``proof'' that did not prove a restart}, fonttitle=\color{white}]
+\textbf{Claim tested.} Booking \#1 survives a server restart because it is stored in PostgreSQL.
+
+\textbf{First evidence.} The server was stopped through the tool that started \code{npm start}, started again,
+and \code{/health} answered with booking \#1 still listed. It looked like a pass.
+
+\textbf{Why it was insufficient.} \code{/health} returned only \code{\{"ok":true\}}, so an answer could come from
+the old process as easily as from a new one. A check between ``stop'' and ``start'' showed \code{/health}
+still answering: on Windows, stopping \code{npm} had left its \code{node} child (PID 14912) running on port
+3000. Nothing had been restarted, so the check could not tell ``data is persisted'' from ``nothing changed''.
+
+\textbf{Diagnosis.} \code{netstat -ano} gave the PID on port 3000; the process was killed by PID;
+\code{/health} was confirmed down; the server was started again and the booking checked.
+
+\textbf{Root cause.} Evidence that could not fail: it did not identify which process answered.
+
+\textbf{Fix.} The server logs its PID and start time, and \code{/health} reports \code{startedAt} (and \code{pid}
+outside production). The restart procedure now requires \code{/health} to be down before starting again.
+\emph{After:} PID 37984 stopped, PID 43996 answering with a new \code{startedAt}, booking \#1 still present
+(\ev{evidence/validation/restart-proof-with-pid.txt}).
+\end{tcolorbox}
+
+\subsection{Defect log}
+\begin{tabularx}{\linewidth}{@{}P{1.0cm} L L@{}}
+\toprule
+\textbf{ID} & \textbf{Defect and cause} & \textbf{Fix and evidence} \\
+\midrule
+D-01 & Detail facts stacked instead of label/value columns: a CSS selector did not match the markup & Selector fixed; before/after screenshots \\
+D-02 & Restart proof did not prove a restart (above) & PID and \code{startedAt}; new restart proof \\
+D-03 & Booking form offered for an item under maintenance; the server already refused it with 409 & Form hidden with an explanation; keyboard and regression checks \\
+N-01 & ``Logged out right after login'' in production mode & Not a defect: the quick test client sent the next request before reading the whole reply; 0/200 failures with a real client \\
+D-05 & Logged-out ``Log in'' link white on the white header: an inline colour left from the old dark header. axe put it under ``needs review'', which the scan did not print & Uses the button style; the scan now lists review items \\
+\bottomrule
+\end{tabularx}
+
+Three defects in the test scripts themselves were also found and fixed (a clean-up that used the wrong id,
+a row lookup that matched \#7 inside \#70, and checks that raced a list reload). They are recorded in the defect log
+(\code{docs/defect-log.md}) because a wrong test can hide a real defect.
+
+% =====================================================================
+\section{Results and Discussion}
+% =====================================================================
+All objectives from Section~2 were met. The three journeys work on stored data in Chrome and Edge,
+equipment has full CRUD, and each required behaviour has a test or a recorded transcript that anyone can
+re-run with the commands in the appendix.
+
+\textbf{What worked well.} Putting the overlap rule inside a transaction with a row lock was the most
+important decision: the concurrency test shows it holds under real parallel load, which a simple ``check
+then insert'' would not. Writing evidence with scripts instead of screenshots made it cheap to regenerate
+after each change and kept the files consistent. The state $\rightarrow$ render pattern made the
+loading, empty and error states easy to get right on every page.
+
+\textbf{What the evidence taught us.} Two defects (D-02 and D-05) passed a check that looked convincing.
+In both cases the check could not fail: \code{/health} did not identify the process, and the accessibility
+scan printed only violations. The lesson we applied afterwards was to ask, for each check, ``what result
+would this show if the claim were false?''
+
+\textbf{Limitations.}
+\begin{itemize}
+  \item Tested only in Chromium-based browsers (Chrome, Edge); no Firefox, Safari or screen-reader pass yet.
+  \item No Content-Security-Policy header, because the landing page uses an inline module script.
+  \item The login limiter is kept in memory, so it resets on restart and is per process.
+  \item The overlap rule lives in the API; the database has no exclusion constraint for it.
+  \item Times are shown in the browser's time zone without a label.
+  \item No password reset or email notifications (out of scope).
+  \item The app was prepared for hosting on Render but is run locally for the submission.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusion}
+% =====================================================================
+LabLink gives students one place to see equipment and request it, and gives lab staff a clear queue and a
+history of decisions. The system meets the course requirements: three journeys on persistent data, full
+CRUD for equipment, server-side validation with clear errors, a business rule that holds under
+concurrency, documented security controls with evidence, accessibility and compatibility checks, a
+diagnosed insufficient-evidence case, and a reproducible setup. The open items are known, small and
+listed with next actions.
+
+% =====================================================================
+\section{Future Work}
+% =====================================================================
+\begin{enumerate}
+  \item Add a PostgreSQL exclusion constraint (\code{btree\_gist} on equipment and time range) so the overlap rule also holds for direct SQL.
+  \item Move the inline landing script to a file and add a strict Content-Security-Policy.
+  \item Run the browser suite in Firefox and WebKit, and do an NVDA screen-reader pass.
+  \item Add continuous integration (GitHub Actions with a PostgreSQL service) for the API and browser suites.
+  \item Store login attempts in PostgreSQL for multi-instance hosting; deploy on Render.
+  \item Email notices on approve or reject, password reset, and showing ``Cairo time'' next to times.
+  \item QR codes on equipment for check-out and return at the lab desk.
+\end{enumerate}
+
+% =====================================================================
+\section{Individual Contributions}
+% =====================================================================
+\subsection*{Anas Abduallah Mostafa Ali (Team Leader)}
+Every commit in the repository history is by Anas. Work by area:
+\begin{itemize}
+  \item \textbf{Planning:} scope, journeys, schema and seed data (M0); interaction and state plan (M1).
+  \item \textbf{Front end:} all pages and the stylesheet; catalog search and filters, booking form, My Bookings,
+        staff dashboard, Manage Equipment; landing page with the 3D hero; responsive layout.
+  \item \textbf{Back end:} Express app, REST API, validation, sessions in PostgreSQL, role guards, overlap rule
+        with row locking, equipment CRUD, login limiter, security headers, setup and demo-data scripts.
+  \item \textbf{Quality and security:} unit and API tests, browser regression, accessibility and keyboard
+        checks, concurrency and constraint checks, threat model, HTTP and security evidence, defect log and
+        the D-02 diagnosis.
+  \item \textbf{Delivery:} README, deployment preparation (Render), this report, slides and demo script, release tag.
+\end{itemize}
+
+\subsection*{Kareem Sany Zaky}
+\begin{tcolorbox}[colback=warnred!5, colframe=warnred, boxrule=0.8pt, arc=3pt]
+\textbf{To be completed by Kareem before submission.} The repository history does not show commits from
+Kareem, so this report does not describe his work on his behalf. He should list here what he did (for
+example reviews, testing on other machines, the presentation), with any evidence. Open items O-01, O-05
+and O-06 are assigned to him in \code{docs/open-defects.md}.
+\end{tcolorbox}
+
+% =====================================================================
+\section{Challenges and Solutions}
+% =====================================================================
+\begin{tabularx}{\linewidth}{@{}P{4.6cm} L@{}}
+\toprule
+\textbf{Challenge} & \textbf{Solution} \\
+\midrule
+Two students booking the same slot at the same moment & Transaction with \code{SELECT \ldots{} FOR UPDATE} on the equipment row; proven with 10 parallel requests. \\
+Proving persistence across a restart (D-02) & Identify the process: PID and \code{startedAt} in \code{/health}; confirm the server is down before restarting. \\
+Logout and DELETE refused by the JSON guard (415) & Decide by the \code{Content-Type} header, and allow requests with no body. \\
+The in-memory test database (\code{pg-mem}) ignores \code{count(*) FILTER (\ldots)} & Rewrote the query with \code{SUM(CASE \ldots)}, which gives the same result in both; verified on real PostgreSQL. \\
+A password appeared in an evidence draft through an unmasked SQL parameter & Mask parameters and rows, and make the recorder refuse to save any file that contains a secret. Caught before any commit. \\
+Flaky browser checks (login limit, redirects, list reloads) & Unique data per run and waits for the real end state instead of fixed delays. \\
+Manage Equipment table overflowing at laptop widths & Narrower form column and a later two-column breakpoint (1180~px); checked from 375 to 1440~px. \\
+\bottomrule
+\end{tabularx}
+
+% =====================================================================
+\section{Recommendations}
+% =====================================================================
+\begin{itemize}
+  \item \textbf{For the lab:} start with a one-semester pilot in one lab, with staff accounts created by the
+        lab supervisor and the equipment list entered through Manage Equipment.
+  \item \textbf{For deployment:} use managed PostgreSQL with SSL, \code{NODE\_ENV=production}, new strong
+        passwords for the sample accounts, and run the regression suite against the hosted URL.
+  \item \textbf{For future teams:} write evidence as scripts from the first milestone, keep business rules
+        on the server inside transactions, and for every check ask what it would show if the claim were false.
+\end{itemize}
+
+% =====================================================================
+\appendix
+\section*{Appendix}
+\addcontentsline{toc}{section}{Appendix}
+\renewcommand{\thesubsection}{A.\arabic{subsection}}
+
+\subsection{Setup and run (tested on Windows 11, Node 26, PostgreSQL 16)}
+Prerequisites: Node.js 20 or newer, PostgreSQL 15 or newer, Git. Full steps are in \code{README.md}.
+\begin{enumerate}
+  \item \code{git clone https://github.com/AnasElden/LabLink.git} and \code{cd LabLink}
+  \item \code{npm install}
+  \item Copy \code{.env.example} to \code{.env}; set \code{DATABASE\_URL}, \code{SESSION\_SECRET} and the sample passwords.
+  \item \code{npm run db:setup} \quad (database, schema, 8 items, 3 sample accounts)
+  \item Optional: \code{npm run db:demo} \quad (8 demo bookings)
+  \item \code{npm start}, then open \url{http://localhost:3000}
+  \item Checks: \code{npm test}; with the server running, \code{npm run check:regression}, \code{check:a11y}, \code{check:keyboard}.
+\end{enumerate}
+
+\subsection{Evidence index}
+\begin{tabularx}{\linewidth}{@{}P{4.1cm} L@{}}
+\toprule
+\code{evidence/ui/} & Screenshots: defects before/after, Manage Equipment desktop and phone, persistence. \\
+\code{evidence/http/} & Request/response transcripts with stored-row checks: J1, auth, J2, J3, equipment CRUD, errors. \\
+\code{evidence/validation/} & Persistence and restart proof, concurrency, database constraints, N-01 session check. \\
+\code{evidence/quality/} & Regression (Chrome, Edge), axe scans, keyboard checks. \\
+\code{evidence/security/} & Transcripts for threats T1--T13. \\
+\code{docs/} & \code{security.md}, \code{defect-log.md}, \code{open-defects.md}, \code{interaction-state-plan.md}, \code{deploy.md}, \code{demo-script.md}. \\
+\bottomrule
+\end{tabularx}
+Each folder has a \code{README.md} saying what the files show and how to regenerate them.
+
+\subsection{Use of AI tools}
+An AI coding assistant (Claude Code) was used during development for drafting code, tests and
+documentation, and for reviewing. The team reviewed, ran and tested all of it; the evidence in this report
+comes from runs of the actual application.
+
+\subsection{Submitted version}
+The submitted version is the Git tag \code{\ReleaseTag} in \url{https://github.com/AnasElden/LabLink}.
+Its commit hash is recorded in the README section ``Submitted version'' and can be checked with
+\code{git rev-parse \ReleaseTag}. Both team members confirm this tag and hash before submission.
+
+\end{document}

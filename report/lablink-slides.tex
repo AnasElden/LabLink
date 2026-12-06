@@ -1,0 +1,223 @@
+% LabLink final presentation. Build: tectonic lablink-slides.tex
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\setsansfont{Calibri}
+\setmonofont{Consolas}[Scale=0.9]
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{booktabs,tabularx,array}
+
+\definecolor{tplblue}{HTML}{1F4E79}
+\definecolor{tplgrey}{HTML}{595959}
+\definecolor{okgreen}{HTML}{2E7D32}
+\definecolor{warnred}{HTML}{B3261E}
+\setbeamercolor{frametitle}{fg=tplblue}
+\setbeamercolor{title}{fg=tplblue}
+\setbeamercolor{structure}{fg=tplblue}
+\setbeamercolor{normal text}{fg=black!85}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}{\textcolor{tplblue}{\small$\blacksquare$}}
+\setbeamertemplate{footline}{\hfill{\color{tplgrey}\scriptsize LabLink \quad \insertframenumber/\inserttotalframenumber}\hspace*{1.2em}\vspace*{0.7em}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\bignum}[2]{\begin{minipage}[t]{0.23\linewidth}\centering{\fontsize{26}{28}\selectfont\bfseries\color{tplblue}#1}\\[2pt]{\small #2}\end{minipage}}
+
+\title{LabLink}
+\subtitle{Lab Equipment Booking System}
+\author{Anas Abduallah Mostafa Ali \and Kareem Sany Zaky}
+\institute{CSE5531/CSE362c Web Design Concepts \textbar{} Dr.\ Ahmed Ayoub\\MSA University \textbar{} Lecture Group C}
+\date{Fall 2026}
+
+\begin{document}
+
+\begin{frame}[plain]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/msa-logo.png}
+\vspace{0.6em}
+{\fontsize{34}{40}\selectfont\bfseries\color{tplblue}LabLink\par}
+\vspace{4pt}{\Large\color{tplblue}Lab Equipment Booking System\par}
+\vspace{1.4em}
+{\large Anas Abduallah Mostafa Ali \quad\textbar\quad Kareem Sany Zaky\par}
+\vspace{1.2em}
+{\small\color{tplgrey}CSE5531/CSE362c Web Design Concepts \textbar{} Dr.\ Ahmed Ayoub\\
+Department of Computer Systems Engineering, MSA University \textbar{} Fall 2026\par}
+\end{frame}
+
+\begin{frame}{The problem}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item Students ask for equipment in person or on WhatsApp.
+  \item Nobody can see what is free right now.
+  \item Two students can book the same kit for the same hours.
+  \item Staff keep no record of decisions or returns.
+\end{itemize}
+\column{0.44\textwidth}
+\textbf{\color{tplblue}LabLink}
+\begin{itemize}
+  \item Students: browse, request a slot, follow the status.
+  \item Staff: approve, reject with a reason, mark returned, manage the equipment list.
+  \item All data in PostgreSQL.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Three journeys}
+\begin{tabularx}{\linewidth}{@{}p{2.4cm} L@{}}
+\toprule
+\textbf{J1 Browse} & Search, category filter, ``available only'', empty state; detail page with upcoming bookings. \\
+\textbf{J2 Create} & Student requests a slot; server checks fields, 7-day limit, maintenance and overlap; \code{201} Pending. \\
+\textbf{J3 Review} & Staff approve / reject with reason / mark returned; decision stored; student sees it. \\
+\textbf{CRUD} & Staff add, edit and delete equipment; delete only if never booked (\code{409} otherwise). \\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{System structure}
+\centering
+\begin{tikzpicture}[font=\small,
+  box/.style={draw=tplblue, very thick, rounded corners=4pt, fill=white, align=center, inner sep=5pt, minimum width=3.4cm},
+  layer/.style={draw=tplblue!35, rounded corners=6pt, fill=tplblue!5, inner sep=7pt},
+  arr/.style={-{Stealth[length=6pt]}, thick, color=tplblue!80!black}]
+  \node[box] (p) {HTML / CSS pages};
+  \node[box, below=0.4cm of p] (s) {Page scripts\\{\scriptsize state $\rightarrow$ render}};
+  \node[box, below=0.4cm of s] (a) {\code{api.js} (fetch)};
+  \node[box, right=1.8cm of p] (m) {Headers, JSON guard,\\session};
+  \node[box, below=0.4cm of m] (r) {Routes + role guards};
+  \node[box, below=0.4cm of r] (v) {Validation};
+  \node[box, right=1.5cm of r, minimum width=2.8cm] (d) {PostgreSQL\\{\scriptsize 4 tables, constraints}};
+  \begin{scope}[on background layer]
+  \node[layer, fit=(p)(s)(a), label={[font=\bfseries\color{tplblue}]above:Browser}] (B) {};
+  \node[layer, fit=(m)(r)(v), label={[font=\bfseries\color{tplblue}]above:Node.js / Express}] (S) {};
+  \end{scope}
+  \draw[arr] (p)--(s); \draw[arr] (s)--(a); \draw[arr] (m)--(r); \draw[arr] (r)--(v);
+  \draw[arr] (a.east) -- node[above, font=\scriptsize]{JSON} (a.east -| S.west);
+  \draw[arr] (r) -- node[above, font=\scriptsize]{SQL \$1} (d);
+\end{tikzpicture}
+
+\vspace{6pt}
+{\small Booking: transaction + \code{SELECT \ldots{} FOR UPDATE} on the equipment row $\rightarrow$ overlap check $\rightarrow$ insert.}
+\end{frame}
+
+\begin{frame}{J1 and J2 in the app}
+\centering
+\includegraphics[width=0.485\linewidth,height=0.7\textheight,keepaspectratio]{figures/catalog-search.png}\hfill
+\includegraphics[width=0.485\linewidth,height=0.7\textheight,keepaspectratio]{figures/booking-form-errors.png}
+
+{\small Catalog with search and filter \hfill Booking form: errors shown next to each field}
+\end{frame}
+
+\begin{frame}{J3 and equipment management}
+\centering
+\includegraphics[width=0.485\linewidth,height=0.7\textheight,keepaspectratio]{figures/staff-reject-dialog.png}\hfill
+\includegraphics[width=0.485\linewidth,height=0.7\textheight,keepaspectratio]{figures/manage-equipment.png}
+
+{\small Reject needs a reason \hfill Staff add, edit and delete equipment}
+\end{frame}
+
+\begin{frame}{API and validation}
+\small
+\begin{tabularx}{\linewidth}{@{}l l l L@{}}
+\toprule
+\textbf{Request} & \textbf{Who} & \textbf{OK} & \textbf{Refused with} \\
+\midrule
+\code{GET /api/equipment} & anyone & 200 & 400 bad category \\
+\code{POST /api/bookings} & student & 201 & 400 fields, 401, 403, 409 overlap / maintenance \\
+\code{PATCH /api/bookings/:id/status} & staff & 200 & 400 bad transition, 401, 403, 404 \\
+\code{POST/PUT/DELETE /api/equipment} & staff & 201/200/204 & 400, 401, 403, 404, 409 has bookings \\
+\code{POST /api/login} & anyone & 200 & 401 generic message, 429 after 5 failures \\
+\bottomrule
+\end{tabularx}
+
+\vspace{8pt}
+Rules checked on the server: start in the future, end after start, $\leq$ 7 days, purpose 10--300
+characters, item exists and not under maintenance. Database CHECK constraints repeat them.
+\end{frame}
+
+\begin{frame}{Quality: what we can prove}
+\centering\vspace{6pt}
+\bignum{39/39}{unit + API tests}\hfill
+\bignum{20/20}{browser checks,\\Chrome and Edge}\hfill
+\bignum{0}{axe violations\\on 7 pages}\hfill
+\bignum{1 + 9}{201 + 409 for 10\\parallel requests}
+
+\vspace{18pt}
+\begin{itemize}
+  \item Positive, negative and business-rule tests (overlap, touching edges, delete with history).
+  \item Keyboard-only check; layout from 375~px to 1440~px.
+  \item 54 recorded HTTP checks for the journeys, all in \code{evidence/http/}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Security: 13 threats, 57 checks}
+\small
+\begin{columns}[T]
+\column{0.49\textwidth}
+\begin{itemize}
+  \item Role checks on the server (401 / 403); students only cancel their own.
+  \item Parameterised SQL; whitelists; integer ids.
+  \item User text shown with \code{textContent}: stored HTML never runs.
+  \item JSON-only changes + \code{SameSite} cookie against CSRF.
+\end{itemize}
+\column{0.49\textwidth}
+\begin{itemize}
+  \item bcrypt hashes; login limit (5 tries / 15 min).
+  \item New session id at login; \code{HttpOnly}, \code{Secure} in production.
+  \item Security headers; 10~kB body limit.
+  \item No secrets in Git; the evidence recorder refuses to write one.
+\end{itemize}
+\end{columns}
+\vspace{6pt}
+{\color{tplgrey}Evidence: \code{evidence/security/01--06}, threat table in \code{docs/security.md}.}
+\end{frame}
+
+\begin{frame}{Insufficient evidence: D-02}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{\color{warnred}What we believed}\\
+``Booking \#1 survived a restart, so it is stored.''
+
+\vspace{6pt}
+\textbf{\color{warnred}Why it proved nothing}\\
+\code{/health} said only \code{ok}. Stopping \code{npm} left the old \code{node} process running, so the
+old process answered all along.
+\column{0.46\textwidth}
+\textbf{\color{okgreen}Fix}\\
+\code{/health} reports \code{startedAt} and the PID; the restart procedure checks the server is down first.
+
+\vspace{6pt}
+\textbf{\color{okgreen}After}\\
+PID 37984 stopped $\rightarrow$ PID 43996 answering, booking \#1 still there.
+
+\vspace{6pt}
+{\small\color{tplgrey}Lesson: ask what the check would show if the claim were false.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Limitations and next steps}
+\begin{itemize}
+  \item Only Chrome and Edge tested; Firefox, Safari and a screen-reader pass are next.
+  \item No Content-Security-Policy yet (inline script on the landing page).
+  \item Overlap rule in the API; add a PostgreSQL exclusion constraint.
+  \item Login limiter in memory; move to the database for several instances.
+  \item No email notices or password reset (out of scope).
+  \item Ready for Render hosting; run the browser suite against the hosted URL.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Submitted version}
+\centering\vspace{1em}
+{\Large Repository: \code{github.com/AnasElden/LabLink}\par}
+\vspace{10pt}
+{\Large Tag \code{v1.0.0}\par}
+\vspace{6pt}
+{\color{tplgrey}Commit hash recorded in the README, section ``Submitted version''.\par}
+\vspace{18pt}
+\code{npm install} \quad \code{npm run db:setup} \quad \code{npm start}
+\vspace{18pt}
+
+{\Large\bfseries\color{tplblue}Thank you. Questions?}
+\end{frame}
+
+\end{document}

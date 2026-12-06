@@ -4,3 +4,14 @@ node_modules/
 .DS_Store
 Thumbs.db
 .claude/
+
+# Report: private copy with student IDs/emails, and LaTeX build files
+report/private-details.tex
+report/*-private.tex
+report/*-private.pdf
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.nav
+report/*.snm

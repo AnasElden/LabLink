@@ -88,6 +88,8 @@ Open http://localhost:3000/landing.html. Sample accounts: `student@lablink.test`
 
 > Tested on 6 Dec 2026 with Node.js 26 and PostgreSQL 16 on Windows 11. `npm run db:setup -- --reset` wipes and recreates the data.
 
+Demo data (optional): `npm run db:demo` adds 8 realistic bookings (approved, pending, returned, rejected) relative to today. It refuses to run if bookings already exist, so use it on a fresh or separate database such as `lablink_demo`.
+
 ## Deployment
 
 LabLink deploys to Render from `render.yaml` (web service + PostgreSQL). Steps, settings and the local
@@ -135,6 +137,13 @@ defects in `docs/defect-log.md`, open items in `docs/open-defects.md`.
 | PUT | `/api/equipment/:id` | staff | 200 | 400, 401, 403, 404 |
 | DELETE | `/api/equipment/:id` | staff | 204 | 400, 401, 403, 404, 409 item has bookings |
 
+## Report and presentation
+
+- Report: [`report/lablink-report.pdf`](report/lablink-report.pdf), built from `report/lablink-report.tex` with [Tectonic](https://tectonic-typesetting.github.io/): `tectonic report/lablink-report.tex`. It uses the MSA thesis design and the course report section layout.
+- Slides: [`report/lablink-slides.pdf`](report/lablink-slides.pdf) (`tectonic report/lablink-slides.tex`).
+- Demo script: [`docs/demo-script.md`](docs/demo-script.md).
+- The repository copy of the report shows names only. A private copy with student IDs and emails is built from `report/lablink-report-private.tex` and `report/private-details.tex`, which are gitignored.
+
 ## Milestones
 
 | Gate | Week | Status |
@@ -144,4 +153,4 @@ defects in `docs/defect-log.md`, open items in `docs/open-defects.md`.
 | M2 Client interaction, modular JS, defect fix | 11 | done (mock data in browser, see below) |
 | M3 API, server validation, persistence, E2E journey | 12 | done (restart proof in `evidence/validation/`) |
 | M4 Accessibility, regression, security, business-rule test | 13 | done (`evidence/quality/`, `docs/security.md`) |
-| M5 Final tag, report, demo | 14–15 | |
+| M5 Final tag, report, demo | 14–15 | done (`report/`, `docs/demo-script.md`, tag `v1.0.0`) |
