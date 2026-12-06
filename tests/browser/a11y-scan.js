@@ -44,7 +44,14 @@ async function main() {
     await page.addScriptTag({ path: AXE });
     const result = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] }));
     total += result.violations.length;
-    lines.push(`${p.name} (${p.url}): ${result.violations.length} violation(s), ${result.passes.length} rules passed`);
+    // axe cannot always work out the background (gradients, see-through header). Those land in
+    // "incomplete" instead of "violations", so list them for a person to check (see D-05).
+    const review = result.incomplete.filter((r) => r.id === 'color-contrast').flatMap((r) => r.nodes);
+    lines.push(`${p.name} (${p.url}): ${result.violations.length} violation(s), ${result.passes.length} rules passed, ${review.length} contrast item(s) need manual review`);
+    for (const n of review) {
+      const d = n.any[0]?.data || {};
+      lines.push(`  [review] ${n.target.join(' ')}  "${n.html.replace(/<[^>]+>/g, '').trim().slice(0, 40)}"  ${d.fgColor ? `fg ${d.fgColor}` : ''} ${d.bgColor ? `bg ${d.bgColor}` : ''} (${d.messageKey || 'unknown'})`);
+    }
     for (const v of result.violations) {
       lines.push(`  [${v.impact}] ${v.id}: ${v.help}`);
       for (const n of v.nodes.slice(0, 5)) lines.push(`      ${n.target.join(' ')}  ${n.failureSummary.split('\n').slice(1).join(' ').trim()}`);

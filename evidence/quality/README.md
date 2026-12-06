@@ -59,3 +59,8 @@ Equipment management added on 7 Dec 2026: the suite grew to 20 checks. It only e
 creates itself during the run. (An earlier ad-hoc probe deleted the seed item Arduino Uno Kit, which had no
 bookings in the local database; it was restored from `db/seed.sql` with the same id and data.)
 Screenshots: `../ui/manage-equipment-desktop.png`, `../ui/manage-equipment-phone.png`.
+
+D-05 (7 Dec 2026): the logged-out "Log in" link was white on the white header. axe listed it under
+"incomplete" (background gradient), not as a violation, so the scan reported 0. The scan now prints every
+contrast item axe cannot decide (`[review]` lines in `a11y-axe-*.txt`); these were checked on screenshots of
+every page at 1280 px and 375 px. See `docs/defect-log.md` D-05.
