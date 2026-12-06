@@ -11,7 +11,7 @@
 
   <header class="site-header">
     <div class="inner">
-      <a class="brand" href="index.html">LabLink</a>
+      <a class="brand" href="landing.html" aria-label="LabLink home">Lab<span class="light">Link</span></a>
       <nav class="site-nav" aria-label="Main">
         <ul>
           <li><a href="index.html">Equipment</a></li>
@@ -29,21 +29,32 @@
     <p><a href="index.html">&larr; Back to catalog</a></p>
 
     <div class="detail-layout">
-      <section class="card" aria-labelledby="eq-name">
-        <h1 id="eq-name">Loading...</h1>
-        <span id="eq-status"></span>
-        <dl class="meta-list">
-          <dt>Category</dt><dd id="eq-category"></dd>
-          <dt>Location</dt><dd id="eq-location"></dd>
-          <dt>Description</dt><dd id="eq-description"></dd>
-        </dl>
+      <div style="display:grid;gap:1.1rem">
+        <section class="card detail-hero reveal" aria-labelledby="eq-name">
+          <div class="art" id="eq-art"></div>
+          <div class="inner">
+            <span id="eq-status"></span>
+            <h1 id="eq-name">Loading...</h1>
+            <dl class="meta-list">
+              <dt>Category</dt><dd id="eq-category"></dd>
+              <dt>Location</dt><dd id="eq-location"></dd>
+              <dt>Description</dt><dd id="eq-description"></dd>
+            </dl>
 
-        <h2>Upcoming bookings</h2>
-        <ul id="upcoming-list"></ul>
-        <p id="upcoming-empty" hidden>No upcoming bookings.</p>
-      </section>
+            <h2>Upcoming bookings</h2>
+            <ul class="upcoming" id="upcoming-list"></ul>
+            <p id="upcoming-empty" hidden>No upcoming bookings.</p>
+          </div>
+        </section>
 
-      <section class="card form-card" aria-labelledby="booking-heading">
+        <figure class="card floor-map reveal" id="floor-map" style="margin:0" hidden>
+          <div class="chips"><span class="chip" id="map-room"></span><span class="chip" id="map-floor"></span></div>
+          <div id="map-svg"></div>
+          <figcaption class="visually-hidden" id="map-caption"></figcaption>
+        </figure>
+      </div>
+
+      <section class="card form-card reveal" aria-labelledby="booking-heading">
         <h2 id="booking-heading">Request a booking</h2>
 
         <div class="alert" id="form-alert" role="alert"></div>

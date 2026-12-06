@@ -2,6 +2,9 @@
 import { getEquipmentById, createBooking } from './api.js';
 import { getUser, handleUnauthorized, renderUserBox } from './session.js';
 import { badge, capitalize, el, formatDate, showAlert, showFieldErrors, toLocalInputValue } from './ui.js';
+import { categoryArt, categoryIcon } from './art.js';
+import { floorMap } from './floor-map.js';
+import { reveal } from './motion.js';
 
 const id = new URLSearchParams(location.search).get('id');
 
@@ -26,7 +29,13 @@ const dom = {
   alert: document.getElementById('form-alert'),
   submit: document.querySelector('#booking-form button[type="submit"]'),
   purposeCount: document.getElementById('purpose-count'),
-  loginNote: document.getElementById('login-note')
+  loginNote: document.getElementById('login-note'),
+  art: document.getElementById('eq-art'),
+  map: document.getElementById('floor-map'),
+  mapSvg: document.getElementById('map-svg'),
+  mapRoom: document.getElementById('map-room'),
+  mapFloor: document.getElementById('map-floor'),
+  mapCaption: document.getElementById('map-caption')
 };
 
 // ---- derived data
@@ -64,9 +73,21 @@ function renderEquipment() {
   dom.location.textContent = eq.lab_location;
   dom.description.textContent = eq.description;
 
+  dom.art.replaceChildren(categoryArt(eq.category), el('span', { className: `tab ${eq.category}` }, categoryIcon(eq.category)));
+
   dom.upcoming.replaceChildren(...eq.upcoming.map((u) => el('li', {},
-    `${formatDate(u.start_time)} to ${formatDate(u.end_time)} `, badge(u.status))));
+    el('span', { textContent: `${formatDate(u.start_time)} to ${formatDate(u.end_time)}` }), badge(u.status))));
   dom.upcomingEmpty.hidden = eq.upcoming.length > 0;
+
+  const map = floorMap(eq.lab_location);
+  dom.map.hidden = !map;
+  if (map) {
+    dom.mapSvg.replaceChildren(map.svg);
+    dom.mapRoom.textContent = eq.lab_location;
+    dom.mapFloor.textContent = `${map.floor} · Wing ${map.wing}`;
+    dom.mapCaption.textContent = `Route from the main entrance to ${eq.lab_location}, ${map.floor}.`;
+  }
+  reveal();
 }
 
 function renderForm() {
@@ -135,4 +156,5 @@ if (user && user.role === 'staff') {
 }
 renderUserBox();
 renderForm();
+reveal();
 if (!id) { state.loadError = 'No equipment selected.'; renderEquipment(); } else loadEquipment();
