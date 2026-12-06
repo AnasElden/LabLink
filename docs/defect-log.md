@@ -99,3 +99,39 @@ Files: `evidence/validation/n01-session-check-production.txt`, `n01-session-chec
 
 **Outcome:** no change to the app. The fault was in the test client. The "fix" was reverted before commit.
 Same lesson as D-02: test the explanation before trusting it, and make sure the check imitates the real client.
+
+## D-05: "Log in" link invisible in the header when logged out (M5)
+
+**Found:** 7 Dec 2026, while taking screenshots for the report. On the catalog and equipment pages the
+logged-out "Log in" link was white text on the white glass header.
+
+**Evidence before:** `evidence/ui/defect-05-login-link-before.png`
+
+**Diagnosis:**
+1. Computed style of the link: `color: rgb(255,255,255)` on a header of `rgba(255,255,255,.72)`.
+2. The colour came from an inline style set in `renderUserBox()` (`public/js/session.js`): `a.style.color = '#fff'`,
+   left over from the first, dark header. The redesign changed the header to light but not this line.
+   The landing page was unaffected because its header is static HTML.
+3. Why the axe scan (0 violations) did not catch it: axe could not determine the background behind the
+   see-through header (`messageKey: bgGradient`) and put the link under **incomplete / needs review**, not
+   violations. `tests/browser/a11y-scan.js` only reported violations.
+
+**Root cause:** a hard-coded inline colour from an earlier design; the check that should have caught it
+silently skipped it.
+
+**Fix:** the link now uses the shared `button` style (white on ink, 18:1). The scan now lists every
+`color-contrast` item axe could not decide, so a person reviews them (landing page: 71, mostly text on
+gradients; all checked on screenshots).
+
+**Evidence after:** `evidence/ui/defect-05-login-link-after.png`, `defect-05-login-link-after-phone.png`.
+
+## Test-script defects found in M5 (no effect on the app)
+
+- **Concurrency check clean-up never ran.** `tests/pg/concurrency-check.js` cancelled `w.id` instead of
+  `w.body.id`, so each clean-up request went to `/api/bookings/undefined/status` (400) and its status was never
+  checked. Found because the "winning" test bookings still appeared as Pending in the staff screenshot. Fixed,
+  and the script now fails if a clean-up request does not return 200. The leftover bookings were cancelled
+  (or, for one, returned) through the API.
+- **Row lookup by substring.** `tests/browser/regression.js` found table rows with `hasText: '#7'`, which also
+  matches `#70`-`#79`, so on a database with many bookings it could act on the wrong row (one leftover test
+  booking had been approved this way). Rows are now matched on the exact ID cell.
