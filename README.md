@@ -93,6 +93,18 @@ npm test
 
 Runs the API tests (J1-J3 status codes, validation, the 409 overlap rule, role checks, and stored rows) against `pg-mem`, an in-memory PostgreSQL emulator, so they run without a database install. `node tests/mem-server.js` starts the app on the emulator at port 3001 for browser checks only: its data is lost on stop, so it is **not** the persistent app.
 
+Checks against the real app (start it first with `npm start`, PostgreSQL running):
+
+```bash
+npm run check:e2e -- chrome          # browser regression suite (or msedge)
+npm run check:a11y -- chrome         # axe-core accessibility scan of every page
+npm run check:keyboard -- chrome     # keyboard-only journey and focus checks
+npm run check:concurrency            # 10 simultaneous overlapping bookings -> one 201, nine 409
+```
+
+Results are in `evidence/quality/` and `evidence/validation/`; security controls in `docs/security.md`,
+defects in `docs/defect-log.md`, open items in `docs/open-defects.md`.
+
 ## API
 
 | Method | Route | Who | Success | Errors |
@@ -115,5 +127,5 @@ Runs the API tests (J1-J3 status codes, validation, the 409 overlap rule, role c
 | M1 Semantic/responsive UI, forms, state plan | 10 | done |
 | M2 Client interaction, modular JS, defect fix | 11 | done (mock data in browser, see below) |
 | M3 API, server validation, persistence, E2E journey | 12 | done (restart proof in `evidence/validation/`) |
-| M4 Accessibility, regression, security, business-rule test | 13 | |
+| M4 Accessibility, regression, security, business-rule test | 13 | Done |
 | M5 Final tag, report, demo | 14–15 | |
