@@ -15,8 +15,8 @@
       <nav class="site-nav" aria-label="Main">
         <ul>
           <li><a href="index.html">Equipment</a></li>
-          <li><a href="my-bookings.html">My Bookings</a></li>
-          <li><a href="staff.html">Staff Dashboard</a></li>
+          <li data-role="student"><a href="my-bookings.html">My Bookings</a></li>
+          <li data-role="staff"><a href="staff.html">Staff Dashboard</a></li>
         </ul>
       </nav>
       <div class="user-box" id="user-box">
@@ -30,18 +30,16 @@
 
     <div class="detail-layout">
       <section class="card" aria-labelledby="eq-name">
-        <h1 id="eq-name">Digital Oscilloscope</h1>
-        <span class="badge available" id="eq-status">Available</span>
+        <h1 id="eq-name">Loading...</h1>
+        <span id="eq-status"></span>
         <dl class="equipment-card">
-          <dt>Category</dt><dd id="eq-category">Electronics</dd>
-          <dt>Location</dt><dd id="eq-location">Lab B204</dd>
-          <dt>Description</dt><dd id="eq-description">Rigol DS1054Z, 4 channels, 50 MHz</dd>
+          <dt>Category</dt><dd id="eq-category"></dd>
+          <dt>Location</dt><dd id="eq-location"></dd>
+          <dt>Description</dt><dd id="eq-description"></dd>
         </dl>
 
         <h2>Upcoming bookings</h2>
-        <ul id="upcoming-list">
-          <li>10 Dec 2026, 09:00 to 10 Dec 2026, 13:00 <span class="badge approved">Approved</span></li>
-        </ul>
+        <ul id="upcoming-list"></ul>
         <p id="upcoming-empty" hidden>No upcoming bookings.</p>
       </section>
 
@@ -49,9 +47,10 @@
         <h2 id="booking-heading">Request a booking</h2>
 
         <div class="alert" id="form-alert" role="alert"></div>
+        <p id="login-note"></p>
 
         <form id="booking-form" novalidate>
-          <input type="hidden" id="equipment_id" name="equipment_id" value="3">
+          <input type="hidden" id="equipment_id" name="equipment_id" value="">
 
           <div class="field">
             <label for="start_time">Start date and time</label>
@@ -80,5 +79,6 @@
   </main>
 
   <footer class="site-footer">LabLink | CSE362c / CSE5531 Fall 2026</footer>
+  <script type="module" src="js/booking-form.js"></script>
 </body>
 </html>
