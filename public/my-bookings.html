@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Bookings | LabLink</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="index.html">LabLink</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html">Equipment</a></li>
+          <li><a href="my-bookings.html" aria-current="page">My Bookings</a></li>
+        </ul>
+      </nav>
+      <div class="user-box" id="user-box">
+        <span>Student</span>
+        <button type="button" id="logout-btn">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1>My Bookings</h1>
+
+    <div class="alert" id="page-alert" role="status"></div>
+
+    <div class="table-wrap">
+      <table class="stack-table" id="bookings-table">
+        <caption class="visually-hidden">Your booking requests and their status</caption>
+        <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Equipment</th>
+            <th scope="col">From</th>
+            <th scope="col">To</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="bookings-body">
+          <!-- Sample rows for M1. From M2 rows are rendered by js/my-bookings.js. -->
+          <tr>
+            <td data-label="ID">#12</td>
+            <td data-label="Equipment">Digital Oscilloscope</td>
+            <td data-label="From">10 Dec 2026, 09:00</td>
+            <td data-label="To">10 Dec 2026, 13:00</td>
+            <td data-label="Status"><span class="badge pending">Pending</span></td>
+            <td data-label="Actions"><button type="button" class="secondary" aria-label="Cancel booking #12">Cancel</button></td>
+          </tr>
+          <tr>
+            <td data-label="ID">#9</td>
+            <td data-label="Equipment">Arduino Uno Kit</td>
+            <td data-label="From">2 Dec 2026, 10:00</td>
+            <td data-label="To">4 Dec 2026, 10:00</td>
+            <td data-label="Status"><span class="badge rejected">Rejected</span><br><small>Reason: kit reserved for a lab session</small></td>
+            <td data-label="Actions">&ndash;</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state card" id="empty-state" hidden>
+      <p>You have no bookings yet. <a href="index.html">Browse equipment</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">LabLink | CSE362c / CSE5531 Fall 2026</footer>
+</body>
+</html>

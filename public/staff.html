@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff Dashboard | LabLink</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="index.html">LabLink</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html">Equipment</a></li>
+          <li><a href="staff.html" aria-current="page">Staff Dashboard</a></li>
+        </ul>
+      </nav>
+      <div class="user-box" id="user-box">
+        <span>Lab staff</span>
+        <button type="button" id="logout-btn">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1>Booking Requests</h1>
+
+    <div class="tabs" role="group" aria-label="Filter by status">
+      <button type="button" data-status="Pending" aria-pressed="true">Pending</button>
+      <button type="button" data-status="Approved" aria-pressed="false">Approved</button>
+      <button type="button" data-status="Rejected" aria-pressed="false">Rejected</button>
+      <button type="button" data-status="Returned" aria-pressed="false">Returned</button>
+    </div>
+
+    <div class="alert" id="page-alert" role="status"></div>
+
+    <div class="table-wrap">
+      <table class="stack-table" id="requests-table">
+        <caption class="visually-hidden">Booking requests with the selected status</caption>
+        <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Student</th>
+            <th scope="col">Equipment</th>
+            <th scope="col">From</th>
+            <th scope="col">To</th>
+            <th scope="col">Purpose</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="requests-body">
+          <!-- Sample row for M1. From M2 rows are rendered by js/staff.js. -->
+          <tr>
+            <td data-label="ID">#12</td>
+            <td data-label="Student">Kareem Sany</td>
+            <td data-label="Equipment">Digital Oscilloscope</td>
+            <td data-label="From">10 Dec 2026, 09:00</td>
+            <td data-label="To">10 Dec 2026, 13:00</td>
+            <td data-label="Purpose">Signal measurements for the CSE lab assignment</td>
+            <td data-label="Status"><span class="badge pending">Pending</span></td>
+            <td data-label="Actions">
+              <div class="actions">
+                <button type="button" aria-label="Approve booking #12">Approve</button>
+                <button type="button" class="danger" aria-label="Reject booking #12">Reject</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state card" id="empty-state" hidden>
+      <p>No requests with this status.</p>
+    </div>
+
+    <dialog id="reject-dialog" aria-labelledby="reject-heading">
+      <form id="reject-form" method="dialog" novalidate>
+        <h2 id="reject-heading">Reject booking <span id="reject-id"></span></h2>
+        <div class="field">
+          <label for="reject_reason">Reason for rejection</label>
+          <textarea id="reject_reason" name="reject_reason" required aria-describedby="reject_reason-error"></textarea>
+          <p class="field-error" id="reject_reason-error"></p>
+        </div>
+        <div class="actions">
+          <button type="submit" class="danger" value="confirm">Reject booking</button>
+          <button type="button" class="secondary" id="reject-cancel">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+
+  <footer class="site-footer">LabLink | CSE362c / CSE5531 Fall 2026</footer>
+</body>
+</html>
