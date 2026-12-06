@@ -148,11 +148,11 @@ defects in `docs/defect-log.md`, open items in `docs/open-defects.md`.
 
 | | |
 |---|---|
-| Tag | `v1.0.0` |
-| Commit | `54530930eee46961546ac4f963b394fbfbd0446b` |
+| Tag | `v1.0.1` |
+| Commit | `ffa2904dc1d60402fc89caa96c97168f9d151a8e` |
 | Date | 7 Dec 2026 |
 
-Check it with `git fetch --tags` and `git rev-parse v1.0.0^{commit}`. Both team members confirm this tag and hash before submission. (This section was added in the commit after the tag, so the tagged commit itself does not contain its own hash.)
+Check it with `git fetch --tags` and `git rev-parse v1.0.1^{commit}`. Both team members confirm this tag and hash before submission. (This section was added in the commit after the tag, so the tagged commit itself does not contain its own hash. `v1.0.0` was the first tag; `v1.0.1` adds Kareem's contributions to the report.)
 
 ## Milestones
 
