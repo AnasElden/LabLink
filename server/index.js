@@ -12,7 +12,8 @@ async function start() {
   // Sessions are kept in PostgreSQL, so logins survive a server restart or redeploy.
   const sessionStore = new PgStore({ pool: getPool(), tableName: 'sessions', createTableIfMissing: true });
   createApp({ sessionStore }).listen(PORT, () => {
-    console.log(`LabLink running at http://localhost:${PORT}`);
+    // PID and start time make restart evidence checkable (a new PID proves a real restart, see D-02).
+    console.log(`LabLink running at http://localhost:${PORT} (pid ${process.pid}, started ${new Date().toISOString()})`);
   });
 }
 

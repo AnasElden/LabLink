@@ -1,0 +1,9 @@
+Restart check after the D-02 fix (7 Dec 2026, Windows 11, PostgreSQL 16)
+
+before:  GET /health -> {"ok":true}                      listening PID 37984 (netstat -ano)   [old build, no pid in /health]
+stop:    taskkill /PID 37984 /F -> SUCCESS; GET /health -> no answer ("down")
+start:   node server/index.js
+after:   GET /health -> {"ok":true,"startedAt":"2026-12-06T22:35:52.131Z","pid":43996}
+         netstat -ano: 0.0.0.0:3000 LISTENING 43996
+
+Different PID and a startedAt later than the stop time: the answering process really is new.

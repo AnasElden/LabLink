@@ -26,7 +26,8 @@ function createApp({ sessionSecret = process.env.SESSION_SECRET, sessionStore } 
   });
 
   // Health check for the hosting platform.
-  app.get('/health', (req, res) => res.json({ ok: true }));
+  const startedAt = new Date().toISOString();
+  app.get('/health', (req, res) => res.json({ ok: true, startedAt, ...(!production && { pid: process.pid }) }));
 
   app.use(express.json({ limit: '10kb' }));
 
