@@ -11,7 +11,22 @@ function createApp({ sessionSecret = process.env.SESSION_SECRET, sessionStore } 
   if (!sessionSecret) throw new Error('SESSION_SECRET is not set. Copy .env.example to .env and fill it in.');
 
   const app = express();
+  const production = process.env.NODE_ENV === 'production';
   app.disable('x-powered-by');
+  if (production) app.set('trust proxy', 1); // hosts terminate HTTPS at a proxy in front of the app
+
+  // Basic security headers.
+  app.use((req, res, next) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'strict-origin-when-cross-origin'
+    });
+    next();
+  });
+
+  // Health check for the hosting platform.
+  app.get('/health', (req, res) => res.json({ ok: true }));
 
   app.use(express.json({ limit: '10kb' }));
 
@@ -21,7 +36,7 @@ function createApp({ sessionSecret = process.env.SESSION_SECRET, sessionStore } 
     store: sessionStore,
     resave: false,
     saveUninitialized: false,
-    cookie: { httpOnly: true, sameSite: 'lax', maxAge: 8 * 3600 * 1000 }
+    cookie: { httpOnly: true, sameSite: 'lax', secure: production, maxAge: 8 * 3600 * 1000 }
   }));
 
   // Changing requests must send JSON. A plain HTML form from another site cannot, which blocks simple CSRF.
