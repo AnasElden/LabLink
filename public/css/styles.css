@@ -105,9 +105,9 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .result-count { color: var(--muted); margin: 0 0 .75rem; }
 .equipment-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: 1fr; }
 .equipment-card h2 { font-size: 1.1rem; margin: 0 0 .25rem; }
-.equipment-card dl { margin: .5rem 0; display: grid; grid-template-columns: auto 1fr; gap: .15rem .75rem; font-size: .92rem; }
-.equipment-card dt { color: var(--muted); }
-.equipment-card dd { margin: 0; }
+.equipment-card dl, .meta-list { margin: .5rem 0; display: grid; grid-template-columns: auto 1fr; gap: .15rem .75rem; font-size: .92rem; }
+.equipment-card dt, .meta-list dt { color: var(--muted); }
+.equipment-card dd, .meta-list dd { margin: 0; }
 .empty-state { text-align: center; padding: 2rem 1rem; color: var(--muted); }
 
 /* Status badges */
