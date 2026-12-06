@@ -1,0 +1,64 @@
+# Controlled errors
+# 2026-12-06T23:01:37.203Z  against http://localhost:3000
+
+## 1. Malformed JSON
+> POST /api/login
+> Content-Type: application/json
+> {"email": 
+< 400 Bad Request
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Request body is not valid JSON."}
+
+PASS: 400, no stack trace
+
+## 2. Form-encoded body (not JSON)
+> POST /api/login
+> Content-Type: application/x-www-form-urlencoded
+> email=a&password=b
+< 415 Unsupported Media Type
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Send the request body as application/json."}
+
+PASS: 415
+
+## 3. Body over 10 kB
+> POST /api/login
+> Content-Type: application/json
+> {"email":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ...(11012 bytes)
+< 413 Payload Too Large
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Request body is too large."}
+
+PASS: 413
+
+## 4. Unknown API route
+> GET /api/nothing-here
+< 404 Not Found
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"No such API route."}
+
+PASS: 404 JSON
+
+## 5. Health check
+> GET /health
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"ok":true,"startedAt":"2026-12-06T22:54:58.684Z","pid":31556}
+
+PASS: 200
+

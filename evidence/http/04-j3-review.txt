@@ -1,0 +1,223 @@
+# J3 Staff review: approve, reject with reason, return
+# 2026-12-06T23:01:36.883Z  against http://localhost:3000
+
+## 1. Log in as student@lablink.test
+> POST /api/login   (as student)
+> Content-Type: application/json
+> {"email":"student@lablink.test","password":"<password>"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:01:36 GMT; HttpOnly; SameSite=Lax
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":1,"name":"Sample Student","email":"student@lablink.test","role":"student"}
+
+## 2. Log in as student2@lablink.test
+> POST /api/login   (as student2)
+> Content-Type: application/json
+> {"email":"student2@lablink.test","password":"<password>"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:01:36 GMT; HttpOnly; SameSite=Lax
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":2,"name":"Second Student","email":"student2@lablink.test","role":"student"}
+
+## 3. Log in as staff@lablink.test
+> POST /api/login   (as staff)
+> Content-Type: application/json
+> {"email":"staff@lablink.test","password":"<password>"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:01:37 GMT; HttpOnly; SameSite=Lax
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":3,"name":"Sample Staff","email":"staff@lablink.test","role":"staff"}
+
+## 4. Student lists all requests
+> GET /api/bookings?status=Pending   (as student)
+> Cookie: lablink.sid=<session id>
+< 403 Forbidden
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Only lab staff can do this."}
+
+PASS: 403
+
+## 5. Anonymous lists requests
+> GET /api/bookings?status=Pending
+< 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Please log in first."}
+
+PASS: 401
+
+## 6. Staff lists pending requests
+> GET /api/bookings?status=Pending   (as staff)
+> Cookie: lablink.sid=<session id>
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< [{"id":1,"equipment_id":3,"student_id":1,"start_time":"2026-12-09T22:00:00.000Z","end_time":"2026-12-10T01:00:00.000Z","purpose":"Persistence check: PWM signal measurements","status":"Pending","reject_reason":null,"decided_by":null,"decided_at":null,"created_at":"2026-12-06T22:17:11.943Z","equipment ...(2121 bytes)
+
+PASS: 200, booking #69 from J2 is in the list
+
+## 7. Student tries to approve
+> PATCH /api/bookings/69/status   (as student)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"status":"Approved"}
+< 403 Forbidden
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Only lab staff can change a booking status."}
+
+PASS: 403
+
+## 8. Another student tries to cancel it
+> PATCH /api/bookings/69/status   (as student2)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"status":"Cancelled"}
+< 403 Forbidden
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"You can only cancel your own bookings."}
+
+PASS: 403 (not the owner)
+
+## 9. Reject without a reason
+> PATCH /api/bookings/69/status   (as staff)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"status":"Rejected"}
+< 400 Bad Request
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"A reason (3 to 300 characters) is required when rejecting.","fields":{"reject_reason":"Give a reason for the student."}}
+
+PASS: 400
+
+## 10. Reject with a reason
+> PATCH /api/bookings/69/status   (as staff)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"status":"Rejected","reason":"Sensor booked for a lab exam that day"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":69,"equipment_id":5,"student_id":1,"start_time":"2027-08-03T13:00:00.000Z","end_time":"2027-08-03T15:00:00.000Z","purpose":"Distance sensor tests for robot","status":"Rejected","reject_reason":"Sensor booked for a lab exam that day","decided_by":3,"decided_at":"2026-12-06T23:01:37.030Z","created_at":"2026-12-06T23:01:36.868Z","equipment_name":"Ultrasonic Sensor Pack","student_name":"Sample Student"}
+
+PASS: 200
+
+## DB check: the stored decision
+> SELECT b.status, b.reject_reason, u.email AS decided_by, b.decided_at IS NOT NULL AS has_time FROM bookings b LEFT JOIN users u ON u.id = b.decided_by WHERE b.id = $1  [69]
+= {"status":"Rejected","reject_reason":"Sensor booked for a lab exam that day","decided_by":"staff@lablink.test","has_time":true}
+
+PASS: row records status, reason, deciding staff member and time
+
+## 11. Invalid transition Rejected -> Returned
+> PATCH /api/bookings/69/status   (as staff)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"status":"Returned"}
+< 400 Bad Request
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"A Rejected booking cannot become Returned."}
+
+PASS: 400, row unchanged
+
+## 12. Student sees the decision
+> GET /api/bookings/mine   (as student)
+> Cookie: lablink.sid=<session id>
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< [{"id":69,"equipment_id":5,"student_id":1,"start_time":"2027-08-03T13:00:00.000Z","end_time":"2027-08-03T15:00:00.000Z","purpose":"Distance sensor tests for robot","status":"Rejected","reject_reason":"Sensor booked for a lab exam that day","decided_by":3,"decided_at":"2026-12-06T23:01:37.030Z","created_at":"2026-12-06T23:01:36.868Z","equipment_name":"Ultrasonic Sensor Pack","student_name":"Sample  ...(22930 bytes)
+
+PASS: reason visible to the student
+
+## 13. New booking to approve
+> POST /api/bookings   (as student)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"equipment_id":5,"start_time":"2027-08-04T19:00:00.000Z","end_time":"2027-08-04T21:00:00.000Z","purpose":"Range test for the ultrasonic sensor"}
+< 201 Created
+< content-type: application/json; charset=utf-8
+< location: /api/bookings/71
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":71,"equipment_id":5,"student_id":1,"start_time":"2027-08-04T19:00:00.000Z","end_time":"2027-08-04T21:00:00.000Z","purpose":"Range test for the ultrasonic sensor","status":"Pending","reject_reason":null,"decided_by":null,"decided_at":null,"created_at":"2026-12-06T23:01:37.064Z","equipment_name":"Ultrasonic Sensor Pack","student_name":"Sample Student"}
+
+## 14. Approve
+> PATCH /api/bookings/71/status   (as staff)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"status":"Approved"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":71,"equipment_id":5,"student_id":1,"start_time":"2027-08-04T19:00:00.000Z","end_time":"2027-08-04T21:00:00.000Z","purpose":"Range test for the ultrasonic sensor","status":"Approved","reject_reason":null,"decided_by":3,"decided_at":"2026-12-06T23:01:37.066Z","created_at":"2026-12-06T23:01:37.064Z","equipment_name":"Ultrasonic Sensor Pack","student_name":"Sample Student"}
+
+PASS: 200
+
+## 15. Owner cannot cancel once approved
+> PATCH /api/bookings/71/status   (as student)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"status":"Cancelled"}
+< 400 Bad Request
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"A Approved booking cannot become Cancelled."}
+
+PASS: 400
+
+## 16. Mark returned
+> PATCH /api/bookings/71/status   (as staff)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"status":"Returned"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":71,"equipment_id":5,"student_id":1,"start_time":"2027-08-04T19:00:00.000Z","end_time":"2027-08-04T21:00:00.000Z","purpose":"Range test for the ultrasonic sensor","status":"Returned","reject_reason":null,"decided_by":3,"decided_at":"2026-12-06T23:01:37.068Z","created_at":"2026-12-06T23:01:37.064Z","equipment_name":"Ultrasonic Sensor Pack","student_name":"Sample Student"}
+
+PASS: 200
+
+## DB check: final state
+> SELECT id, status FROM bookings WHERE id = $1  [71]
+= {"id":71,"status":"Returned"}
+
+PASS: stored status is Returned
+

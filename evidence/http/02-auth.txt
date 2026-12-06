@@ -1,0 +1,100 @@
+# Authentication and session
+# 2026-12-06T23:01:36.583Z  against http://localhost:3000
+
+## 1. Missing fields
+> POST /api/login
+> Content-Type: application/json
+> {}
+< 400 Bad Request
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Please fill in both fields.","fields":{"email":"Enter your university email.","password":"Enter your password."}}
+
+PASS: 400 with field errors
+
+## 2. Wrong password
+> POST /api/login
+> Content-Type: application/json
+> {"email":"student@lablink.test","password":"wrong-password"}
+< 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Email or password is incorrect."}
+
+## 3. Unknown email
+> POST /api/login
+> Content-Type: application/json
+> {"email":"nobody@lablink.test","password":"wrong-password"}
+< 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Email or password is incorrect."}
+
+PASS: 401 with the same message for both, so accounts cannot be guessed
+
+## 4. Log in as student@lablink.test
+> POST /api/login   (as student)
+> Content-Type: application/json
+> {"email":"student@lablink.test","password":"<password>"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:01:36 GMT; HttpOnly; SameSite=Lax
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":1,"name":"Sample Student","email":"student@lablink.test","role":"student"}
+
+PASS: 200, session cookie HttpOnly + SameSite=Lax, no password hash in the body
+
+## 5. Who am I (with cookie)
+> GET /api/me   (as student)
+> Cookie: lablink.sid=<session id>
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":1,"name":"Sample Student","email":"student@lablink.test","role":"student"}
+
+PASS: 200
+
+## 6. Who am I (no cookie)
+> GET /api/me
+< 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Not logged in."}
+
+PASS: 401
+
+## 7. Log out
+> POST /api/logout   (as student)
+> Cookie: lablink.sid=<session id>
+< 204 No Content
+< set-cookie: lablink.sid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+
+PASS: 204
+
+## 8. Old cookie after logout
+> GET /api/me   (as student)
+> Cookie: lablink.sid=
+< 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Not logged in."}
+
+PASS: 401: the session was destroyed on the server
+

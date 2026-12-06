@@ -1,0 +1,176 @@
+# J2 Submit a booking (student), server validation, 409 business rule
+# 2026-12-06T23:01:36.692Z  against http://localhost:3000
+
+## 1. Log in as student@lablink.test
+> POST /api/login   (as student)
+> Content-Type: application/json
+> {"email":"student@lablink.test","password":"<password>"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:01:36 GMT; HttpOnly; SameSite=Lax
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":1,"name":"Sample Student","email":"student@lablink.test","role":"student"}
+
+## 2. Log in as student2@lablink.test
+> POST /api/login   (as student2)
+> Content-Type: application/json
+> {"email":"student2@lablink.test","password":"<password>"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:01:36 GMT; HttpOnly; SameSite=Lax
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":2,"name":"Second Student","email":"student2@lablink.test","role":"student"}
+
+## 3. Log in as staff@lablink.test
+> POST /api/login   (as staff)
+> Content-Type: application/json
+> {"email":"staff@lablink.test","password":"<password>"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: lablink.sid=<session id>; Path=/; Expires=Mon, 07 Dec 2026 07:01:36 GMT; HttpOnly; SameSite=Lax
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":3,"name":"Sample Staff","email":"staff@lablink.test","role":"staff"}
+
+## DB check: number of bookings
+> SELECT count(*)::int AS n FROM bookings  
+= {"n":60}
+
+## 4. Invalid body: end before start, short purpose, bad id
+> POST /api/bookings   (as student)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"equipment_id":"x","start_time":"2027-08-03T15:00:00.000Z","end_time":"2027-08-03T14:00:00.000Z","purpose":"short"}
+< 400 Bad Request
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Please fix the highlighted fields.","fields":{"equipment_id":"Equipment id must be a positive whole number.","end_time":"End must be after the start.","purpose":"Purpose must be 10 to 300 characters."}}
+
+PASS: 400 with one message per field
+
+## DB check: number of bookings
+> SELECT count(*)::int AS n FROM bookings  
+= {"n":60}
+
+PASS: no row added by the invalid request
+
+## 5. Not logged in
+> POST /api/bookings
+> Content-Type: application/json
+> {"equipment_id":5,"start_time":"2027-08-03T13:00:00.000Z","end_time":"2027-08-03T15:00:00.000Z","purpose":"Distance sensor tests"}
+< 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Please log in first."}
+
+PASS: 401
+
+## 6. Staff cannot book
+> POST /api/bookings   (as staff)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"equipment_id":5,"start_time":"2027-08-03T13:00:00.000Z","end_time":"2027-08-03T15:00:00.000Z","purpose":"Distance sensor tests"}
+< 403 Forbidden
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Only students can do this."}
+
+PASS: 403
+
+## 7. Valid booking
+> POST /api/bookings   (as student)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"equipment_id":5,"start_time":"2027-08-03T13:00:00.000Z","end_time":"2027-08-03T15:00:00.000Z","purpose":"Distance sensor tests for robot"}
+< 201 Created
+< content-type: application/json; charset=utf-8
+< location: /api/bookings/69
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":69,"equipment_id":5,"student_id":1,"start_time":"2027-08-03T13:00:00.000Z","end_time":"2027-08-03T15:00:00.000Z","purpose":"Distance sensor tests for robot","status":"Pending","reject_reason":null,"decided_by":null,"decided_at":null,"created_at":"2026-12-06T23:01:36.868Z","equipment_name":"Ultrasonic Sensor Pack","student_name":"Sample Student"}
+
+PASS: 201, Location header, status Pending
+
+## DB check: the stored row
+> SELECT b.id, e.name AS equipment, u.email AS student, b.start_time, b.end_time, b.status FROM bookings b JOIN equipment e ON e.id = b.equipment_id JOIN users u ON u.id = b.student_id WHERE b.id = $1  [69]
+= {"id":69,"equipment":"Ultrasonic Sensor Pack","student":"student@lablink.test","start_time":"2027-08-03T13:00:00.000Z","end_time":"2027-08-03T15:00:00.000Z","status":"Pending"}
+
+PASS: row saved for the logged-in student (not a student id from the body)
+
+## DB check: number of bookings
+> SELECT count(*)::int AS n FROM bookings  
+= {"n":61}
+
+## 8. Overlapping booking by another student (business rule)
+> POST /api/bookings   (as student2)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"equipment_id":5,"start_time":"2027-08-03T14:00:00.000Z","end_time":"2027-08-03T16:00:00.000Z","purpose":"Second team wants the same sensor"}
+< 409 Conflict
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"This item already has a pending booking in that time. Choose another slot."}
+
+PASS: 409 Conflict
+
+## DB check: number of bookings
+> SELECT count(*)::int AS n FROM bookings  
+= {"n":61}
+
+PASS: no row added by the refused request
+
+## 9. Starts exactly when the first one ends (not an overlap)
+> POST /api/bookings   (as student2)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"equipment_id":5,"start_time":"2027-08-03T15:00:00.000Z","end_time":"2027-08-03T16:00:00.000Z","purpose":"Second team, next slot"}
+< 201 Created
+< content-type: application/json; charset=utf-8
+< location: /api/bookings/70
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":70,"equipment_id":5,"student_id":2,"start_time":"2027-08-03T15:00:00.000Z","end_time":"2027-08-03T16:00:00.000Z","purpose":"Second team, next slot","status":"Pending","reject_reason":null,"decided_by":null,"decided_at":null,"created_at":"2026-12-06T23:01:36.876Z","equipment_name":"Ultrasonic Sensor Pack","student_name":"Second Student"}
+
+PASS: 201
+
+## 10. Item under maintenance
+> POST /api/bookings   (as student)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"equipment_id":4,"start_time":"2027-08-03T23:00:00.000Z","end_time":"2027-08-04T00:00:00.000Z","purpose":"Oscilloscope practice"}
+< 409 Conflict
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"This item is under maintenance and cannot be booked."}
+
+PASS: 409
+
+## 11. Clean-up: owner cancels
+> PATCH /api/bookings/70/status   (as student2)
+> Content-Type: application/json
+> Cookie: lablink.sid=<session id>
+> {"status":"Cancelled"}
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":70,"equipment_id":5,"student_id":2,"start_time":"2027-08-03T15:00:00.000Z","end_time":"2027-08-03T16:00:00.000Z","purpose":"Second team, next slot","status":"Cancelled","reject_reason":null,"decided_by":null,"decided_at":null,"created_at":"2026-12-06T23:01:36.876Z","equipment_name":"Ultrasonic Sensor Pack","student_name":"Second Student"}
+

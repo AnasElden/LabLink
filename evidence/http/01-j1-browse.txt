@@ -1,0 +1,91 @@
+# J1 Browse, search, filter (anyone)
+# 2026-12-06T23:01:36.525Z  against http://localhost:3000
+
+## 1. List all equipment
+> GET /api/equipment
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< [{"id":4,"name":"Analog Oscilloscope","category":"electronics","lab_location":"Lab B204","description":"2 channels, 20 MHz","under_maintenance":true,"status":"maintenance"},{"id":2,"name":"Arduino Mega Kit","category":"microcontrollers","lab_location":"Lab B101","description":"Mega 2560 with sensor shield","under_maintenance":false,"status":"available"},{"id":1,"name":"Arduino Uno Kit","category": ...(1404 bytes)
+
+PASS: 200 with 8 items, each with a derived status
+
+## 2. Search "arduino"
+> GET /api/equipment?search=arduino
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< [{"id":2,"name":"Arduino Mega Kit","category":"microcontrollers","lab_location":"Lab B101","description":"Mega 2560 with sensor shield","under_maintenance":false,"status":"available"},{"id":1,"name":"Arduino Uno Kit","category":"microcontrollers","lab_location":"Lab B101","description":"Uno board, breadboard, jumper wires, LEDs","under_maintenance":false,"status":"available"}]
+
+PASS: only matching items returned
+
+## 3. Category + available only
+> GET /api/equipment?category=sensors&available=true
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< [{"id":6,"name":"Temperature Sensor Pack","category":"sensors","lab_location":"Lab B101","description":"5x DHT22","under_maintenance":false,"status":"available"},{"id":5,"name":"Ultrasonic Sensor Pack","category":"sensors","lab_location":"Lab B101","description":"5x HC-SR04","under_maintenance":false,"status":"available"}]
+
+PASS: filters applied on the server
+
+## 4. Search with no match
+> GET /api/equipment?search=zzz-nothing
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< []
+
+PASS: 200 with an empty list (not 404)
+
+## 5. Unknown category
+> GET /api/equipment?category=toys
+< 400 Bad Request
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Unknown category \"toys\"."}
+
+PASS: 400 for a category outside the list
+
+## 6. Item details
+> GET /api/equipment/1
+< 200 OK
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"id":1,"name":"Arduino Uno Kit","category":"microcontrollers","lab_location":"Lab B101","description":"Uno board, breadboard, jumper wires, LEDs","under_maintenance":false,"status":"available","upcoming":[]}
+
+PASS: 200 with upcoming bookings
+
+## 7. Id that is not a number
+> GET /api/equipment/abc
+< 400 Bad Request
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Equipment id must be a positive whole number."}
+
+PASS: 400
+
+## 8. Id that does not exist
+> GET /api/equipment/99999
+< 404 Not Found
+< content-type: application/json; charset=utf-8
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< referrer-policy: strict-origin-when-cross-origin
+< {"error":"Equipment not found."}
+
+PASS: 404
+
