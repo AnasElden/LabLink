@@ -40,12 +40,16 @@ function createApp({ sessionSecret = process.env.SESSION_SECRET, sessionStore } 
     cookie: { httpOnly: true, sameSite: 'lax', secure: production, maxAge: 8 * 3600 * 1000 }
   }));
 
-  // Changing requests must send JSON. A plain HTML form from another site cannot, which blocks simple CSRF.
+  // Changing requests must declare a JSON body. A plain HTML form from another site cannot, which blocks
+  // simple CSRF. DELETE (which a form cannot send) and logout may carry no Content-Type at all;
+  // if they do send one, it must be JSON as well.
   app.use('/api', (req, res, next) => {
-    if (['POST', 'PATCH', 'PUT', 'DELETE'].includes(req.method) && req.path !== '/logout' && !req.is('application/json')) {
-      return res.status(415).json({ error: 'Send the request body as application/json.' });
-    }
-    next();
+    if (!['POST', 'PATCH', 'PUT', 'DELETE'].includes(req.method)) return next();
+    const declared = Boolean(req.headers['content-type']);
+    const json = declared && Boolean(req.is('application/json'));
+    const mayBeEmpty = req.method === 'DELETE' || req.path === '/logout';
+    if (json || (mayBeEmpty && !declared)) return next();
+    return res.status(415).json({ error: 'Send the request body as application/json.' });
   });
 
   app.use('/api', authRoutes);
