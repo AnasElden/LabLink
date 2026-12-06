@@ -1,0 +1,31 @@
+# Render Blueprint: one web service + one PostgreSQL database.
+# In Render: New > Blueprint > pick this repo. You will be asked for the two seed passwords.
+databases:
+  - name: lablink-db
+    plan: free
+    databaseName: lablink
+    user: lablink
+
+services:
+  - type: web
+    name: lablink
+    runtime: node
+    plan: free
+    # NODE_ENV=production makes npm ci skip devDependencies (test tools).
+    buildCommand: npm ci
+    # db:setup creates tables and sample accounts on the first start and does nothing after that.
+    startCommand: node db/setup.js && node server/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lablink-db
+          property: connectionString   # internal URL, traffic stays inside Render's network
+      - key: SESSION_SECRET
+        generateValue: true            # Render creates a random secret
+      - key: SEED_STUDENT_PASSWORD
+        sync: false                    # you type it in the Render dashboard; never in the repo
+      - key: SEED_STAFF_PASSWORD
+        sync: false
