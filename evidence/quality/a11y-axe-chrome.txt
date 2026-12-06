@@ -1,0 +1,10 @@
+axe-core 4.14.1 | chrome 158.0.8127.108 | 2026-12-06T22:25:43.519Z
+
+landing (/landing.html): 0 violation(s), 40 rules passed
+catalog (/index.html): 0 violation(s), 43 rules passed
+equipment detail (/equipment.html?id=1): 0 violation(s), 46 rules passed
+login (/login.html): 0 violation(s), 39 rules passed
+my bookings (student) (/my-bookings.html): 0 violation(s), 39 rules passed
+staff dashboard (/staff.html): 0 violation(s), 39 rules passed
+
+TOTAL violations: 0

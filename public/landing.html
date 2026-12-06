@@ -100,7 +100,7 @@
     .quote { margin: 0; padding: 28px; display: flex; flex-direction: column; gap: 28px; }
     .quote blockquote { margin: 0; font-size: 1.15rem; line-height: 1.45; letter-spacing: -.01em; font-weight: 500; }
     .quote figcaption { display: flex; align-items: center; gap: 12px; margin-top: auto; font-weight: 600; }
-    .quote figcaption span { display: block; color: var(--muted); font-weight: 500; font-size: .88rem; }
+    .quote figcaption div span { display: block; color: var(--muted); font-weight: 500; font-size: .88rem; }
     .avatar { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-weight: 800; color: #fff; flex: none; }
     .note { color: var(--muted); font-size: .9rem; margin: 18px 0 0; }
 
@@ -236,7 +236,7 @@
       </div>
 
       <div class="side">
-        <div class="panel pair reveal">
+        <div class="panel pair reveal"><h2 class="visually-hidden">Featured equipment</h2>
           <ul class="equipment-grid" style="grid-template-columns:1fr 1fr;gap:14px;display:contents" id="pair-cards"></ul>
         </div>
         <figure class="panel map-panel reveal" style="margin:0" aria-label="Map showing the route from the entrance to Lab B204">
@@ -305,7 +305,7 @@
       <div class="quotes">
         <figure class="card quote reveal" style="--i:0">
           <blockquote>"I used to message three people to find a free oscilloscope. Now I check the list and book the slot."</blockquote>
-          <figcaption><span class="avatar" style="background:var(--steel)" aria-hidden="true">ES</span><div>Example student<span>Third-year CSE</span></div></figcaption>
+          <figcaption><span class="avatar" style="background:#3d6378" aria-hidden="true">ES</span><div>Example student<span>Third-year CSE</span></div></figcaption>
         </figure>
         <figure class="card quote reveal" style="--i:1">
           <blockquote>"Every request comes in the same format, and I can see who has which kit before it goes missing."</blockquote>
@@ -313,7 +313,7 @@
         </figure>
         <figure class="card quote reveal" style="--i:2">
           <blockquote>"When my request was rejected I saw the reason straight away and booked a different day."</blockquote>
-          <figcaption><span class="avatar" style="background:#b07a1f" aria-hidden="true">PS</span><div>Example project student<span>Graduation project team</span></div></figcaption>
+          <figcaption><span class="avatar" style="background:#8a5a0f" aria-hidden="true">PS</span><div>Example project student<span>Graduation project team</span></div></figcaption>
         </figure>
       </div>
       <p class="note">These are example quotes written to show the intended experience, not feedback from real users.</p>
