@@ -55,8 +55,9 @@ function recorder(file, title) {
   async function sql(label, text, params = []) {
     if (!db) { db = new Client({ connectionString: process.env.DATABASE_URL }); await db.connect(); }
     const { rows } = await db.query(text, params);
-    lines.push(`## DB check: ${label}`, `> ${text.replace(/\s+/g, ' ').trim()}  ${params.length ? JSON.stringify(params) : ''}`);
-    lines.push(rows.length ? rows.map((r) => `= ${JSON.stringify(r)}`).join('\n') : '= (no rows)', '');
+    // Parameters and rows go through mask() too: a check may pass a password as a parameter.
+    lines.push(`## DB check: ${label}`, `> ${text.replace(/\s+/g, ' ').trim()}  ${params.length ? mask(JSON.stringify(params)) : ''}`);
+    lines.push(rows.length ? rows.map((r) => `= ${mask(JSON.stringify(r))}`).join('\n') : '= (no rows)', '');
     return rows;
   }
 
@@ -65,7 +66,13 @@ function recorder(file, title) {
   async function save() {
     if (db) await db.end();
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, lines.join('\n') + '\n');
+    const out = lines.join('\n') + '\n';
+    // Last line of defence: never write a file that still contains a password or session secret.
+    const secrets = [...SECRET_VALUES, process.env.SESSION_SECRET].filter(Boolean);
+    if (secrets.some((s) => out.includes(s)) || /lablink\.sid=s%3A/.test(out)) {
+      throw new Error(`${path.basename(file)}: a secret value would be written; file not saved.`);
+    }
+    fs.writeFileSync(file, out);
     const fails = lines.filter((l) => l.startsWith('FAIL')).length;
     const passes = lines.filter((l) => l.startsWith('PASS')).length;
     console.log(`${path.basename(file)}: ${passes} pass, ${fails} fail`);
