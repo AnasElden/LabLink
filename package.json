@@ -1,0 +1,12 @@
+{
+  "name": "lablink",
+  "version": "0.1.0",
+  "description": "LabLink: Lab Equipment Booking System",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
