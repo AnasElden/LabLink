@@ -79,6 +79,12 @@ function renderEquipment() {
     el('span', { textContent: `${formatDate(u.start_time)} to ${formatDate(u.end_time)}` }), badge(u.status))));
   dom.upcomingEmpty.hidden = eq.upcoming.length > 0;
 
+  // D-03: the server refuses bookings for items under maintenance (409), so don't offer the form.
+  if (eq.status === 'maintenance') {
+    dom.form.hidden = true;
+    dom.loginNote.textContent = 'This item is under maintenance and cannot be booked right now.';
+  }
+
   const map = floorMap(eq.lab_location);
   dom.map.hidden = !map;
   if (map) {

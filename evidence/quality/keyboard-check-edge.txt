@@ -1,0 +1,19 @@
+Keyboard-only check | msedge 158.0.4370.61 | 2026-12-06T22:25:32.315Z
+
+/landing.html: 25 stops in first 25 Tabs, skip link first: yes, without visible focus: 0
+   a"Skip to main content" > a"LabLink home" > a"Equipment" > a"How it works" > a"For lab staff" > a"FAQ" > a"Log in" > a"Browse" > a"Reserve equipment" > a"How it works" > a"Find equipment to book" > summary"Who can use LabLink?" > summary"How long can I book an item for?" > summary"What if someone already booked it?" > summary"Can I cancel a request?" > summary"Why was my request rejected?" > summary"Does it cost anything?" > a"Browse equipment" > a"Log in" > a"LabLink home" > a"LabLink on GitHub" > a"Equipment catalog" > a"My Bookings" > a"Log in" > a"Staff dashboard"
+/index.html: 15 stops in first 25 Tabs, skip link first: yes, without visible focus: 0
+   a"Skip to main content" > a"LabLink home" > a"Equipment" > a"Log in" > input"search" > select"All categories Microcontrollers Electron" > input"true" > a"Analog Oscilloscope" > a"Arduino Mega Kit" > a"Arduino Uno Kit" > a"Development Laptop" > a"Digital Oscilloscope" > a"DSLR Camera" > a"Temperature Sensor Pack" > a"Ultrasonic Sensor Pack"
+/equipment.html?id=1: 12 stops in first 25 Tabs, skip link first: yes, without visible focus: 0
+   a"Skip to main content" > a"LabLink home" > a"Equipment" > a"Log in" > a"← Back to catalog" > a"Log in" > input"start_time" > calendar-button"start_time" > input"end_time" > calendar-button"end_time" > textarea"purpose" > button"Submit request"
+/login.html: 6 stops in first 25 Tabs, skip link first: yes, without visible focus: 0
+   a"Skip to main content" > a"LabLink home" > a"Equipment" > input"email" > input"password" > button"Log in"
+
+Journey (keys only):
+  1. typed email, Tab, password, Enter -> landed on /index.html
+  2a. Tab to "available only", Space -> checked, 7 items listed
+  2b. Tab to first equipment link, Enter -> /equipment.html?id=2
+  3. booking form fields reached by Tab: start_time, start_time, end_time, end_time, purpose; submit button reached: yes
+  4. Enter on empty form -> fields marked aria-invalid: start_time, end_time, purpose
+
+RESULT: all pages operable by keyboard, focus always visible
