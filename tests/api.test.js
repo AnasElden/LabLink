@@ -168,6 +168,46 @@ test('J2: item under maintenance is 409', async () => {
   assert.equal((await student('POST', '/api/bookings', validBody({ equipment_id: 4 }))).status, 409);
 });
 
+test('J2 business rule boundaries: partial, inside, enclosing overlap all 409; touching edges and other items 201', async () => {
+  const s1 = await loggedIn('student@lablink.test', 'test-student-pass');
+  const s2 = await loggedIn('student2@lablink.test', 'test-student-pass');
+  // One fixed base time: hours() reads the clock on each call, which would shift the edges by a few ms.
+  const t0 = Date.now();
+  const at = (h) => new Date(t0 + h * 3600e3).toISOString();
+  const slot = (eq, a, b) => validBody({ equipment_id: eq, start_time: at(a), end_time: at(b) });
+  assert.equal((await s1('POST', '/api/bookings', slot(6, 48, 52))).status, 201); // existing booking A = [48h, 52h]
+
+  for (const [a, b, what] of [[46, 49, 'overlaps the start'], [51, 54, 'overlaps the end'], [49, 50, 'inside'], [47, 53, 'encloses'], [48, 52, 'identical']]) {
+    assert.equal((await s2('POST', '/api/bookings', slot(6, a, b))).status, 409, what);
+  }
+  assert.equal((await s2('POST', '/api/bookings', slot(6, 44, 48))).status, 201, 'ends exactly when A starts');
+  assert.equal((await s2('POST', '/api/bookings', slot(1, 48, 52))).status, 201, 'same time, different item');
+  assert.equal((await s1('POST', '/api/bookings', slot(6, 49, 50))).status, 409, 'own overlapping booking is also refused');
+});
+
+test('J2 business rule: only Pending/Approved block a slot; Rejected and Cancelled free it', async () => {
+  const staff = await loggedIn('staff@lablink.test', 'test-staff-pass');
+  const s1 = await loggedIn('student@lablink.test', 'test-student-pass');
+  const s2 = await loggedIn('student2@lablink.test', 'test-student-pass');
+  const slot = validBody({ equipment_id: 2, start_time: hours(100), end_time: hours(102) });
+
+  const a = (await s1('POST', '/api/bookings', slot)).body.id;
+  await staff('PATCH', `/api/bookings/${a}/status`, { status: 'Approved' });
+  const blocked = await s2('POST', '/api/bookings', slot);
+  assert.equal(blocked.status, 409);
+  assert.match(blocked.body.error, /approved/);
+
+  const slot2 = validBody({ equipment_id: 2, start_time: hours(110), end_time: hours(112) });
+  const r = (await s1('POST', '/api/bookings', slot2)).body.id;
+  await staff('PATCH', `/api/bookings/${r}/status`, { status: 'Rejected', reason: 'Item needed for an exam' });
+  assert.equal((await s2('POST', '/api/bookings', slot2)).status, 201, 'rejected booking no longer blocks');
+
+  const slot3 = validBody({ equipment_id: 2, start_time: hours(120), end_time: hours(122) });
+  const c = (await s1('POST', '/api/bookings', slot3)).body.id;
+  await s1('PATCH', `/api/bookings/${c}/status`, { status: 'Cancelled' });
+  assert.equal((await s2('POST', '/api/bookings', slot3)).status, 201, 'cancelled booking no longer blocks');
+});
+
 // ---------- J3 ----------
 test('J3: staff lists pending; student gets 403; anonymous gets 401', async () => {
   const staff = await loggedIn('staff@lablink.test', 'test-staff-pass');
