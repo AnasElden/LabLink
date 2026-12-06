@@ -1,0 +1,20 @@
+axe-core 4.14.1 | chrome 158.0.8127.108 | 2026-12-06T22:22:07.085Z   (first run, BEFORE fixes)
+
+landing (/landing.html): 2 violation(s), 40 rules passed
+  [serious] color-contrast: Elements must meet minimum color contrast ratio thresholds
+      .quote:nth-child(1) > figcaption > .avatar  contrast 1.69 (fg #5f6b78 on #6e95ab). Expected 4.5:1
+      .quote:nth-child(2) > figcaption > .avatar  contrast 3.33 (fg #5f6b78 on #12161c). Expected 4.5:1
+      .quote:nth-child(3) > figcaption > .avatar  contrast 1.46 (fg #5f6b78 on #b07a1f). Expected 4.5:1
+  [moderate] heading-order: Heading levels should only increase by one
+      #pair-cards > .equipment-card:nth-child(1) > .body > h3  (h1 -> h3, no h2)
+catalog (/index.html): 0 violation(s), 43 rules passed
+equipment detail (/equipment.html?id=1): 0 violation(s), 46 rules passed
+login (/login.html): 0 violation(s), 39 rules passed
+my bookings (student) (/my-bookings.html): 0 violation(s), 39 rules passed
+staff dashboard (/staff.html): 0 violation(s), 39 rules passed
+
+TOTAL violations: 2
+
+Second run (after fixing the selector) still failed: white initials on #6e95ab = 3.2:1 and on #b07a1f = 3.71:1.
+Fix: .quote figcaption span -> .quote figcaption div span (avatar no longer inherits the muted colour),
+avatar backgrounds darkened to #3d6378 and #8a5a0f, hidden <h2>Featured equipment</h2> added before the hero cards.
