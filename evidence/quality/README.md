@@ -48,3 +48,9 @@ browser-side check appear under the field instead. The test was wrong, not the a
 ```
 node tests/browser/regression.js chrome     # or msedge
 ```
+
+Re-run on 7 Dec 2026 after adding the login limit: two checks failed only on repeated runs.
+- "wrong password" used the same email every run, so from the 6th run the server (correctly) answered 429.
+  The test now uses a new address per run.
+- "logout" navigated while the app's own redirect to `login.html` was in flight (`net::ERR_ABORTED`).
+  The test now waits for that redirect. Both were test faults; 4 consecutive runs then passed 16/16.

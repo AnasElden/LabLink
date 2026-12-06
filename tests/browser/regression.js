@@ -89,7 +89,8 @@ async function main() {
   await check('Auth: wrong password shows a generic error and stays on login', async () => {
     const page = await newPage();
     await page.goto(`${BASE}/login.html`);
-    await page.fill('#email', 'nobody@lablink.test');
+    // A new address each run: 5 failures for one address would (correctly) trigger the 429 login limit.
+    await page.fill('#email', `nobody-${Date.now()}@lablink.test`);
     await page.fill('#password', 'not-the-password');
     await page.click('button[type=submit]');
     await page.waitForFunction(() => document.querySelector('.alert')?.textContent.includes('incorrect'));
@@ -195,8 +196,8 @@ async function main() {
 
   await check('Logout returns to a logged-out state', async () => {
     await student.goto(`${BASE}/index.html`, { waitUntil: 'networkidle' });
-    await student.getByRole('button', { name: /log out/i }).click();
-    await student.waitForLoadState('networkidle');
+    // Logout sends the user to login.html itself; wait for that before navigating again.
+    await Promise.all([student.waitForURL(/login\.html$/), student.getByRole('button', { name: /log out/i }).click()]);
     await student.goto(`${BASE}/my-bookings.html`);
     await student.waitForURL(/login\.html/);
   });
