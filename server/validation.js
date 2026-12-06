@@ -41,8 +41,33 @@ function validateBooking(body, now = new Date()) {
   };
 }
 
+const CATEGORIES = ['microcontrollers', 'electronics', 'sensors', 'cameras', 'laptops'];
+
+// Staff equipment form (add or edit). Returns { errors, value }.
+function validateEquipment(body) {
+  const errors = {};
+  const b = body || {};
+  const text = (v) => (typeof v === 'string' ? v.trim() : '');
+  const name = text(b.name);
+  const category = text(b.category);
+  const lab_location = text(b.lab_location);
+  const description = b.description === undefined || b.description === null ? '' : text(b.description);
+
+  if (!name) errors.name = 'Name is required.';
+  else if (name.length < 2 || name.length > 100) errors.name = 'Name must be 2 to 100 characters.';
+  if (!category) errors.category = 'Category is required.';
+  else if (!CATEGORIES.includes(category)) errors.category = `Category must be one of: ${CATEGORIES.join(', ')}.`;
+  if (!lab_location) errors.lab_location = 'Lab location is required.';
+  else if (lab_location.length < 2 || lab_location.length > 100) errors.lab_location = 'Lab location must be 2 to 100 characters.';
+  if (b.description !== undefined && b.description !== null && typeof b.description !== 'string') errors.description = 'Description must be text.';
+  else if (description.length > 500) errors.description = 'Description can be at most 500 characters.';
+  if (b.under_maintenance !== undefined && typeof b.under_maintenance !== 'boolean') errors.under_maintenance = 'Under maintenance must be true or false.';
+
+  return { errors, value: { name, category, lab_location, description, under_maintenance: b.under_maintenance === true } };
+}
+
 function canTransition(from, to) {
   return (TRANSITIONS[from] || []).includes(to);
 }
 
-module.exports = { validateBooking, canTransition, isPositiveInt, STATUSES, MAX_DAYS };
+module.exports = { validateBooking, validateEquipment, canTransition, isPositiveInt, STATUSES, MAX_DAYS, CATEGORIES };
