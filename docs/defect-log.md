@@ -73,3 +73,29 @@ re-ran `tests/persistence-check.js verify 1` (`persistence-3-after-restart.txt`)
 **Evidence after:** `evidence/validation/restart-proof-with-pid.txt` (PID 37984 stopped, PID 43996 answering, new `startedAt`).
 
 **Lesson for the report:** a passing check only counts if it would have failed when the claim is false.
+
+## N-01: "Logged out right after login" in production mode (investigated, not a defect)
+
+**Seen:** 7 Dec 2026, during the production rehearsal. A quick script logged in and immediately called
+`/api/me`; once in three runs the answer was 401 (logged out), and the next call was 200.
+
+**First (wrong) diagnosis:** express-session replies before the PostgreSQL session store has saved the
+new session. A fix (`req.session.save()` before replying) was written, but not committed, because the
+explanation had not been checked.
+
+**Check:** express-session 1.19 (`node_modules/express-session/index.js`, `writetop`) sends all but the
+**last byte** of the reply and holds that byte until the store has saved. A client that waits for the whole
+reply cannot get ahead of the save. The quick script only read the headers (`r.headers.get(...)`) and fired
+the next request before the body was complete.
+
+**Evidence:** `tests/pg/session-race-check.js`, 200 rounds per mode, on the production-mode server and on `npm start`:
+
+| Client | Logged out on next request |
+|---|---|
+| reads the full reply (as `public/js/api.js` does with `await res.text()`) | 0/200 and 0/200 |
+| headers only (the quick script) | 3/200 and 4/200 |
+
+Files: `evidence/validation/n01-session-check-production.txt`, `n01-session-check-dev.txt`.
+
+**Outcome:** no change to the app. The fault was in the test client. The "fix" was reverted before commit.
+Same lesson as D-02: test the explanation before trusting it, and make sure the check imitates the real client.

@@ -1,0 +1,4 @@
+[2026-12-06T22:41:54.229Z] server on port 3000, startedAt 2026-12-06T22:35:52.131Z, 200 rounds each
+  body (like api.js)   next request logged out: 0/200
+  headers only         next request logged out: 4/200
+PASS: a client that reads the response (as the app does) never loses the login
