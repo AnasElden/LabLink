@@ -1,0 +1,56 @@
+// Who is logged in. M2 keeps it in sessionStorage; M3 switches to a server session cookie.
+
+const KEY = 'lablink-user';
+
+export function getUser() {
+  try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; }
+}
+
+export function setUser(user) {
+  try { sessionStorage.setItem(KEY, JSON.stringify(user)); } catch { /* ignore */ }
+}
+
+export function logout() {
+  try { sessionStorage.removeItem(KEY); } catch { /* ignore */ }
+  location.href = 'login.html';
+}
+
+// Send the visitor to login if not logged in, or away if the role is wrong.
+export function requireUser(role) {
+  const user = getUser();
+  if (!user) {
+    location.href = `login.html?next=${encodeURIComponent(location.pathname.split('/').pop() + location.search)}`;
+    return null;
+  }
+  if (role && user.role !== role) {
+    location.href = user.role === 'staff' ? 'staff.html' : 'index.html';
+    return null;
+  }
+  return user;
+}
+
+// Fill the header user box and show only the nav links for this role.
+export function renderUserBox() {
+  const user = getUser();
+  const box = document.getElementById('user-box');
+  document.querySelectorAll('[data-role]').forEach((el) => {
+    el.hidden = !user || el.dataset.role !== user.role;
+  });
+  if (!box) return;
+  box.replaceChildren();
+  if (!user) {
+    const a = document.createElement('a');
+    a.href = 'login.html';
+    a.textContent = 'Log in';
+    a.style.color = '#fff';
+    box.append(a);
+    return;
+  }
+  const name = document.createElement('span');
+  name.textContent = `${user.name} (${user.role === 'staff' ? 'Lab staff' : 'Student'})`;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = 'Log out';
+  btn.addEventListener('click', logout);
+  box.append(name, btn);
+}

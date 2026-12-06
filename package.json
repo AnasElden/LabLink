@@ -8,5 +8,8 @@
     "dev": "node --watch server/index.js"
   },
   "license": "UNLICENSED",
-  "private": true
+  "private": true,
+  "dependencies": {
+    "express": "^4.22.3"
+  }
 }
