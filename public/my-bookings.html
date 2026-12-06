@@ -19,8 +19,6 @@
         </ul>
       </nav>
       <div class="user-box" id="user-box">
-        <span>Student</span>
-        <button type="button" id="logout-btn">Log out</button>
       </div>
     </div>
   </header>
@@ -43,25 +41,7 @@
             <th scope="col">Actions</th>
           </tr>
         </thead>
-        <tbody id="bookings-body">
-          <!-- Sample rows for M1. From M2 rows are rendered by js/my-bookings.js. -->
-          <tr>
-            <td data-label="ID">#12</td>
-            <td data-label="Equipment">Digital Oscilloscope</td>
-            <td data-label="From">10 Dec 2026, 09:00</td>
-            <td data-label="To">10 Dec 2026, 13:00</td>
-            <td data-label="Status"><span class="badge pending">Pending</span></td>
-            <td data-label="Actions"><button type="button" class="secondary" aria-label="Cancel booking #12">Cancel</button></td>
-          </tr>
-          <tr>
-            <td data-label="ID">#9</td>
-            <td data-label="Equipment">Arduino Uno Kit</td>
-            <td data-label="From">2 Dec 2026, 10:00</td>
-            <td data-label="To">4 Dec 2026, 10:00</td>
-            <td data-label="Status"><span class="badge rejected">Rejected</span><br><small>Reason: kit reserved for a lab session</small></td>
-            <td data-label="Actions">&ndash;</td>
-          </tr>
-        </tbody>
+        <tbody id="bookings-body"></tbody>
       </table>
     </div>
 
@@ -71,5 +51,6 @@
   </main>
 
   <footer class="site-footer">LabLink | CSE362c / CSE5531 Fall 2026</footer>
+  <script type="module" src="js/my-bookings.js"></script>
 </body>
 </html>
