@@ -32,6 +32,9 @@ async function login(page, who) {
   await Promise.all([page.waitForURL((u) => !u.pathname.endsWith('login.html')), page.click('button[type=submit]')]);
 }
 
+// Row whose first cell is exactly "#<id>". (hasText: '#7' would also match #70-#79.)
+const rowById = (page, tbody, id) => page.locator(`${tbody} tr`).filter({ has: page.locator('td:first-child', { hasText: new RegExp(`^#${id}$`) }) });
+
 const pad = (n) => String(n).padStart(2, '0');
 const localInput = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
@@ -125,7 +128,7 @@ async function main() {
     expect(m, `got "${msg}"`);
     ids.reject = Number(m[1]);
     await student.goto(`${BASE}/my-bookings.html`, { waitUntil: 'networkidle' });
-    const row = student.locator('#bookings-body tr', { hasText: `#${ids.reject}` });
+    const row = rowById(student, '#bookings-body', ids.reject);
     expect(await row.count() === 1, 'row present');
     expect((await row.textContent()).includes('Pending'), 'status Pending');
   });
@@ -149,35 +152,35 @@ async function main() {
   await staff.goto(`${BASE}/staff.html`, { waitUntil: 'networkidle' });
 
   await check('(cont.) staff view: payload text visible, no <img> injected, no script ran', async () => {
-    const row = staff.locator('#requests-body tr', { hasText: `#${ids.approve}` });
+    const row = rowById(staff, '#requests-body', ids.approve);
     expect((await row.textContent()).includes('<img src=x onerror='), 'shown as literal text');
     expect(await row.locator('img').count() === 0, 'no img element created');
     expect(await staff.evaluate(() => window.__xss) === undefined, 'onerror never ran');
   });
 
   await check('J3: staff rejects with a reason; student sees Rejected and the reason', async () => {
-    const row = staff.locator('#requests-body tr', { hasText: `#${ids.reject}` });
+    const row = rowById(staff, '#requests-body', ids.reject);
     await row.getByRole('button', { name: 'Reject' }).click();
     await staff.click('#reject-form button[type=submit]');
     expect(await staff.textContent('#reject_reason-error') !== '', 'empty reason refused');
     await staff.fill('#reject_reason', 'Needed for a scheduled exam');
     await staff.click('#reject-form button[type=submit]');
-    await staff.waitForFunction((id) => ![...document.querySelectorAll('#requests-body tr')].some((tr) => tr.textContent.includes(`#${id}`)), ids.reject);
+    await staff.waitForFunction((id) => ![...document.querySelectorAll('#requests-body tr')].some((tr) => tr.cells[0].textContent.trim() === `#${id}`), ids.reject);
     await student.goto(`${BASE}/my-bookings.html`, { waitUntil: 'networkidle' });
-    const text = await student.locator('#bookings-body tr', { hasText: `#${ids.reject}` }).textContent();
+    const text = await rowById(student, '#bookings-body', ids.reject).textContent();
     expect(text.includes('Rejected') && text.includes('Needed for a scheduled exam'), `row: ${text}`);
   });
 
   await check('J3: approve, then mark returned', async () => {
     await staff.goto(`${BASE}/staff.html`, { waitUntil: 'networkidle' });
-    await staff.locator('#requests-body tr', { hasText: `#${ids.approve}` }).getByRole('button', { name: 'Approve' }).click();
+    await rowById(staff, '#requests-body', ids.approve).getByRole('button', { name: 'Approve' }).click();
     await staff.waitForLoadState('networkidle');
     await staff.click('.tabs button[data-status=Approved]');
-    const row = staff.locator('#requests-body tr', { hasText: `#${ids.approve}` });
+    const row = rowById(staff, '#requests-body', ids.approve);
     await row.waitFor();
     await row.getByRole('button', { name: 'Mark returned' }).click();
     await staff.click('.tabs button[data-status=Returned]');
-    await staff.locator('#requests-body tr', { hasText: `#${ids.approve}` }).waitFor();
+    await rowById(staff, '#requests-body', ids.approve).waitFor();
   });
 
   // ---------- Staff equipment management (only touches items this run creates) ----------
@@ -193,7 +196,8 @@ async function main() {
     await staff.fill('#description', 'Created by the regression suite');
     await staff.click('#save-button');
     await staff.waitForFunction(() => document.getElementById('page-alert').textContent.includes('was added'));
-    expect(await staff.locator('#items-body tr', { hasText: itemName }).count() === 1, 'row listed');
+    // The message shows before the refreshed list arrives, so wait for the row itself.
+    await staff.locator('#items-body tr', { hasText: itemName }).waitFor({ timeout: 5000 });
     const catalog = await newPage();
     await catalog.goto(`${BASE}/index.html`, { waitUntil: 'networkidle' });
     expect(await catalog.locator('#equipment-list', { hasText: itemName }).count() === 1, 'visible in the public catalog');
@@ -207,8 +211,8 @@ async function main() {
     await staff.check('#under_maintenance');
     await staff.click('#save-button');
     await staff.waitForFunction(() => document.getElementById('page-alert').textContent.includes('was updated'));
-    const text = await staff.locator('#items-body tr', { hasText: itemName }).textContent();
-    expect(text.includes('Media Lab') && /maintenance/i.test(text), `row: ${text}`);
+    // Wait for the refreshed row (the message can show before the list reloads).
+    await staff.locator('#items-body tr', { hasText: itemName }).filter({ hasText: 'Media Lab' }).filter({ hasText: /maintenance/i }).waitFor({ timeout: 5000 });
   });
 
   await check('Equipment delete rule: item with bookings is refused and kept', async () => {
@@ -226,16 +230,16 @@ async function main() {
     await row().getByRole('button', { name: /^Delete/ }).click();
     await staff.click('#delete-confirm');
     await staff.waitForFunction(() => document.getElementById('page-alert').textContent.includes('was deleted'));
-    expect(await row().count() === 0, 'row gone');
+    await row().waitFor({ state: 'detached', timeout: 5000 }); // row gone once the list reloads
   });
 
   await check('Student can cancel own Pending booking from My Bookings', async () => {
     const msg = await book(student, 6, plus(10), plus(11), 'Regression suite: to be cancelled');
     const id = Number(msg.match(/Booking #(\d+)/)[1]);
     await student.goto(`${BASE}/my-bookings.html`, { waitUntil: 'networkidle' });
-    const row = student.locator('#bookings-body tr', { hasText: `#${id}` });
+    const row = rowById(student, '#bookings-body', id);
     await row.getByRole('button', { name: 'Cancel' }).click();
-    await student.waitForFunction((i) => [...document.querySelectorAll('#bookings-body tr')].find((tr) => tr.textContent.includes(`#${i}`))?.textContent.includes('Cancelled'), id);
+    await student.waitForFunction((i) => [...document.querySelectorAll('#bookings-body tr')].find((tr) => tr.cells[0].textContent.trim() === `#${i}`)?.textContent.includes('Cancelled'), id);
   });
 
   await check('Maintenance item shows no booking form (D-03)', async () => {

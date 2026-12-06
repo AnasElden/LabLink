@@ -85,12 +85,13 @@ async function main() {
     if (!ok) failures++;
     console.log(`round ${round}: statuses [${codes.join(' ')}] -> 201 x${created.length}, 409 x${codes.filter((c) => c === 409).length}; active rows in DB for the slot: ${active}  ${ok ? 'PASS' : 'FAIL'}`);
 
-    // Clean up: the owner cancels the winning booking.
+    // Clean up: the owner cancels the winning booking (and we check that it worked).
     for (const w of created) {
       const owner = cookies[results.indexOf(w) % 2];
-      await fetch(`${BASE}/api/bookings/${w.id}/status`, {
+      const c = await fetch(`${BASE}/api/bookings/${w.body.id}/status`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json', Cookie: owner }, body: JSON.stringify({ status: 'Cancelled' })
       });
+      if (c.status !== 200) throw new Error(`clean-up of booking #${w.body.id} failed: ${c.status}`);
     }
   }
 
