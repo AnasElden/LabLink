@@ -127,5 +127,5 @@ defects in `docs/defect-log.md`, open items in `docs/open-defects.md`.
 | M1 Semantic/responsive UI, forms, state plan | 10 | done |
 | M2 Client interaction, modular JS, defect fix | 11 | done (mock data in browser, see below) |
 | M3 API, server validation, persistence, E2E journey | 12 | done (restart proof in `evidence/validation/`) |
-| M4 Accessibility, regression, security, business-rule test | 13 | Done |
+| M4 Accessibility, regression, security, business-rule test | 13 | done (`evidence/quality/`, `docs/security.md`) |
 | M5 Final tag, report, demo | 14–15 | |
