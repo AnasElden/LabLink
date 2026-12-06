@@ -1,11 +1,13 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const { query } = require('../db');
+const { createLoginLimiter } = require('../middleware/login-limit');
 
 const router = express.Router();
+const limiter = createLoginLimiter();
 
 // POST /api/login  { email, password }
-router.post('/login', async (req, res, next) => {
+router.post('/login', limiter.check, async (req, res, next) => {
   try {
     const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     const password = typeof req.body.password === 'string' ? req.body.password : '';
@@ -18,9 +20,11 @@ router.post('/login', async (req, res, next) => {
     const user = rows[0];
     // Same message whether the email or the password is wrong, so accounts can't be guessed.
     if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+      limiter.failed(req);
       return res.status(401).json({ error: 'Email or password is incorrect.' });
     }
 
+    limiter.succeeded(req);
     const safeUser = { id: user.id, name: user.name, email: user.email, role: user.role };
     req.session.regenerate((err) => { // new session id on login (prevents session fixation)
       if (err) return next(err);
