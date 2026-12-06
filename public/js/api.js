@@ -64,3 +64,8 @@ export const updateStatus = (_user, id, status, reason = '') =>
 export const login = (email, password) => request('POST', '/api/login', { email, password });
 export const logoutRequest = () => request('POST', '/api/logout');
 export const getMe = () => request('GET', '/api/me');
+
+// Staff equipment management
+export const createEquipment = (item) => request('POST', '/api/equipment', item);
+export const updateEquipment = (id, item) => request('PUT', `/api/equipment/${encodeURIComponent(id)}`, item);
+export const deleteEquipment = (id) => request('DELETE', `/api/equipment/${encodeURIComponent(id)}`);

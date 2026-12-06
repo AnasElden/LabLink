@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Equipment | LabLink</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="landing.html" aria-label="LabLink home">Lab<span class="light">Link</span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html">Equipment</a></li>
+          <li data-role="staff"><a href="staff.html">Staff Dashboard</a></li>
+          <li data-role="staff"><a href="manage-equipment.html" aria-current="page">Manage Equipment</a></li>
+        </ul>
+      </nav>
+      <div class="user-box" id="user-box">
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1>Lab inventory, <span class="tone">kept current.</span></h1>
+    <div class="alert" id="page-alert" role="status"></div>
+
+    <div class="manage-grid">
+      <section aria-labelledby="list-heading">
+        <h2 id="list-heading" class="visually-hidden">All equipment</h2>
+        <div class="table-wrap">
+          <table class="stack-table" id="items-table">
+            <caption class="visually-hidden">All equipment items with their status</caption>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Category</th>
+                <th scope="col">Location</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="items-body"></tbody>
+          </table>
+        </div>
+        <p class="hint" id="delete-rule">An item can only be deleted if it has never been booked. Items with bookings keep their history: mark them as under maintenance instead.</p>
+      </section>
+
+      <section class="card form-card" aria-labelledby="form-heading">
+        <h2 id="form-heading">Add equipment</h2>
+        <div class="alert" id="form-alert" role="alert"></div>
+        <form id="item-form" novalidate>
+          <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" required minlength="2" maxlength="100" autocomplete="off" aria-describedby="name-error">
+            <p class="field-error" id="name-error"></p>
+          </div>
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" name="category" required aria-describedby="category-error">
+              <option value="">Choose a category</option>
+              <option value="microcontrollers">Microcontrollers</option>
+              <option value="electronics">Electronics</option>
+              <option value="sensors">Sensors</option>
+              <option value="cameras">Cameras</option>
+              <option value="laptops">Laptops</option>
+            </select>
+            <p class="field-error" id="category-error"></p>
+          </div>
+          <div class="field">
+            <label for="lab_location">Lab location</label>
+            <input type="text" id="lab_location" name="lab_location" required minlength="2" maxlength="100" list="known-labs" aria-describedby="lab_location-error">
+            <datalist id="known-labs">
+              <option value="Lab B101"></option>
+              <option value="Lab B204"></option>
+              <option value="Lab C010"></option>
+              <option value="Media Lab"></option>
+            </datalist>
+            <p class="field-error" id="lab_location-error"></p>
+          </div>
+          <div class="field">
+            <label for="description">Description <span class="hint">(optional)</span></label>
+            <textarea id="description" name="description" maxlength="500" aria-describedby="description-hint description-error"></textarea>
+            <p class="hint" id="description-hint">Up to 500 characters.</p>
+            <p class="field-error" id="description-error"></p>
+          </div>
+          <div class="field">
+            <label class="check" for="under_maintenance">
+              <input type="checkbox" id="under_maintenance" name="under_maintenance">
+              Under maintenance (cannot be booked)
+            </label>
+          </div>
+          <div class="actions">
+            <button type="submit" id="save-button">Add item</button>
+            <button type="button" class="secondary" id="cancel-edit" hidden>Cancel editing</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <dialog id="delete-dialog" aria-labelledby="delete-heading">
+      <form method="dialog">
+        <h2 id="delete-heading">Delete <span id="delete-name"></span>?</h2>
+        <p>This removes the item from the catalog. It cannot be undone.</p>
+        <div class="actions">
+          <button type="submit" class="danger" value="confirm" id="delete-confirm">Delete item</button>
+          <button type="submit" class="secondary" value="cancel">Keep it</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+
+  <footer class="site-footer">LabLink | CSE362c / CSE5531 Fall 2026</footer>
+  <script type="module" src="js/manage-equipment.js"></script>
+</body>
+</html>

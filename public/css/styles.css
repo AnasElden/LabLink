@@ -259,3 +259,10 @@ dialog::backdrop { background: rgb(18 22 28 / .35); backdrop-filter: blur(4px); 
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* Staff: manage equipment */
+.manage-grid { display: grid; gap: 1.25rem; align-items: start; }
+@media (min-width: 1180px) { .manage-grid { grid-template-columns: minmax(0, 1fr) 340px; } .manage-grid .form-card { position: sticky; top: 96px; } }
+#items-table tr.editing td { background: #eef4fb; }
+#delete-rule { margin-top: .75rem; }
+#items-table .actions { flex-wrap: nowrap; }
