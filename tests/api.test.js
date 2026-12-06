@@ -268,3 +268,68 @@ test('Malformed JSON is 400, non-JSON body is 415, unknown API route is 404', as
   assert.equal(form.status, 415);
   assert.equal((await client()('GET', '/api/nothing')).status, 404);
 });
+
+// ---------- Security controls (see docs/security.md) ----------
+test('Security: headers on every response; session cookie is HttpOnly and SameSite=Lax', async () => {
+  for (const url of ['/landing.html', '/api/equipment', '/health']) {
+    const res = await fetch(base + url);
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff', url);
+    assert.equal(res.headers.get('x-frame-options'), 'DENY', url);
+    assert.equal(res.headers.get('x-powered-by'), null, url);
+  }
+  const res = await fetch(base + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'student@lablink.test', password: 'test-student-pass' }) });
+  const cookie = res.headers.get('set-cookie');
+  assert.match(cookie, /HttpOnly/i);
+  assert.match(cookie, /SameSite=Lax/i);
+});
+
+test('Security: SQL injection in search and ids is treated as plain data', async () => {
+  const call = client();
+  const before = (await db.query('SELECT count(*)::int AS n FROM equipment')).rows[0].n;
+  for (const q of ["' OR 1=1 --", "'; DROP TABLE equipment; --", '%', '_']) {
+    const r = await call('GET', `/api/equipment?search=${encodeURIComponent(q)}`);
+    assert.equal(r.status, 200, q);
+    assert.equal(r.body.length, 0, `"${q}" matches nothing literally`);
+  }
+  assert.equal((await call('GET', `/api/equipment/${encodeURIComponent('1 OR 1=1')}`)).status, 400);
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM equipment')).rows[0].n, before, 'table intact');
+});
+
+test('Security: HTML in a booking purpose is stored and returned as plain text (rendered with textContent)', async () => {
+  const s1 = await loggedIn('student@lablink.test', 'test-student-pass');
+  const payload = '<img src=x onerror="alert(1)"> needs scope';
+  const r = await s1('POST', '/api/bookings', validBody({ equipment_id: 1, start_time: hours(300), end_time: hours(301), purpose: payload }));
+  assert.equal(r.status, 201);
+  assert.equal(r.body.purpose, payload, 'not altered or executed by the server');
+  // The browser side (shown as text, no script runs) is checked in tests/browser/regression.js.
+});
+
+test('Security: passwords are stored only as bcrypt hashes', async () => {
+  const { rows } = await db.query('SELECT password_hash FROM users');
+  assert.ok(rows.length >= 3);
+  for (const r of rows) {
+    assert.match(r.password_hash, /^\$2[aby]\$1[0-9]\$/);
+    assert.ok(!r.password_hash.includes('test-student-pass') && !r.password_hash.includes('test-staff-pass'));
+  }
+});
+
+test('Security: logout ends the session on the server', async () => {
+  const s1 = await loggedIn('student@lablink.test', 'test-student-pass');
+  assert.equal((await s1('GET', '/api/me')).status, 200);
+  assert.equal((await s1('POST', '/api/logout')).status, 204);
+  assert.equal((await s1('GET', '/api/bookings/mine')).status, 401);
+});
+
+// Keep this test last: it locks student2 out for the rest of this test run.
+test('Security: 5 wrong passwords lock that email for this client (429), even with the right password', async () => {
+  const call = client();
+  for (let i = 1; i <= 5; i++) {
+    assert.equal((await call('POST', '/api/login', { email: 'student2@lablink.test', password: `guess-${i}` })).status, 401, `attempt ${i}`);
+  }
+  const locked = await call('POST', '/api/login', { email: 'student2@lablink.test', password: 'test-student-pass' });
+  assert.equal(locked.status, 429);
+  assert.match(locked.body.error, /Too many failed attempts/);
+  // other accounts are not affected
+  assert.equal((await call('POST', '/api/login', { email: 'student@lablink.test', password: 'test-student-pass' })).status, 200);
+});
