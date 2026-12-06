@@ -2,6 +2,8 @@
 import { getEquipment } from './api.js';
 import { renderUserBox } from './session.js';
 import { badge, capitalize, el, showAlert } from './ui.js';
+import { categoryArt, categoryIcon } from './art.js';
+import { reveal, tilt } from './motion.js';
 
 const state = {
   filters: { search: '', category: '', available: false },
@@ -31,14 +33,28 @@ function render() {
   dom.empty.hidden = !isEmpty;
   showAlert(dom.alert, 'error', state.error);
 
-  dom.list.replaceChildren(...state.items.map((item) => el('li', { className: 'card equipment-card' },
-    el('h2', {}, el('a', { href: `equipment.html?id=${item.id}`, textContent: item.name })),
-    badge(item.status),
-    el('dl', {},
-      el('dt', { textContent: 'Category' }), el('dd', { textContent: capitalize(item.category) }),
-      el('dt', { textContent: 'Location' }), el('dd', { textContent: item.lab_location })
-    )
-  )));
+  if (state.loading && !state.items.length) {
+    dom.list.replaceChildren(...Array.from({ length: 6 }, () => el('li', { className: 'card equipment-card skeleton', ariaHidden: 'true' },
+      el('div', { className: 'art' }), el('div', { className: 'body' }, el('div', { className: 'sk' }), el('div', { className: 'sk' })))));
+    return;
+  }
+
+  dom.list.replaceChildren(...state.items.map((item, i) => {
+    const card = el('li', { className: 'card equipment-card tilt reveal' },
+      el('div', { className: 'art' },
+        categoryArt(item.category),
+        el('span', { className: `tab ${item.category}`, title: capitalize(item.category) }, categoryIcon(item.category))),
+      el('span', { className: 'notch', textContent: item.lab_location }),
+      el('div', { className: 'body' },
+        el('h2', {}, el('a', { href: `equipment.html?id=${item.id}`, textContent: item.name })),
+        badge(item.status),
+        el('p', { className: 'code', textContent: `${capitalize(item.category)} · #LAB-${String(item.id).padStart(3, '0')}` }))
+    );
+    card.style.setProperty('--i', i);
+    return card;
+  }));
+  reveal(dom.list);
+  tilt(dom.list);
 }
 
 // ---- state updates
