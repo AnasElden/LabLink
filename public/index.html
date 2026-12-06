@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equipment Catalog | LabLink</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="index.html">LabLink</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html" aria-current="page">Equipment</a></li>
+          <li><a href="my-bookings.html">My Bookings</a></li>
+          <li><a href="staff.html">Staff Dashboard</a></li>
+        </ul>
+      </nav>
+      <div class="user-box" id="user-box">
+        <a href="login.html" style="color:#fff">Log in</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1>Equipment Catalog</h1>
+
+    <form class="filters card" id="filter-form" role="search" aria-label="Filter equipment">
+      <div>
+        <label for="search">Search equipment</label>
+        <input type="search" id="search" name="search" placeholder="e.g. oscilloscope" autocomplete="off">
+      </div>
+      <div>
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="">All categories</option>
+          <option value="microcontrollers">Microcontrollers</option>
+          <option value="electronics">Electronics</option>
+          <option value="sensors">Sensors</option>
+          <option value="cameras">Cameras</option>
+          <option value="laptops">Laptops</option>
+        </select>
+      </div>
+      <div>
+        <label class="check" for="available">
+          <input type="checkbox" id="available" name="available" value="true">
+          Available only
+        </label>
+      </div>
+    </form>
+
+    <p class="result-count" id="result-count" aria-live="polite">Showing 3 items</p>
+
+    <ul class="equipment-grid" id="equipment-list">
+      <!-- Sample markup for M1. From M2 these cards are rendered by js/catalog.js from state. -->
+      <li class="card equipment-card">
+        <h2><a href="equipment.html?id=3">Digital Oscilloscope</a></h2>
+        <span class="badge available">Available</span>
+        <dl>
+          <dt>Category</dt><dd>Electronics</dd>
+          <dt>Location</dt><dd>Lab B204</dd>
+        </dl>
+      </li>
+      <li class="card equipment-card">
+        <h2><a href="equipment.html?id=1">Arduino Uno Kit</a></h2>
+        <span class="badge booked">Booked</span>
+        <dl>
+          <dt>Category</dt><dd>Microcontrollers</dd>
+          <dt>Location</dt><dd>Lab B101</dd>
+        </dl>
+      </li>
+      <li class="card equipment-card">
+        <h2><a href="equipment.html?id=4">Analog Oscilloscope</a></h2>
+        <span class="badge maintenance">Under maintenance</span>
+        <dl>
+          <dt>Category</dt><dd>Electronics</dd>
+          <dt>Location</dt><dd>Lab B204</dd>
+        </dl>
+      </li>
+    </ul>
+
+    <div class="empty-state card" id="empty-state" hidden>
+      <p><strong>No equipment found.</strong></p>
+      <p>Try a different search term or clear the filters.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">LabLink | CSE362c / CSE5531 Fall 2026</footer>
+</body>
+</html>
