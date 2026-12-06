@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LabLink | Book lab equipment without the WhatsApp chase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ground: #ffffff;
+      --alt: #f7f6f6;
+      --text: #201f20;
+      --text-2: #494949;
+      --muted: #606060;
+      --inverse: #141314;
+      --inverse-text: #fcfcfd;
+      --accent: #2e5bff;
+      --accent-dark: #1f45d6;
+      --on-accent: #fcfcfd;
+      --hairline: #e0e0df;
+      --ok: #1d6b35;   --ok-bg: #e3f4e8;
+      --warn: #7a5600; --warn-bg: #fff2cc;
+      --bad: #9b1c1c;  --bad-bg: #fde4e4;
+      --r: 8px;
+      --wrap: 1200px;
+      --gutter: 24px;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--ground); }
+    body {
+      margin: 0; font-family: "Host Grotesk", system-ui, sans-serif;
+      font-size: 16px; line-height: 1.55; color: var(--text); background: var(--ground);
+    }
+    ::selection { background: #d6e0ff; color: var(--text); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+    a { color: inherit; }
+
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+
+    /* Header: solid bar inset from page edges */
+    .site-header { padding-top: 16px; }
+    .bar {
+      display: flex; align-items: center; gap: 32px;
+      background: var(--alt); border-radius: 9999px; padding: 10px 10px 10px 24px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; text-decoration: none; }
+    .logo-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); position: relative; }
+    .logo-mark::before, .logo-mark::after {
+      content: ""; position: absolute; width: 8px; height: 8px; border: 2px solid var(--on-accent); border-radius: 50%; top: 7px;
+    }
+    .logo-mark::before { left: 4px; } .logo-mark::after { right: 4px; }
+    .nav { display: flex; gap: 28px; margin-left: auto; list-style: none; padding: 0; margin-block: 0; }
+    .nav a { text-decoration: none; color: var(--text-2); font-size: 15px; }
+    .nav a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+    .bar-actions { display: flex; gap: 8px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; border-radius: 9999px;
+      padding: 12px 22px; font: 500 15px/1 "Host Grotesk", sans-serif; text-decoration: none;
+      border: 1px solid transparent; cursor: pointer; white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: var(--on-accent); }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-ghost { background: var(--ground); color: var(--text); border-color: var(--hairline); }
+    .btn-ghost:hover { border-color: var(--text); }
+    .btn-sm { padding: 10px 18px; font-size: 14px; }
+
+    /* Hero: text left, product bleeding off the right edge */
+    .hero {
+      display: grid; grid-template-columns: minmax(0, 520px) 1fr; gap: 64px; align-items: center;
+      max-width: calc(var(--wrap) + (100vw - var(--wrap)) / 2); margin-left: auto;
+      padding: 96px 0 64px calc(var(--gutter));
+    }
+    @media (min-width: 1248px) { .hero { margin-left: calc((100vw - var(--wrap)) / 2); padding-left: var(--gutter); max-width: none; } }
+    .eyebrow { font-size: 14px; color: var(--muted); margin: 0 0 20px; }
+    h1 { font-size: 48px; line-height: 1.08; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 20px; }
+    .lede { font-size: 18px; color: var(--text-2); margin: 0 0 32px; max-width: 30em; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .trust { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); margin: 0; }
+    .trust-dots { display: flex; }
+    .trust-dots span { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ground); margin-left: -6px; }
+    .trust-dots span:first-child { margin-left: 0; background: #c9d5ff; }
+    .trust-dots span:nth-child(2) { background: #2e5bff; }
+    .trust-dots span:nth-child(3) { background: #201f20; }
+
+    .facts {
+      display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 24px 56px;
+      border-top: 1px solid var(--hairline); margin-top: 48px; padding-top: 24px;
+    }
+    .facts dt { font-size: 28px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+    .facts dd { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .facts div { display: flex; flex-direction: column; }
+    .facts dd { white-space: nowrap; }
+
+    /* Product display (live UI, not a photo) */
+    .product {
+      background: var(--alt); border-radius: var(--r) 0 0 var(--r);
+      padding: 40px 0 40px 40px; overflow: hidden; min-height: 600px;
+      display: flex; align-items: center;
+    }
+    .app {
+      width: 760px; flex: none; background: var(--ground); border-radius: var(--r);
+      border: 1px solid var(--hairline); box-shadow: 0 24px 48px -24px rgb(20 19 20 / .25);
+      font-size: 13px;
+    }
+    .app-top { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-bottom: 1px solid var(--hairline); }
+    .app-top strong { font-size: 14px; font-weight: 600; }
+    .app-search {
+      flex: 1; max-width: 300px; border: 1px solid var(--hairline); border-radius: 9999px;
+      padding: 7px 14px; color: var(--text); background: var(--ground);
+    }
+    .chips { display: flex; gap: 6px; padding: 14px 18px 4px; }
+    .chip { border: 1px solid var(--hairline); border-radius: 9999px; padding: 4px 12px; color: var(--text-2); }
+    .chip.on { background: var(--text); border-color: var(--text); color: var(--inverse-text); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 14px 18px 18px; }
+    .item { border: 1px solid var(--hairline); border-radius: var(--r); padding: 12px; }
+    .item h3 { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+    .item p { margin: 0 0 10px; color: var(--muted); }
+    .pill { display: inline-block; border-radius: 9999px; padding: 2px 9px; font-size: 12px; font-weight: 500; }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .pill.bad { background: var(--bad-bg); color: var(--bad); }
+    .thumb { height: 64px; border-radius: 6px; background: var(--alt); margin-bottom: 10px; display: grid; place-items: center; }
+    .thumb svg { width: 40px; height: 40px; stroke: var(--text-2); fill: none; stroke-width: 1.5; }
+    .toast {
+      margin: 0 18px 18px; display: flex; align-items: center; gap: 10px;
+      background: var(--inverse); color: var(--inverse-text); border-radius: var(--r); padding: 10px 14px;
+    }
+    .toast b { font-weight: 600; }
+    .toast .pill { margin-left: auto; }
+
+    /* Shared section rhythm */
+    .band { padding: 96px 0 64px; }
+    .band-head { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: end; margin-bottom: 40px; }
+    .band-head p { margin: 0; color: var(--text-2); max-width: 34em; }
+    h2 { font-size: 36px; line-height: 1.12; font-weight: 500; letter-spacing: -0.015em; margin: 0; }
+    h3 { font-size: 18px; font-weight: 500; margin: 0 0 6px; }
+    .kicker { font-size: 14px; color: var(--accent); font-weight: 500; margin: 0 0 12px; }
+
+    /* Gallery */
+    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; list-style: none; margin: 0; padding: 0; }
+    .gallery figure { margin: 0; }
+    .gallery .art { aspect-ratio: 4 / 3; border-radius: var(--r); background: var(--alt); display: grid; place-items: center; overflow: hidden; }
+    .gallery .art svg { width: 62%; height: auto; stroke: var(--text); stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .gallery .art svg .fill { fill: var(--accent); stroke: none; }
+    .gallery .art svg .soft { fill: var(--ground); }
+    .gallery figcaption { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; font-size: 15px; }
+    .gallery figcaption span { color: var(--muted); font-size: 14px; }
+
+    /* Benefits */
+    .reasons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-bottom: 48px; }
+    .reasons .n { display: block; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; border-top: 1px solid var(--text); padding-top: 14px; margin-bottom: 20px; }
+    .reasons p { margin: 0; color: var(--text-2); font-size: 15px; }
+    .wide-shot { background: var(--alt); border-radius: var(--r); padding: 40px 40px 0; overflow: hidden; }
+    .dash { background: var(--ground); border: 1px solid var(--hairline); border-bottom: none; border-radius: var(--r) var(--r) 0 0; font-size: 13px; }
+    .dash-top { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--hairline); }
+    .dash-top strong { margin-right: auto; font-size: 14px; font-weight: 600; }
+    .dash table { width: 100%; border-collapse: collapse; }
+    .dash th, .dash td { text-align: left; padding: 11px 18px; border-bottom: 1px solid var(--hairline); }
+    .dash th { color: var(--muted); font-weight: 500; }
+    .dash td.num, .dash th.num { font-variant-numeric: tabular-nums; }
+    .mini { border-radius: 9999px; padding: 4px 12px; font: 500 12px/1.2 "Host Grotesk", sans-serif; border: 1px solid var(--hairline); background: var(--ground); color: var(--text); }
+    .mini.go { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+    /* Testimonials */
+    .quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .quote { background: var(--alt); border-radius: var(--r); padding: 28px; display: flex; flex-direction: column; gap: 24px; margin: 0; }
+    .quote blockquote { margin: 0; font-size: 18px; line-height: 1.45; }
+    .quote figcaption { display: flex; align-items: center; gap: 12px; margin-top: auto; font-size: 14px; }
+    .quote figcaption span { display: block; color: var(--muted); }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 14px; flex: none; }
+    .note { color: var(--muted); font-size: 14px; margin: 20px 0 0; }
+
+    /* Steps (pricing layout) */
+    .steps { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 24px; align-items: stretch; }
+    .step { border: 1px solid var(--hairline); border-radius: var(--r); padding: 28px; display: flex; flex-direction: column; }
+    .step .label { font-size: 14px; color: var(--muted); margin: 0 0 32px; }
+    .step h3 { font-size: 24px; }
+    .step p { color: var(--text-2); margin: 0 0 20px; }
+    .step ul { margin: 0; padding: 0; list-style: none; font-size: 15px; display: grid; gap: 8px; }
+    .step li::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--text); margin-right: 10px; vertical-align: middle; }
+    .step.feature { background: var(--inverse); color: var(--inverse-text); border-color: var(--inverse); padding: 36px; }
+    .step.feature .label, .step.feature p { color: #c9c8cc; }
+    .step.feature li::before { background: var(--inverse-text); }
+    .step .btn { margin-top: auto; align-self: flex-start; }
+    .step.feature ul { margin-bottom: 32px; }
+
+    /* FAQ */
+    .faq-layout { display: grid; grid-template-columns: 1fr 1.6fr; gap: 64px; }
+    .faq-layout .band-head { display: block; }
+    .faq-layout .band-head p { margin-top: 16px; }
+    .faq details { border-bottom: 1px solid var(--hairline); }
+    .faq details:first-child { border-top: 1px solid var(--hairline); }
+    .faq summary { list-style: none; cursor: pointer; padding: 20px 40px 20px 0; font-size: 18px; font-weight: 500; position: relative; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; position: absolute; right: 4px; top: 16px; font-size: 24px; font-weight: 400; color: var(--muted); }
+    .faq details[open] summary::after { content: "\2212"; }
+    .faq summary:hover { color: var(--accent); }
+    .faq details p { margin: 0 0 22px; color: var(--text-2); max-width: 40em; }
+
+    /* Closing */
+    .closing { background: var(--accent); color: var(--on-accent); border-radius: var(--r); padding: 72px 48px; text-align: center; }
+    .closing h2 { font-size: 40px; max-width: 15em; margin: 0 auto 16px; text-wrap: balance; }
+    .closing p { margin: 0 auto 32px; max-width: 32em; font-size: 18px; }
+    .closing .hero-actions { justify-content: center; margin: 0; }
+    .closing .btn-primary { background: var(--ground); color: var(--text); }
+    .closing .btn-primary:hover { background: var(--alt); }
+    .closing .btn-ghost { background: transparent; color: var(--on-accent); border-color: rgb(252 252 253 / .6); }
+    .closing .btn-ghost:hover { border-color: var(--on-accent); }
+
+    /* Footer */
+    .site-footer { padding: 64px 0 40px; }
+    .foot-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 40px; }
+    .foot-grid p { color: var(--text-2); font-size: 15px; margin: 16px 0 0; max-width: 22em; }
+    .foot-grid h2 { font-size: 14px; color: var(--muted); font-weight: 500; margin-bottom: 14px; }
+    .foot-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 15px; }
+    .foot-grid a { text-decoration: none; }
+    .foot-grid a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .social { display: flex; gap: 8px; margin-top: 20px; }
+    .social a { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--hairline); display: grid; place-items: center; }
+    .social a:hover { border-color: var(--text); }
+    .social svg { width: 18px; height: 18px; fill: var(--text); }
+    .foot-base { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; border-top: 1px solid var(--hairline); margin-top: 48px; padding-top: 24px; font-size: 14px; color: var(--muted); }
+
+    @media (max-width: 899px) {
+      .band { padding: 64px 0 48px; }
+      .band-head { grid-template-columns: 1fr; gap: 16px; }
+      h2 { font-size: 28px; }
+      .gallery { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .reasons { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+      .wide-shot { padding: 20px 20px 0; }
+      .dash { overflow-x: auto; }
+      .dash table { min-width: 560px; }
+      .quotes { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .step.feature { order: -1; }
+      .faq-layout { grid-template-columns: 1fr; gap: 24px; }
+      .closing { padding: 48px 24px; }
+      .closing h2 { font-size: 30px; }
+      .foot-grid { grid-template-columns: 1fr 1fr; }
+      .foot-grid > :first-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 520px) {
+      .gallery { grid-template-columns: 1fr; }
+      .reasons { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 899px) {
+      .nav { display: none; }
+      .bar-actions .btn-ghost { display: none; }
+      .bar { justify-content: space-between; }
+      .hero { grid-template-columns: 1fr; gap: 40px; padding: 64px var(--gutter) 48px; margin: 0; max-width: none; }
+      h1 { font-size: 36px; }
+      .facts { grid-template-columns: repeat(2, 1fr); gap: 20px 24px; }
+      .product { border-radius: var(--r); padding: 20px 0 20px 20px; min-height: 0; }
+      .app { width: 560px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="bar">
+        <a class="logo" href="landing.html"><span class="logo-mark" aria-hidden="true"></span>LabLink</a>
+        <nav aria-label="Main">
+          <ul class="nav">
+            <li><a href="index.html">Equipment</a></li>
+            <li><a href="#how">How it works</a></li>
+            <li><a href="#staff">For lab staff</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </nav>
+        <div class="bar-actions">
+          <a class="btn btn-ghost btn-sm" href="login.html">Log in</a>
+          <a class="btn btn-primary btn-sm" href="index.html">Browse equipment</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">Lab equipment booking, MSA University</p>
+        <h1 id="hero-title">Book the lab kit you need, without the WhatsApp chase</h1>
+        <p class="lede">See what's free right now, request an oscilloscope or Arduino kit for a time slot, and follow the approval from one page.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="index.html">Browse equipment</a>
+          <a class="btn btn-ghost" href="#how">See how booking works</a>
+        </div>
+        <p class="trust">
+          <span class="trust-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          Made for students and lab staff in CSE labs
+        </p>
+        <dl class="facts">
+          <div><dt>0</dt><dd>double bookings allowed</dd></div>
+          <div><dt>7 days</dt><dd>longest single booking</dd></div>
+          <div><dt>5</dt><dd>equipment categories</dd></div>
+          <div><dt>2 roles</dt><dd>student and lab staff</dd></div>
+        </dl>
+      </div>
+
+      <figure class="product" aria-label="Preview of the LabLink equipment catalog" style="margin:0">
+        <div class="app" aria-hidden="true">
+          <div class="app-top">
+            <strong>Equipment</strong>
+            <span class="app-search">oscilloscope</span>
+          </div>
+          <div class="chips">
+            <span class="chip">All</span><span class="chip on">Electronics</span><span class="chip">Sensors</span><span class="chip">Microcontrollers</span>
+          </div>
+          <div class="grid">
+            <div class="item">
+              <div class="thumb"><svg viewBox="0 0 40 40"><rect x="4" y="8" width="32" height="24" rx="3"/><path d="M8 24l5-8 5 10 5-14 5 12 4-4"/></svg></div>
+              <h3>Digital Oscilloscope</h3><p>Lab B204</p><span class="pill ok">Available</span>
+            </div>
+            <div class="item">
+              <div class="thumb"><svg viewBox="0 0 40 40"><rect x="4" y="8" width="32" height="24" rx="3"/><path d="M8 20h4l3-6 4 12 3-6h10"/></svg></div>
+              <h3>Analog Oscilloscope</h3><p>Lab B204</p><span class="pill bad">Under maintenance</span>
+            </div>
+            <div class="item">
+              <div class="thumb"><svg viewBox="0 0 40 40"><rect x="6" y="10" width="28" height="20" rx="2"/><circle cx="14" cy="20" r="3"/><path d="M22 16h8M22 20h8M22 24h5"/></svg></div>
+              <h3>Arduino Uno Kit</h3><p>Lab B101</p><span class="pill warn">Booked</span>
+            </div>
+          </div>
+          <div class="toast" role="presentation">
+            <b>Booking #12 sent</b><span>Digital Oscilloscope, 10 Dec, 09:00 to 13:00</span>
+            <span class="pill warn">Pending</span>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <!-- Gallery -->
+    <section class="band" aria-labelledby="gallery-title">
+      <div class="wrap">
+        <div class="band-head">
+          <div>
+            <p class="kicker">In the catalog</p>
+            <h2 id="gallery-title">Everything on the lab shelves, in one list</h2>
+          </div>
+          <p>Kits, instruments and devices from the CSE labs, each with its location and live status. Drawings are illustrative.</p>
+        </div>
+        <ul class="gallery">
+          <li><figure>
+            <div class="art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="18" y="20" width="84" height="52" rx="5" class="soft"/><rect x="26" y="28" width="22" height="16" rx="2" class="fill"/><path d="M58 30h34M58 38h34M58 46h22"/><circle cx="34" cy="60" r="4"/><circle cx="48" cy="60" r="4"/><path d="M18 34h-8M18 46h-8M102 34h8M102 46h8"/></svg></div>
+            <figcaption>Arduino Uno and Mega kits <span>Microcontrollers</span></figcaption>
+          </figure></li>
+          <li><figure>
+            <div class="art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="14" y="16" width="92" height="58" rx="5" class="soft"/><rect x="22" y="24" width="56" height="40" rx="2"/><path d="M26 50l8-14 8 20 8-26 8 22 8-10 8 4" stroke="#2e5bff" stroke-width="2"/><circle cx="92" cy="32" r="5"/><circle cx="92" cy="50" r="5"/></svg></div>
+            <figcaption>Digital oscilloscopes <span>Electronics</span></figcaption>
+          </figure></li>
+          <li><figure>
+            <div class="art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="22" y="30" width="76" height="32" rx="4" class="soft"/><circle cx="42" cy="46" r="10"/><circle cx="78" cy="46" r="10"/><circle cx="42" cy="46" r="4" class="fill"/><circle cx="78" cy="46" r="4" class="fill"/><path d="M54 62v14M60 62v14M66 62v14"/></svg></div>
+            <figcaption>Ultrasonic and temperature sensors <span>Sensors</span></figcaption>
+          </figure></li>
+          <li><figure>
+            <div class="art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="20" y="26" width="80" height="48" rx="6" class="soft"/><path d="M44 26l6-10h20l6 10"/><circle cx="60" cy="50" r="15"/><circle cx="60" cy="50" r="7" class="fill"/><circle cx="88" cy="36" r="3"/></svg></div>
+            <figcaption>DSLR camera with lens <span>Cameras</span></figcaption>
+          </figure></li>
+          <li><figure>
+            <div class="art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="28" y="18" width="64" height="44" rx="3" class="soft"/><path d="M18 68h84l-6 6H24z"/><path d="M36 30h20M36 38h30M36 46h14" stroke="#2e5bff" stroke-width="2"/></svg></div>
+            <figcaption>Development laptops <span>Laptops</span></figcaption>
+          </figure></li>
+          <li><figure>
+            <div class="art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="16" y="22" width="88" height="50" rx="4" class="soft"/><path d="M16 36h88"/><rect x="24" y="44" width="20" height="20" rx="2" class="fill"/><rect x="50" y="44" width="20" height="20" rx="2"/><rect x="76" y="44" width="20" height="20" rx="2"/><path d="M50 22v-6h20v6"/></svg></div>
+            <figcaption>Shared lab tool cases <span>Lab B101, B204, C010</span></figcaption>
+          </figure></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Benefits -->
+    <section class="band" id="staff" aria-labelledby="benefits-title">
+      <div class="wrap">
+        <div class="band-head">
+          <div>
+            <p class="kicker">Why LabLink</p>
+            <h2 id="benefits-title">One shared record instead of a chat thread</h2>
+          </div>
+          <p>Students stop guessing what's free. Lab staff stop scrolling messages to find who has the oscilloscope.</p>
+        </div>
+        <div class="reasons">
+          <div><span class="n">01</span><h3>See what's free now</h3><p>Every item shows Available, Booked or Under maintenance before you ask.</p></div>
+          <div><span class="n">02</span><h3>No double bookings</h3><p>The server refuses any request that overlaps a pending or approved one.</p></div>
+          <div><span class="n">03</span><h3>Track every request</h3><p>Follow each booking from Pending to Approved, Rejected or Returned.</p></div>
+          <div><span class="n">04</span><h3>A clear record for staff</h3><p>Who decided, when, and why a request was rejected are all saved.</p></div>
+        </div>
+        <figure class="wide-shot" aria-label="Preview of the lab staff dashboard" style="margin:0">
+          <div class="dash" aria-hidden="true">
+            <div class="dash-top"><strong>Booking requests</strong><span class="mini go">Pending</span><span class="mini">Approved</span><span class="mini">Rejected</span><span class="mini">Returned</span></div>
+            <table>
+              <thead><tr><th class="num">ID</th><th>Student</th><th>Equipment</th><th>When</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td class="num">#12</td><td>Kareem S.</td><td>Digital Oscilloscope</td><td>10 Dec, 09:00 to 13:00</td><td><span class="pill warn">Pending</span></td><td><span class="mini go">Approve</span> <span class="mini">Reject</span></td></tr>
+                <tr><td class="num">#13</td><td>Anas A.</td><td>Arduino Mega Kit</td><td>11 Dec, 10:00 to 12 Dec, 10:00</td><td><span class="pill warn">Pending</span></td><td><span class="mini go">Approve</span> <span class="mini">Reject</span></td></tr>
+                <tr><td class="num">#14</td><td>Student C.</td><td>DSLR Camera</td><td>12 Dec, 14:00 to 16:00</td><td><span class="pill warn">Pending</span></td><td><span class="mini go">Approve</span> <span class="mini">Reject</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="band" aria-labelledby="quotes-title">
+      <div class="wrap">
+        <div class="band-head">
+          <div>
+            <p class="kicker">What it changes</p>
+            <h2 id="quotes-title">Less chasing, more lab time</h2>
+          </div>
+        </div>
+        <div class="quotes">
+          <figure class="quote">
+            <blockquote>"I used to message three people to find a free oscilloscope. Now I check the list and book the slot."</blockquote>
+            <figcaption><span class="avatar" style="background:#c9d5ff;color:#201f20" aria-hidden="true">ES</span><div>Example student<span>Third-year CSE</span></div></figcaption>
+          </figure>
+          <figure class="quote">
+            <blockquote>"Every request comes in the same format, and I can see who has which kit before it goes missing."</blockquote>
+            <figcaption><span class="avatar" style="background:#201f20;color:#fcfcfd" aria-hidden="true">LS</span><div>Example lab staff member<span>Electronics lab</span></div></figcaption>
+          </figure>
+          <figure class="quote">
+            <blockquote>"When my request was rejected I saw the reason straight away and booked a different day."</blockquote>
+            <figcaption><span class="avatar" style="background:#2e5bff;color:#fcfcfd" aria-hidden="true">PS</span><div>Example project student<span>Graduation project team</span></div></figcaption>
+          </figure>
+        </div>
+        <p class="note">These are example quotes written to show the intended experience, not feedback from real users.</p>
+      </div>
+    </section>
+
+    <!-- How it works (pricing layout) -->
+    <section class="band" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="band-head">
+          <div>
+            <p class="kicker">How it works</p>
+            <h2 id="how-title">Three steps from shelf to bench</h2>
+          </div>
+          <p>Free for students and lab staff. No payments, fines or fees.</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <p class="label">Step 1</p>
+            <h3>Browse</h3>
+            <p>Search the catalog and filter by category or availability.</p>
+            <ul><li>Live status on every item</li><li>Location of each lab</li><li>Upcoming bookings per item</li></ul>
+          </div>
+          <div class="step feature">
+            <p class="label">Step 2, where it all happens</p>
+            <h3>Request a slot</h3>
+            <p>Pick a start and end time, say what it's for, and send it.</p>
+            <ul><li>Up to 7 days per booking</li><li>Checked against existing bookings</li><li>Clear message next to any field that needs fixing</li><li>Cancel it yourself while it's pending</li></ul>
+            <a class="btn btn-primary" href="index.html">Find equipment to book</a>
+          </div>
+          <div class="step">
+            <p class="label">Step 3</p>
+            <h3>Staff decide</h3>
+            <p>Lab staff approve or reject, then mark it returned.</p>
+            <ul><li>Reason shown when rejected</li><li>Status updates in My Bookings</li><li>Catalog availability updates too</li></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="band" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq-layout">
+        <div class="band-head">
+          <p class="kicker">FAQ</p>
+          <h2 id="faq-title">Questions before you book</h2>
+          <p>Can't find the answer? Ask the lab staff at the front desk of the lab.</p>
+        </div>
+        <div class="faq">
+          <details><summary>Who can use LabLink?</summary><p>Students log in to browse and request equipment. Lab staff log in to approve, reject and mark bookings as returned.</p></details>
+          <details><summary>How long can I book an item for?</summary><p>Up to 7 days per booking. The start time must be in the future and the end time after the start.</p></details>
+          <details><summary>What if someone already booked it?</summary><p>If the item has a pending or approved booking that overlaps your time, the request is refused and you can pick another slot.</p></details>
+          <details><summary>Can I cancel a request?</summary><p>Yes, from My Bookings, as long as it is still pending. Once staff approve it, ask the lab staff.</p></details>
+          <details><summary>Why was my request rejected?</summary><p>Staff must give a reason when they reject a request. You'll see it next to the booking in My Bookings.</p></details>
+          <details><summary>Does it cost anything?</summary><p>No. There are no payments, fines or late fees in LabLink.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing -->
+    <section class="band" aria-labelledby="closing-title" style="padding-top:32px">
+      <div class="wrap">
+        <div class="closing">
+          <h2 id="closing-title">Your next lab session starts with the right kit</h2>
+          <p>Check what's free and send your request in under a minute.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="index.html">Browse equipment</a>
+            <a class="btn btn-ghost" href="login.html">Log in</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <a class="logo" href="landing.html"><span class="logo-mark" aria-hidden="true"></span>LabLink</a>
+          <p>Lab equipment booking for the Department of Computer Systems Engineering, MSA University.</p>
+          <div class="social">
+            <a href="https://github.com/Sane-K/LabLink-Lab-Equipment-Booking-System" aria-label="LabLink on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+          </div>
+        </div>
+        <nav aria-labelledby="f1"><h2 id="f1">Students</h2><ul><li><a href="index.html">Equipment catalog</a></li><li><a href="my-bookings.html">My Bookings</a></li><li><a href="login.html">Log in</a></li></ul></nav>
+        <nav aria-labelledby="f2"><h2 id="f2">Lab staff</h2><ul><li><a href="staff.html">Staff dashboard</a></li><li><a href="#how">How approval works</a></li></ul></nav>
+        <nav aria-labelledby="f3"><h2 id="f3">Project</h2><ul><li><a href="#faq">FAQ</a></li><li><a href="https://github.com/Sane-K/LabLink-Lab-Equipment-Booking-System">Source code</a></li></ul></nav>
+      </div>
+      <div class="foot-base">
+        <span>&copy; 2026 LabLink team: Anas Abduallah Mostafa Ali, Kareem Sany Zaky</span>
+        <span>CSE362c / CSE5531 Web Design Concepts course project, Fall 2026</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
