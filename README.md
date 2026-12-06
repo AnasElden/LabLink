@@ -4,8 +4,8 @@ CSE362c / CSE5531 Web Design Concepts, Fall 2026, Lecture Group C
 
 | Member | ID | Role |
 |---|---|---|
-| Anas Abduallah Mostafa Ali | 231541 | Team Leader |
-| Kareem Sany Zaky | 230379 | Member |
+| Anas Abduallah Mostafa Ali |  | Team Leader |
+| Kareem Sany Zaky |  | Member |
 
 ## Problem
 
@@ -13,6 +13,10 @@ Students currently book lab equipment in person or over WhatsApp. They can't see
 
 LabLink is one place where students see available equipment, request a booking for a time slot and follow its status, while lab staff approve, reject or mark items as returned.
 
+
+
+
+  
 ## Scope
 
 **Included**
