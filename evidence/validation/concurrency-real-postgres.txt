@@ -1,0 +1,12 @@
+[2026-12-06T22:29:39.890Z] PostgreSQL 16.16, 5 rounds x 10 simultaneous requests, equipment #2
+
+round 1: statuses [409 201 409 409 409 409 409 409 409 409] -> 201 x1, 409 x9; active rows in DB for the slot: 1  PASS
+round 2: statuses [201 409 409 409 409 409 409 409 409 409] -> 201 x1, 409 x9; active rows in DB for the slot: 1  PASS
+round 3: statuses [201 409 409 409 409 409 409 409 409 409] -> 201 x1, 409 x9; active rows in DB for the slot: 1  PASS
+round 4: statuses [201 409 409 409 409 409 409 409 409 409] -> 201 x1, 409 x9; active rows in DB for the slot: 1  PASS
+round 5: statuses [201 409 409 409 409 409 409 409 409 409] -> 201 x1, 409 x9; active rows in DB for the slot: 1  PASS
+
+control, NO lock (rolled back): transaction 1 saw 0 clash(es), transaction 2 saw 0; both inserted -> a double booking would have been saved
+control, WITH "SELECT ... FOR UPDATE" (as the server does): transaction 2 waited 310 ms until transaction 1 finished
+
+RESULT: all 5 rounds gave exactly one 201 and 9 x 409
