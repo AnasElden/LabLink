@@ -1,6 +1,6 @@
 // J3 Staff dashboard: event -> state -> derived data -> render
 import { getBookings, updateStatus } from './api.js';
-import { requireUser, renderUserBox } from './session.js';
+import { handleUnauthorized, requireUser, renderUserBox } from './session.js';
 import { badge, el, formatDate, showAlert, showFieldErrors } from './ui.js';
 
 const user = requireUser('staff');
@@ -74,6 +74,7 @@ async function load() {
   try {
     state.bookings = await getBookings(user, state.statusFilter);
   } catch (err) {
+    if (handleUnauthorized(err)) return;
     state.bookings = [];
     state.message = { type: 'error', text: err.message };
   }
@@ -89,6 +90,7 @@ async function setStatus(id, status, reason) {
     await updateStatus(user, id, status, reason);
     state.message = { type: 'success', text: `Booking #${id} is now ${status}.` };
   } catch (err) {
+    if (handleUnauthorized(err)) return;
     state.message = { type: 'error', text: err.message };
   }
   state.busyId = null;

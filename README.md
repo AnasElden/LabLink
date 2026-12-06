@@ -70,30 +70,45 @@ evidence/    ui/ http/ validation/ quality/ security/
 docs/        report and presentation material
 ```
 
-## Run the current prototype (M2)
-
-```bash
-npm install
-npm start
-```
-
-Open http://localhost:3000/landing.html. Sample logins: `student@lablink.test` or `staff@lablink.test` (any password until M3).
-Until M3, data is a mock kept in the browser's localStorage (`public/js/api.js`); the API, password check and PostgreSQL come in M3.
-
-## Setup (draft, to be tested before final tag)
+## Setup
 
 Prerequisites: Node.js 20+, PostgreSQL 15+.
 
 ```bash
 npm install
-cp .env.example .env          # then fill in your local DB settings
+cp .env.example .env          # set DATABASE_URL, SESSION_SECRET and the two SEED_*_PASSWORD values
 psql -U postgres -c "CREATE DATABASE lablink"
 psql -U postgres -d lablink -f db/schema.sql
 psql -U postgres -d lablink -f db/seed.sql
-npm run dev
+npm run seed                  # creates the sample accounts with hashed passwords
+npm start
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000/landing.html. Sample accounts: `student@lablink.test`, `student2@lablink.test`, `staff@lablink.test`, with the passwords you set in `.env`.
+
+> These steps have not yet been run against a real PostgreSQL install. They must be tested before the final tag.
+
+## Tests
+
+```bash
+npm test
+```
+
+Runs the API tests (J1-J3 status codes, validation, the 409 overlap rule, role checks, and stored rows) against `pg-mem`, an in-memory PostgreSQL emulator, so they run without a database install. `node tests/mem-server.js` starts the app on the emulator at port 3001 for browser checks only: its data is lost on stop, so it is **not** the persistent app.
+
+## API
+
+| Method | Route | Who | Success | Errors |
+|---|---|---|---|---|
+| GET | `/api/equipment?search=&category=&available=true` | anyone | 200 | 400 bad category |
+| GET | `/api/equipment/:id` | anyone | 200 | 400, 404 |
+| POST | `/api/login` | anyone | 200 | 400, 401 |
+| POST | `/api/logout` | logged in | 204 | |
+| GET | `/api/me` | logged in | 200 | 401 |
+| POST | `/api/bookings` | student | 201 | 400 fields, 401, 403, 409 overlap/maintenance |
+| GET | `/api/bookings/mine` | logged in | 200 | 401 |
+| GET | `/api/bookings?status=` | staff | 200 | 400, 401, 403 |
+| PATCH | `/api/bookings/:id/status` | staff (Approved/Rejected/Returned), owner (Cancelled) | 200 | 400 invalid transition, 401, 403, 404 |
 
 ## Milestones
 
@@ -102,6 +117,6 @@ Open http://localhost:3000.
 | M0 Scope, repo, README, J1–J3 | 9 | done |
 | M1 Semantic/responsive UI, forms, state plan | 10 | done |
 | M2 Client interaction, modular JS, defect fix | 11 | done (mock data in browser, see below) |
-| M3 API, server validation, persistence, E2E journey | 12 | |
+| M3 API, server validation, persistence, E2E journey | 12 | in progress: API and tests done; PostgreSQL restart proof pending |
 | M4 Accessibility, regression, security, business-rule test | 13 | |
 | M5 Final tag, report, demo | 14–15 | |

@@ -1,4 +1,6 @@
-// Who is logged in. M2 keeps it in sessionStorage; M3 switches to a server session cookie.
+// Who is logged in. The server session cookie is what actually grants access;
+// this cached copy only decides which links and buttons to show.
+import { logoutRequest } from './api.js';
 
 const KEY = 'lablink-user';
 
@@ -10,9 +12,24 @@ export function setUser(user) {
   try { sessionStorage.setItem(KEY, JSON.stringify(user)); } catch { /* ignore */ }
 }
 
-export function logout() {
+export function clearUser() {
   try { sessionStorage.removeItem(KEY); } catch { /* ignore */ }
+}
+
+export async function logout() {
+  try { await logoutRequest(); } catch { /* still clear locally */ }
+  clearUser();
   location.href = 'login.html';
+}
+
+// Called when the server answers 401 (e.g. session expired or server restarted).
+export function handleUnauthorized(err) {
+  if (err && err.status === 401) {
+    clearUser();
+    location.href = `login.html?next=${encodeURIComponent(location.pathname.split('/').pop() + location.search)}`;
+    return true;
+  }
+  return false;
 }
 
 // Send the visitor to login if not logged in, or away if the role is wrong.

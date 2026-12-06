@@ -1,6 +1,6 @@
 // My Bookings (student): event -> state -> render
 import { getMyBookings, updateStatus } from './api.js';
-import { requireUser, renderUserBox } from './session.js';
+import { handleUnauthorized, requireUser, renderUserBox } from './session.js';
 import { badge, el, formatDate, showAlert } from './ui.js';
 
 const user = requireUser('student');
@@ -48,6 +48,7 @@ async function load() {
   try {
     state.bookings = await getMyBookings(user);
   } catch (err) {
+    if (handleUnauthorized(err)) return;
     state.message = { type: 'error', text: err.message };
   }
   state.loading = false;
@@ -64,6 +65,7 @@ async function cancel(id) {
     state.message = { type: 'success', text: `Booking #${id} was cancelled.` };
     state.bookings = await getMyBookings(user);
   } catch (err) {
+    if (handleUnauthorized(err)) return;
     state.message = { type: 'error', text: err.message };
   }
   state.busyId = null;

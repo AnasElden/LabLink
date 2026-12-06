@@ -1,6 +1,6 @@
 // Equipment details + J2 booking form: event -> state -> derived data -> render
 import { getEquipmentById, createBooking } from './api.js';
-import { getUser, renderUserBox } from './session.js';
+import { getUser, handleUnauthorized, renderUserBox } from './session.js';
 import { badge, capitalize, el, formatDate, showAlert, showFieldErrors, toLocalInputValue } from './ui.js';
 
 const id = new URLSearchParams(location.search).get('id');
@@ -115,6 +115,7 @@ dom.form.addEventListener('submit', async (e) => {
     dom.form.reset();
     await loadEquipment();
   } catch (err) {
+    if (handleUnauthorized(err)) return;
     state.fieldErrors = err.fields || {};
     state.result = { type: 'error', message: err.message };
   }
