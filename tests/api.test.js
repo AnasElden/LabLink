@@ -260,6 +260,87 @@ test('Student can cancel own pending booking but not someone else\'s', async () 
   assert.equal((await s1('PATCH', `/api/bookings/${id}/status`, { status: 'Cancelled' })).status, 200);
 });
 
+// ---------- Staff equipment management (create / update / delete) ----------
+const newItem = (over = {}) => ({ name: 'Logic Analyzer', category: 'electronics', lab_location: 'Lab B204', description: '8-channel, USB', ...over });
+
+test('Equipment CRUD: staff adds an item (201) and it is stored and listed', async () => {
+  const staff = await loggedIn('staff@lablink.test', 'test-staff-pass');
+  const r = await staff('POST', '/api/equipment', newItem());
+  assert.equal(r.status, 201);
+  assert.equal(r.body.status, 'available');
+  const row = (await db.query('SELECT name, category, lab_location, under_maintenance FROM equipment WHERE id = $1', [r.body.id])).rows[0];
+  assert.deepEqual(row, { name: 'Logic Analyzer', category: 'electronics', lab_location: 'Lab B204', under_maintenance: false });
+  const list = await client()('GET', '/api/equipment?search=logic');
+  assert.ok(list.body.some((e) => e.id === r.body.id));
+});
+
+test('Equipment CRUD: anonymous 401, student 403, invalid fields 400 with no row added', async () => {
+  const student = await loggedIn('student@lablink.test', 'test-student-pass');
+  const staff = await loggedIn('staff@lablink.test', 'test-staff-pass');
+  const n0 = (await db.query('SELECT count(*)::int AS n FROM equipment')).rows[0].n;
+  assert.equal((await client()('POST', '/api/equipment', newItem())).status, 401);
+  assert.equal((await student('POST', '/api/equipment', newItem())).status, 403);
+  const bad = await staff('POST', '/api/equipment', { name: 'x', category: 'toys', lab_location: '', description: 'y'.repeat(501), under_maintenance: 'yes' });
+  assert.equal(bad.status, 400);
+  assert.deepEqual(Object.keys(bad.body.fields).sort(), ['category', 'description', 'lab_location', 'name', 'under_maintenance']);
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM equipment')).rows[0].n, n0);
+});
+
+test('Equipment CRUD: staff edits an item; setting maintenance shows in status; 404 for unknown id', async () => {
+  const staff = await loggedIn('staff@lablink.test', 'test-staff-pass');
+  const id = (await staff('POST', '/api/equipment', newItem({ name: 'Bench Multimeter' }))).body.id;
+  const r = await staff('PUT', `/api/equipment/${id}`, newItem({ name: 'Bench Multimeter (calibrated)', under_maintenance: true }));
+  assert.equal(r.status, 200);
+  assert.equal(r.body.status, 'maintenance');
+  assert.equal((await db.query('SELECT name FROM equipment WHERE id = $1', [id])).rows[0].name, 'Bench Multimeter (calibrated)');
+  assert.equal((await staff('PUT', '/api/equipment/99999', newItem())).status, 404);
+  assert.equal((await staff('PUT', `/api/equipment/${id}`, { name: '' })).status, 400);
+  const student = await loggedIn('student@lablink.test', 'test-student-pass');
+  assert.equal((await student('PUT', `/api/equipment/${id}`, newItem())).status, 403);
+});
+
+test('Equipment delete business rule: never-booked item 204 and row gone; active booking 409; history only 409', async () => {
+  const staff = await loggedIn('staff@lablink.test', 'test-staff-pass');
+  const student = await loggedIn('student@lablink.test', 'test-student-pass');
+  const exists = async (id) => (await db.query('SELECT count(*)::int AS n FROM equipment WHERE id = $1', [id])).rows[0].n === 1;
+
+  const fresh = (await staff('POST', '/api/equipment', newItem({ name: 'Spare Breadboard' }))).body.id;
+  assert.equal((await student('DELETE', `/api/equipment/${fresh}`)).status, 403);
+  assert.equal((await client()('DELETE', `/api/equipment/${fresh}`)).status, 401);
+  assert.equal((await staff('DELETE', `/api/equipment/${fresh}`)).status, 204);
+  assert.equal(await exists(fresh), false, 'row deleted');
+  assert.equal((await staff('DELETE', `/api/equipment/${fresh}`)).status, 404);
+  assert.equal((await client()('GET', `/api/equipment/${fresh}`)).status, 404);
+
+  const busy = (await staff('POST', '/api/equipment', newItem({ name: 'Booked Scope' }))).body.id;
+  const b = (await student('POST', '/api/bookings', validBody({ equipment_id: busy, start_time: hours(500), end_time: hours(502) }))).body.id;
+  const active = await staff('DELETE', `/api/equipment/${busy}`);
+  assert.equal(active.status, 409);
+  assert.match(active.body.error, /pending or approved/);
+  assert.equal(await exists(busy), true);
+
+  await student('PATCH', `/api/bookings/${b}/status`, { status: 'Cancelled' });
+  const history = await staff('DELETE', `/api/equipment/${busy}`);
+  assert.equal(history.status, 409);
+  assert.match(history.body.error, /booking history/);
+  assert.equal(await exists(busy), true, 'item with history is kept');
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM bookings WHERE id = $1', [b])).rows[0].n, 1, 'booking record kept');
+
+  assert.equal((await staff('DELETE', '/api/equipment/abc')).status, 400);
+});
+
+test('DELETE with a non-JSON body is 415; without a body it is allowed', async () => {
+  const staff = await loggedIn('staff@lablink.test', 'test-staff-pass');
+  const id = (await staff('POST', '/api/equipment', newItem({ name: 'Throwaway Item' }))).body.id;
+  const login = await fetch(base + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'staff@lablink.test', password: 'test-staff-pass' }) });
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+  const form = await fetch(`${base}/api/equipment/${id}`, { method: 'DELETE', headers: { Cookie: cookie, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'x=1' });
+  assert.equal(form.status, 415);
+  const ok = await fetch(`${base}/api/equipment/${id}`, { method: 'DELETE', headers: { Cookie: cookie } });
+  assert.equal(ok.status, 204);
+});
+
 // ---------- Controlled errors ----------
 test('Malformed JSON is 400, non-JSON body is 415, unknown API route is 404', async () => {
   const bad = await fetch(base + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{oops' });
