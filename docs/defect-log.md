@@ -39,3 +39,37 @@
 **Evidence after:** `evidence/ui/defect-03-maintenance-after.png`; keyboard journey now ticks "available only" and books an available item.
 
 **Regression check:** axe scan of the detail page still 0 violations; available items still show the form (keyboard journey step 3).
+
+## D-02: Restart "proof" that did not prove a restart (insufficient evidence, M3 -> M4)
+
+**Found:** 6 Dec 2026, while collecting the M3 persistence evidence.
+
+**Claim being tested:** "booking #1 survives a server restart, because it is stored in PostgreSQL."
+
+**First evidence (insufficient):** the server was stopped through the tool that had started `npm start`,
+then started again, and `/health` answered and booking #1 was still listed. This looked like a pass.
+
+**Why it was not enough:**
+1. `/health` returned `{"ok":true}` with nothing that identifies the process, so an answer after the
+   "restart" could come from the old process just as well as from a new one.
+2. A check showed `/health` still answering *between* the stop and the start. On Windows, stopping
+   `npm start` from a parent tool ended `npm` but left its `node` child (PID 14912) running on port 3000.
+3. So the data was never reloaded from the database: the old process (and its memory) answered the whole time.
+   The result could not tell "data is persisted" apart from "nothing was restarted".
+
+**What the evidence needed:** proof that the process changed. Port owner and PID from `netstat -ano`,
+the process killed by PID, `/health` confirmed down, then a new PID answering.
+
+**Diagnosis steps:** `netstat -ano | findstr :3000` showed the listener PID; `taskkill /PID 14912 /F`;
+`/health` no longer answered (`evidence/validation/persistence-2-server-stopped.txt`); started again and
+re-ran `tests/persistence-check.js verify 1` (`persistence-3-after-restart.txt`).
+
+**Root cause:** evidence that could not fail. The check had no way to show which process answered.
+
+**Fix (process and code):**
+- `server/index.js` logs the PID and start time; `/health` returns `startedAt` (and `pid` outside production).
+- Restart procedure in `evidence/validation/persistence-README.md`: confirm `/health` is down before starting again.
+
+**Evidence after:** `evidence/validation/restart-proof-with-pid.txt` (PID 37984 stopped, PID 43996 answering, new `startedAt`).
+
+**Lesson for the report:** a passing check only counts if it would have failed when the claim is false.
