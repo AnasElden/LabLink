@@ -1,9 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "public",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "node_modules/three/{build/three.module.js,build/three.core.js,examples/jsm/environments/RoomEnvironment.js,examples/jsm/geometries/RoundedBoxGeometry.js}"
+    }
+  },
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api" },
-    { "source": "/health", "destination": "/api" }
+    { "source": "/health", "destination": "/api" },
+    { "source": "/vendor/:path*", "destination": "/api" }
   ],
   "headers": [
     {
