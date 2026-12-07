@@ -72,11 +72,15 @@ async function main() {
     const page = await newPage();
     await page.goto(`${BASE}/index.html`, { waitUntil: 'networkidle' });
     const count = async () => { await page.waitForLoadState('networkidle'); await page.waitForTimeout(400); return page.locator('#equipment-list > li').count(); };
+    // Waits until the list shows n cards (a deployed site answers more slowly than localhost).
+    const reaches = (n) => page.waitForFunction((k) => document.querySelectorAll('#equipment-list > li').length === k, n, { timeout: 8000 })
+      .then(() => true, () => false);
     await page.fill('#search', 'arduino');
-    expect(await count() === 2, 'search "arduino" -> 2');
+    expect(await reaches(2), `search "arduino" -> 2 (got ${await count()})`);
     await page.fill('#search', '');
+    expect(await reaches(8), `clearing the search shows all 8 again (got ${await count()})`);
     await page.selectOption('#category', 'sensors');
-    expect(await count() === 2, 'category sensors -> 2');
+    expect(await reaches(2), `category sensors -> 2 (got ${await count()})`);
     await page.selectOption('#category', '');
     await page.check('#available');
     const avail = await count();

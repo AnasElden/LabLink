@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "public",
+  "regions": ["fra1"],
   "functions": {
     "api/index.js": {
       "includeFiles": "node_modules/three/{build/three.module.js,build/three.core.js,examples/jsm/environments/RoomEnvironment.js,examples/jsm/geometries/RoundedBoxGeometry.js}"
