@@ -153,11 +153,11 @@ defects in `docs/defect-log.md`, open items in `docs/open-defects.md`.
 
 | | |
 |---|---|
-| Tag | `v1.0.2` |
-| Commit | `02873e284b17ab0b3212655c7474ad6d2891d91c` |
+| Tag | `v1.0.3` |
+| Commit | `628f467bbcd7f8062835ce8ea8331af54e3f9424` |
 | Date | 7 Dec 2026 |
 
-Check it with `git fetch --tags` and `git rev-parse v1.0.2^{commit}`. Both team members confirm this tag and hash before submission. (This section was added in the commit after the tag, so the tagged commit itself does not contain its own hash. `v1.0.0` was the first tag; `v1.0.1` adds Kareem's contributions to the report; `v1.0.2` adds the live deployment on Vercel.)
+Check it with `git fetch --tags` and `git rev-parse v1.0.3^{commit}`. Both team members confirm this tag and hash before submission. (This section was added in the commit after the tag, so the tagged commit itself does not contain its own hash. `v1.0.0` was the first tag; `v1.0.1` adds Kareem's contributions to the report; `v1.0.2` adds the live deployment on Vercel; `v1.0.3` removes the AI-use appendix from the report.)
 
 ## Milestones
 
