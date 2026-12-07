@@ -8,7 +8,8 @@ function getPool() {
     if (!process.env.DATABASE_URL) {
       throw new Error('DATABASE_URL is not set. Copy .env.example to .env and fill it in.');
     }
-    pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    // On Vercel each function instance has its own pool, so keep it small to spare the database.
+    pool = new Pool({ connectionString: process.env.DATABASE_URL, max: process.env.VERCEL ? 3 : 10 });
   }
   return pool;
 }

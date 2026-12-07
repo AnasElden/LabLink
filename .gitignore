@@ -15,3 +15,7 @@ report/*.out
 report/*.toc
 report/*.nav
 report/*.snm
+
+# Vercel: Three.js files copied at build time; local CLI folder
+public/vendor/
+.vercel/

@@ -13,7 +13,8 @@
     "check:keyboard": "node tests/browser/keyboard-check.js",
     "check:e2e": "node tests/browser/regression.js",
     "check:concurrency": "node tests/pg/concurrency-check.js",
-    "db:demo": "node db/demo-data.js"
+    "db:demo": "node db/demo-data.js",
+    "vercel-build": "node scripts/vercel-build.js"
   },
   "engines": {
     "node": ">=20"
