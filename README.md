@@ -144,10 +144,10 @@ defects in `docs/defect-log.md`, open items in `docs/open-defects.md`.
 
 ## Report and presentation
 
-- Report: [`report/lablink-report.pdf`](report/lablink-report.pdf), built from `report/lablink-report.tex` with [Tectonic](https://tectonic-typesetting.github.io/): `tectonic report/lablink-report.tex`. It uses the MSA thesis design and the course report section layout.
-- Slides: [`report/lablink-slides.pdf`](report/lablink-slides.pdf) (`tectonic report/lablink-slides.tex`).
+- Report: [`report/lablink-report.pdf`](report/lablink-report.pdf)
+- Slides: [`report/lablink-slides.pdf`](report/lablink-slides.pdf)
 - Demo script: [`docs/demo-script.md`](docs/demo-script.md).
-- The repository copy of the report shows names only. A private copy with student IDs and emails is built from `report/lablink-report-private.tex` and `report/private-details.tex`, which are gitignored.
+
 
 ## Submitted version
 
