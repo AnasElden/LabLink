@@ -92,8 +92,13 @@ Demo data (optional): `npm run db:demo` adds 8 realistic bookings (approved, pen
 
 ## Deployment
 
-LabLink deploys to Render from `render.yaml` (web service + PostgreSQL). Steps, settings and the local
-production rehearsal are in [docs/deploy.md](docs/deploy.md). Live URL: _not deployed yet_.
+**Live site: https://lablink-nine-rho.vercel.app/landing.html**
+
+Hosted on Vercel (static `public/` plus the Express API as one serverless function, `api/index.js`) with
+PostgreSQL on Neon, both on free plans with no payment card. The browser regression passed 20/20 in Chrome
+and Edge against the live site (`evidence/quality/regression-live-*.txt`). Steps, settings, the problems
+found while deploying and the free-plan limits are in [docs/deploy.md](docs/deploy.md). A Render
+blueprint (`render.yaml`) is kept as an alternative.
 
 ## Tests
 

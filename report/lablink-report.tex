@@ -69,7 +69,7 @@
 \newcommand\StudentTwoLine{Kareem Sany Zaky}
 \ifdefined\PrivateCopy \input{private-details.tex} \fi
 
-\newcommand\ReleaseTag{v1.0.1}
+\newcommand\ReleaseTag{v1.0.2}
 
 \hypersetup{pdftitle={LabLink: Lab Equipment Booking System - Project Report},
   pdfauthor={Anas Abduallah Mostafa Ali, Kareem Sany Zaky}}
@@ -112,6 +112,7 @@
 {\large Fall 2026\par}
 \vspace{0.3cm}
 {\small Repository: \url{https://github.com/AnasElden/LabLink} \quad Submitted version: tag \code{\ReleaseTag}\par}
+{\small Live site: \url{https://lablink-nine-rho.vercel.app/landing.html}\par}
 \end{center}
 \end{titlepage}
 
@@ -219,7 +220,7 @@ Native mobile app \\
 Students view and cancel their own pending requests &
 QR code or barcode scanning \\
 Staff equipment management (add, edit, delete, maintenance flag) &
-Production hosting (prepared, not required) \\
+Production hosting (not required; deployed anyway) \\
 Persistent storage in PostgreSQL & \\
 \bottomrule
 \end{tabularx}
@@ -536,7 +537,7 @@ Figures~\ref{fig:j1}--\ref{fig:manage} show the main screens, taken from the dem
 \textbf{Suite} & \textbf{What it covers} & \textbf{Result} \\
 \midrule
 \code{npm test} (unit + API) & Validation boundaries, status transitions, login limiter; every API route with positive and negative cases, roles, stored rows & \textcolor{okgreen}{\textbf{39/39 pass}} \\
-Browser regression (\code{npm run check:regression}) & J1--J3 in a real browser, roles, XSS display, cancel, equipment CRUD, logout, phone width, console errors & \textcolor{okgreen}{\textbf{20/20}} Chrome 158, Edge 158 \\
+Browser regression (\code{npm run check:regression}) & J1--J3 in a real browser, roles, XSS display, cancel, equipment CRUD, logout, phone width, console errors & \textcolor{okgreen}{\textbf{20/20}} Chrome 158, Edge 158, locally and on the live site \\
 Accessibility (axe-core) & 7 pages, WCAG rules; undecidable contrast listed for manual review & \textcolor{okgreen}{\textbf{0 violations}} \\
 Keyboard-only check & Focus order, visible focus, student journey by keyboard & \textcolor{okgreen}{\textbf{Pass}} \\
 Concurrency (real PostgreSQL) & 10 simultaneous requests for one slot, 5 rounds & \textcolor{okgreen}{\textbf{1$\times$201 + 9$\times$409}} each round \\
@@ -565,7 +566,7 @@ Business rule & Delete an item with past bookings & 409, item kept \\
 
 \subsection{Compatibility and accessibility}
 The regression suite drives the installed Chrome~158 and Edge~158 through Playwright and passes 20/20 in
-both. Layout was checked from 375~px to 1440~px with no sideways scrolling. Forms use real
+both, locally and against the live site on Vercel (files \ev{regression-live-*.txt} in \ev{evidence/quality/}). Layout was checked from 375~px to 1440~px with no sideways scrolling. Forms use real
 \code{<label>} elements, errors are linked with \code{aria-describedby}, alerts use \code{role="alert"},
 and dialogs are native \code{<dialog>} elements. Firefox and Safari were not available on the test machine
 (open item O-01).
@@ -662,11 +663,11 @@ would this show if the claim were false?''
 \begin{itemize}
   \item Tested only in Chromium-based browsers (Chrome, Edge); no Firefox, Safari or screen-reader pass yet.
   \item No Content-Security-Policy header, because the landing page uses an inline module script.
-  \item The login limiter is kept in memory, so it resets on restart and is per process.
+  \item The login limiter is kept in memory, so it resets on restart and is per process; on Vercel each serverless instance keeps its own count.
   \item The overlap rule lives in the API; the database has no exclusion constraint for it.
   \item Times are shown in the browser's time zone without a label.
   \item No password reset or email notifications (out of scope).
-  \item The app was prepared for hosting on Render but is run locally for the submission.
+  \item The live site runs on free plans (Vercel and Neon): the first request after an idle period is slower while the function and the database wake up.
 \end{itemize}
 
 % =====================================================================
@@ -687,7 +688,7 @@ listed with next actions.
   \item Move the inline landing script to a file and add a strict Content-Security-Policy.
   \item Run the browser suite in Firefox and WebKit, and do an NVDA screen-reader pass.
   \item Add continuous integration (GitHub Actions with a PostgreSQL service) for the API and browser suites.
-  \item Store login attempts in PostgreSQL for multi-instance hosting; deploy on Render.
+  \item Store login attempts in PostgreSQL so the limit holds across serverless instances.
   \item Email notices on approve or reject, password reset, and showing ``Cairo time'' next to times.
   \item QR codes on equipment for check-out and return at the lab desk.
 \end{enumerate}
@@ -715,8 +716,9 @@ Kareem worked on the same laptop, so his work is included in the commits under A
 \begin{itemize}
   \item \textbf{Testing:} running and checking the test suites and the evidence for the three journeys,
         validation, quality and security (Section~8).
-  \item \textbf{Deployment:} preparing the application for hosting (Render blueprint, production settings
-        and the local production rehearsal in \code{docs/deploy.md}).
+  \item \textbf{Deployment:} preparing the application for hosting (production settings and the local
+        production rehearsal), then deploying it on Vercel with PostgreSQL on Neon and running the browser
+        suite against the live site (\code{docs/deploy.md}). A Render blueprint was also prepared.
   \item \textbf{Report:} writing this report together with Anas.
   \item \textbf{Open items:} O-01 (Firefox and Safari), O-05 (database overlap constraint) and O-06 (time-zone
         label) are assigned to him in \code{docs/open-defects.md}.
@@ -735,6 +737,7 @@ Logout and DELETE refused by the JSON guard (415) & Decide by the \code{Content-
 The in-memory test database (\code{pg-mem}) ignores \code{count(*) FILTER (\ldots)} & Rewrote the query with \code{SUM(CASE \ldots)}, which gives the same result in both; verified on real PostgreSQL. \\
 A password appeared in an evidence draft through an unmasked SQL parameter & Mask parameters and rows, and make the recorder refuse to save any file that contains a secret. Caught before any commit. \\
 Flaky browser checks (login limit, redirects, list reloads) & Unique data per run and waits for the real end state instead of fixed delays. \\
+Hosting: Render asked for a payment card; on Vercel the Three.js files returned 404 and the first live test run failed 19/20 & Moved to Vercel and Neon (no card). Served Three.js through the Express function. Ran the function in Frankfurt next to the database, and made the test wait for the expected result instead of a fixed 400~ms. \\
 Manage Equipment table overflowing at laptop widths & Narrower form column and a later two-column breakpoint (1180~px); checked from 375 to 1440~px. \\
 \bottomrule
 \end{tabularx}
@@ -746,7 +749,8 @@ Manage Equipment table overflowing at laptop widths & Narrower form column and a
   \item \textbf{For the lab:} start with a one-semester pilot in one lab, with staff accounts created by the
         lab supervisor and the equipment list entered through Manage Equipment.
   \item \textbf{For deployment:} use managed PostgreSQL with SSL, \code{NODE\_ENV=production}, new strong
-        passwords for the sample accounts, and run the regression suite against the hosted URL.
+        passwords for the sample accounts, put the server in the same region as the database, and run the
+        regression suite against the hosted URL (all done for the live site).
   \item \textbf{For future teams:} write evidence as scripts from the first milestone, keep business rules
         on the server inside transactions, and for every check ask what it would show if the claim were false.
 \end{itemize}
@@ -790,6 +794,7 @@ comes from runs of the actual application.
 \subsection{Submitted version}
 The submitted version is the Git tag \code{\ReleaseTag} in \url{https://github.com/AnasElden/LabLink}.
 Its commit hash is recorded in the README section ``Submitted version'' and can be checked with
-\code{git rev-parse \ReleaseTag}. Both team members confirm this tag and hash before submission.
+\code{git rev-parse \ReleaseTag}. Both team members confirm this tag and hash before submission. The same code runs at
+\url{https://lablink-nine-rho.vercel.app/landing.html}; sample accounts are listed in the README.
 
 \end{document}

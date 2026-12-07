@@ -41,6 +41,13 @@ J3 reject with reason / approve / return, staff equipment add / edit / refused d
 | Google Chrome | 158.0.8127.108 | 20/20 pass | `regression-chrome.txt` |
 | Microsoft Edge | 158.0.4370.61 | 20/20 pass | `regression-edge.txt` |
 | Firefox / Safari | not installed | not run | open item in `docs/open-defects.md` |
+| Chrome, **live site** (Vercel) | 158.0.8127.108 | 20/20 pass | `regression-live-chrome.txt` |
+| Edge, **live site** (Vercel) | 158.0.4370.61 | 20/20 pass | `regression-live-edge.txt` |
+
+Live runs (7 Dec 2026) used `LABLINK_URL=https://lablink-nine-rho.vercel.app`. The first live run was
+19/20: the J1 filter check counted cards a fixed 400 ms after typing, which was too short for a remote
+server (the function was also in Washington while the database is in Frankfurt). The test now waits up to
+8 s for the expected count, and the function runs in Frankfurt. The app was not changed. See `docs/deploy.md`.
 
 First Chrome run was 15/16: the "invalid form" check waited for the top alert, but field errors from the
 browser-side check appear under the field instead. The test was wrong, not the app; fixed the wait.

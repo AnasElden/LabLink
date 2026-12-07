@@ -93,8 +93,9 @@ slide, no paragraphs, large readable text (body text 20 pt or larger).
 
 12. **Limitations, next steps and submitted version.**
     - Next: Firefox/Safari and screen-reader testing; a Content-Security-Policy; a database-level overlap
-      constraint; hosting on Render.
-    - Submitted version: Git tag v1.0.1, github.com/AnasElden/LabLink.
+      constraint; the login limit stored in the database.
+    - Live site: lablink-nine-rho.vercel.app (Vercel + Neon PostgreSQL, free plans).
+    - Submitted version: Git tag v1.0.2, github.com/AnasElden/LabLink.
     - Then a large "Thank you. Questions?"
 
 **Speaker notes.** Add 2–3 sentences of speaker notes to each slide. Anas presents slides 1–4, 9 and 11;

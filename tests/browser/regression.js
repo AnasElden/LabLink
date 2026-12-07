@@ -82,13 +82,15 @@ async function main() {
     await page.selectOption('#category', 'sensors');
     expect(await reaches(2), `category sensors -> 2 (got ${await count()})`);
     await page.selectOption('#category', '');
+    expect(await reaches(8), `clearing the category shows all 8 again (got ${await count()})`);
     await page.check('#available');
+    await page.waitForFunction(() => document.querySelectorAll('#equipment-list > li').length < 8, null, { timeout: 8000 }).catch(() => {});
     const avail = await count();
     expect(avail >= 1 && avail <= 7, `available only hides the maintenance item (got ${avail})`);
     await page.uncheck('#available');
     await page.fill('#search', 'zzz-no-such-item');
-    await count();
-    expect(await page.isVisible('#empty-state'), 'empty state shown');
+    const empty = await page.waitForSelector('#empty-state', { state: 'visible', timeout: 8000 }).then(() => true, () => false);
+    expect(empty, 'empty state shown');
     await page.context().close();
   });
 
