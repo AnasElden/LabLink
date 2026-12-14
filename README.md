@@ -2,10 +2,20 @@
 
 CSE362c / CSE5531 Web Design Concepts, Fall 2026, Lecture Group C
 
-| Member | ID | Role |
-|---|---|---|
-| Anas Abduallah Mostafa Ali |  | Team Leader |
-| Kareem Sany Zaky |  | Member |
+| Member | Role |
+|---|---|
+| Anas Abduallah Mostafa Ali | Team Leader |
+| Kareem Sany Zaky | Member |
+
+## Submission at a glance
+
+| Requirement | Where |
+|---|---|
+| Fully working web application | Live: **https://lablink-nine-rho.vercel.app/landing.html** (or run locally, see [Setup](#setup)) |
+| Source code / GitHub repository | https://github.com/AnasElden/LabLink, submitted tag `v1.0.3` |
+| Setup and running instructions | [Setup](#setup) below; hosting steps in [docs/deploy.md](docs/deploy.md) |
+| Testing evidence | [Tests](#tests) below; results in `evidence/`; summary in the report, Section 8 |
+| Report and slides | [`report/lablink-report.pdf`](report/lablink-report.pdf), [`report/lablink-slides.pdf`](report/lablink-slides.pdf) |
 
 ## Problem
 
@@ -13,10 +23,6 @@ Students currently book lab equipment in person or over WhatsApp. They can't see
 
 LabLink is one place where students see available equipment, request a booking for a time slot and follow its status, while lab staff approve, reject or mark items as returned.
 
-
-
-
-  
 ## Scope
 
 **Included**
@@ -28,7 +34,7 @@ LabLink is one place where students see available equipment, request a booking f
 - Students view and cancel their own pending requests
 - Persistent storage in PostgreSQL
 
-**Excluded:** payments/fines, email/SMS notifications, university SSO, mobile app, production hosting, QR/barcode scanning.
+**Excluded:** payments/fines, email/SMS notifications, university SSO, mobile app, QR/barcode scanning. (Production hosting was not required; the app was deployed anyway, see [Deployment](#deployment).)
 
 ## User journeys
 
@@ -67,10 +73,14 @@ Staff also keep the catalog current on **Manage Equipment**: `POST /api/equipmen
 
 ```
 public/      front end (HTML, CSS, JS modules)
-server/      Express app, routes, middleware
-db/          schema.sql, seed.sql
+server/      Express app, routes, middleware, validation
+api/         Vercel entry point (the same Express app as one serverless function)
+db/          schema.sql, seed.sql, setup, seed and demo-data scripts
+tests/       API tests (npm test), browser checks, PostgreSQL checks and evidence recorders
 evidence/    ui/ http/ validation/ quality/ security/
-docs/        report and presentation material
+docs/        security, defect log, open items, state plan, deploy guide, demo script
+report/      report and slides (PDF and LaTeX source), figures
+scripts/     Vercel build step
 ```
 
 ## Setup
@@ -157,7 +167,7 @@ defects in `docs/defect-log.md`, open items in `docs/open-defects.md`.
 | Commit | `628f467bbcd7f8062835ce8ea8331af54e3f9424` |
 | Date | 7 Dec 2026 |
 
-Check it with `git fetch --tags` and `git rev-parse v1.0.3^{commit}`. Both team members confirm this tag and hash before submission. (This section was added in the commit after the tag, so the tagged commit itself does not contain its own hash. `v1.0.0` was the first tag; `v1.0.1` adds Kareem's contributions to the report; `v1.0.2` adds the live deployment on Vercel; `v1.0.3` The Final Enhanced Version
+Check it with `git fetch --tags` and `git rev-parse v1.0.3^{commit}`. Both team members confirm this tag and hash before submission. (This section was added in the commit after the tag, so the tagged commit itself does not contain its own hash. `v1.0.0` was the first tag; `v1.0.1` adds Kareem's contributions to the report; `v1.0.2` adds the live deployment on Vercel; `v1.0.3` is the final version.) Later commits on `main` only tidy this README and remove the GitHub links from the landing page footer; the application is otherwise unchanged.
 
 ## Milestones
 
@@ -168,4 +178,4 @@ Check it with `git fetch --tags` and `git rev-parse v1.0.3^{commit}`. Both team 
 | M2 Client interaction, modular JS, defect fix | 11 | done (mock data in browser, see below) |
 | M3 API, server validation, persistence, E2E journey | 12 | done (restart proof in `evidence/validation/`) |
 | M4 Accessibility, regression, security, business-rule test | 13 | done (`evidence/quality/`, `docs/security.md`) |
-| M5 Final tag, report, demo | 14–15 | done (`report/`, `docs/demo-script.md`, tag `v1.0.1`) |
+| M5 Final tag, report, demo | 14–15 | done (`report/`, `docs/demo-script.md`, tag `v1.0.3`, live on Vercel) |

@@ -2,6 +2,13 @@
 
 Two speakers: **A** = Anas, **K** = Kareem. Times are targets.
 
+## Individual discussion
+
+The discussion is individual (each student is assessed alone, in their own lecture slot), so **each of us
+must be able to run the whole demo below alone**, both A and K parts, and explain any part of the code.
+The quickest option is the live site, https://lablink-nine-rho.vercel.app/landing.html (open it a few
+minutes early so the server and database wake up). The local setup below is the backup if the network fails.
+
 ## Before the demo (5 minutes before)
 
 1. Fresh demo data in a separate database, so the real one is not touched:
