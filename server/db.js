@@ -3,13 +3,21 @@ const { Pool } = require('pg');
 
 let pool = null;
 
+// The database to connect to. A demo can have one of its own on the same server: with DEMO_MODE=true,
+// DEMO_DATABASE takes the place of the database name in DATABASE_URL, and everything else stays the same.
+function databaseUrl() {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error('DATABASE_URL is not set. Copy .env.example to .env and fill it in.');
+  if (process.env.DEMO_MODE !== 'true' || !process.env.DEMO_DATABASE) return url;
+  const demo = new URL(url);
+  demo.pathname = `/${encodeURIComponent(process.env.DEMO_DATABASE)}`;
+  return demo.toString();
+}
+
 function getPool() {
   if (!pool) {
-    if (!process.env.DATABASE_URL) {
-      throw new Error('DATABASE_URL is not set. Copy .env.example to .env and fill it in.');
-    }
     // On Vercel each function instance has its own pool, so keep it small to spare the database.
-    pool = new Pool({ connectionString: process.env.DATABASE_URL, max: process.env.VERCEL ? 3 : 10 });
+    pool = new Pool({ connectionString: databaseUrl(), max: process.env.VERCEL ? 3 : 10 });
   }
   return pool;
 }
@@ -36,4 +44,4 @@ async function transaction(fn) {
   }
 }
 
-module.exports = { query, transaction, setPool, getPool };
+module.exports = { query, transaction, setPool, getPool, databaseUrl };

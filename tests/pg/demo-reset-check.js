@@ -6,6 +6,7 @@
 //   node tests/pg/demo-reset-check.js [rounds] [requestsPerRound]
 require('dotenv').config({ quiet: true });
 const { Client } = require('pg');
+const { databaseUrl } = require('../../server/db');
 
 const BASE = `http://localhost:${process.env.PORT || 3000}`;
 const ROUNDS = Number(process.argv[2] || 5);
@@ -29,7 +30,7 @@ async function enter(role) {
 }
 
 async function main() {
-  const db = new Client({ connectionString: process.env.DATABASE_URL });
+  const db = new Client({ connectionString: databaseUrl() });
   await db.connect();
   const one = async (sql) => (await db.query(sql)).rows[0];
   if (!(await one("SELECT to_regclass('public.demo_state') AS t")).t) throw new Error('This is not a demo database.');
@@ -65,7 +66,7 @@ async function main() {
   }
 
   // A booking that is half-way through being saved when the reset starts (the same steps as POST /api/bookings).
-  const other = new Client({ connectionString: process.env.DATABASE_URL });
+  const other = new Client({ connectionString: databaseUrl() });
   await other.connect();
   await makeDue();
   await other.query('BEGIN');

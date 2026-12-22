@@ -69,22 +69,24 @@ bookings under the sample student account; it deletes the equipment item it crea
 
 ## Turning the live site into a public demo (version 2.0)
 
-Demo mode gives every visitor staff access and deletes all bookings at each reset, so it gets a database of its own.
+The live site runs this way since version 2.0. Demo mode gives every visitor staff access and deletes all bookings at
+each reset, so the demo gets a database of its own, next to the first one on the same Neon server. `DATABASE_URL` stays
+as it is, so no password has to be copied.
 
-1. **Neon:** in the same project, create a new empty database, for example `lablink_public_demo`. Copy its direct
-   connection string as in step 1 above. The old database stays as it is.
-2. **Vercel:** in the project's environment variables, set `DATABASE_URL` to the new string and add
-   `DEMO_MODE` = `true`. Keep the other variables.
-3. Deploy (a push to `main`, or **Redeploy**). The build creates the tables, marks the database as a demo and adds
-   8 sample bookings.
-4. Check that `/api/demo` returns `{"enabled":true,"resetMinutes":30}` and that the login page shows the two buttons.
+1. **Vercel:** in the project's environment variables (Production and Preview), add `DEMO_MODE` = `true` and
+   `DEMO_DATABASE` = `lablink_public_demo`. Keep the other variables.
+2. Deploy (a push to `main`, or **Redeploy**). The first build creates that database with its tables, marks it as a
+   demo and adds 8 sample bookings. Nothing in the first database changes.
+3. Check that `/api/demo` returns `{"enabled":true,"resetMinutes":30}` and that the login page shows the two buttons.
 
-If `DATABASE_URL` still points to a database with bookings, the build stops with a clear message, nothing is
-deleted, and the version that was online stays online. To leave demo mode, remove `DEMO_MODE`, put the old
-`DATABASE_URL` back and deploy again.
+To leave demo mode, remove `DEMO_MODE` and deploy again. The site is then back on the first database, with everything
+that was in it.
 
-Vercel also builds every other branch that is pushed, with the **Preview** variables. If those point to the live
-database, a preview works on the live data.
+Without `DEMO_DATABASE` the demo uses the first database. If that one has bookings, the build stops with a clear
+message, nothing is deleted, and the version that was online stays online.
+
+Vercel also builds every other branch that is pushed, with the **Preview** variables. With the two variables above,
+previews share the demo database with the live site. Without them, they work on the first database.
 
 ## Limits of the free plans (check the providers' pages; they change)
 

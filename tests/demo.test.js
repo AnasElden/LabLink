@@ -2,6 +2,7 @@
 // Runs on pg-mem with a clock the tests can move. Real PostgreSQL: tests/pg/demo-reset-check.js
 const { test, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
+const { Client } = require('pg');
 
 const db = require('../server/db');
 const { createApp } = require('../server/app');
@@ -97,6 +98,30 @@ test('Demo: a database that already has bookings is refused, and its bookings ar
   await assert.rejects(prepareDemo(db), /already has 1 booking/);
   assert.equal((await bookings()).length, 1);
   assert.deepEqual((await visitor()('GET', '/api/demo')).body, { enabled: false });
+});
+
+test('Demo: with DEMO_DATABASE only the database name changes, and only in demo mode', () => {
+  const names = ['DATABASE_URL', 'DEMO_MODE', 'DEMO_DATABASE'];
+  const saved = names.map((name) => process.env[name]);
+  const set = (values) => names.forEach((name, i) => {
+    if (values[i] === undefined) delete process.env[name]; else process.env[name] = values[i];
+  });
+  const connection = (demoMode, demoDatabase) => {
+    set(['postgresql://lab:p%40s^s%2F1@db.example.test:5433/lablink?sslmode=verify-full', demoMode, demoDatabase]);
+    const { user, password, host, port, ssl, database } = new Client({ connectionString: db.databaseUrl() });
+    return { user, password, host, port, ssl, database };
+  };
+  try {
+    const lab = connection();
+    assert.deepEqual([lab.password, lab.host, lab.port, lab.database], ['p@s^s/1', 'db.example.test', 5433, 'lablink']);
+    assert.deepEqual(connection(undefined, 'lablink_public_demo'), lab, 'demo mode off');
+    assert.deepEqual(connection('false', 'lablink_public_demo'), lab, 'demo mode "false"');
+    assert.deepEqual(connection('true'), lab, 'no database of its own');
+    assert.deepEqual(connection('true', ''), lab, 'an empty name');
+    assert.deepEqual(connection('true', 'lablink_public_demo'), { ...lab, database: 'lablink_public_demo' });
+  } finally {
+    set(saved);
+  }
 });
 
 test('Demo: after 30 quiet minutes the data is back exactly, and visitors stay logged in', async () => {

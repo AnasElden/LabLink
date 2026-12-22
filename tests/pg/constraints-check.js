@@ -3,6 +3,7 @@
 //   node tests/pg/constraints-check.js
 require('dotenv').config({ quiet: true });
 const { Client } = require('pg');
+const { databaseUrl } = require('../../server/db');
 
 const cases = [
   ['valid row (control)', { start: 24, end: 26, purpose: 'Constraint control row', status: 'Pending' }, true],
@@ -15,7 +16,7 @@ const cases = [
 ];
 
 (async () => {
-  const db = new Client({ connectionString: process.env.DATABASE_URL });
+  const db = new Client({ connectionString: databaseUrl() });
   await db.connect();
   console.log(`[${new Date().toISOString()}] PostgreSQL ${(await db.query('SHOW server_version')).rows[0].server_version}: direct INSERTs, each rolled back\n`);
   let bad = 0;

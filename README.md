@@ -56,7 +56,7 @@ Every push runs all of these on GitHub ([workflow](.github/workflows/tests.yml))
 
 | Check | Size | Command |
 |---|---|---|
-| API, validation and access rules | 47 tests | `npm test` |
+| API, validation and access rules | 48 tests | `npm test` |
 | The whole app in Chrome | 21 checks | `npm run check:e2e` |
 | 10 requests for one slot at the same moment | 5 rounds | `npm run check:concurrency` |
 | 20 requests at the moment the demo resets | 5 rounds | `npm run check:demo` |
@@ -89,7 +89,7 @@ Sample accounts: `student@lablink.test`, `student2@lablink.test` and `staff@labl
 
 - `npm run db:demo` adds 8 sample bookings to a database that has none.
 - `npm run db:setup -- --reset` wipes the data and starts again.
-- For the one-click demo, set `DEMO_MODE=true` and use a new database, then run `npm run db:setup` and `npm start`.
+- For the one-click demo, set `DEMO_MODE=true` and `DEMO_DATABASE=lablink_public_demo`, then run `npm run db:setup` and `npm start`. The demo gets its own database, so your bookings stay as they are.
 
 ## API
 

@@ -42,7 +42,7 @@ async function prepareDemo(client, now = new Date()) {
   const { n } = (await client.query('SELECT count(*)::int AS n FROM bookings')).rows[0];
   if (n > 0) {
     throw new Error(`DEMO_MODE is on, but this database already has ${n} booking(s) and a demo deletes them at every reset. `
-      + 'Use a new database for the demo, or erase this one with: npm run db:setup -- --reset');
+      + 'Set DEMO_DATABASE to a new name to give the demo its own database, or erase this one with: npm run db:setup -- --reset');
   }
   const catalog = await client.query('SELECT id, name, category, lab_location, description, under_maintenance FROM equipment ORDER BY id');
   await client.query(`CREATE TABLE demo_state (
@@ -77,8 +77,9 @@ module.exports = { addDemoBookings, prepareDemo, resetDemo };
 if (require.main === module) {
   require('dotenv').config({ quiet: true });
   const { Client } = require('pg');
+  const { databaseUrl } = require('../server/db');
   (async () => {
-    const db = new Client({ connectionString: process.env.DATABASE_URL });
+    const db = new Client({ connectionString: databaseUrl() });
     await db.connect();
     const { n } = (await db.query('SELECT count(*)::int AS n FROM bookings')).rows[0];
     if (n > 0) console.log(`The database already has ${n} bookings; demo data not added.`);

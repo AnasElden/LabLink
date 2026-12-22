@@ -5,6 +5,7 @@ require('dotenv').config({ quiet: true });
 const fs = require('fs');
 const path = require('path');
 const { Client } = require('pg');
+const { databaseUrl } = require('../../server/db');
 
 const BASE = process.env.LABLINK_URL || `http://localhost:${process.env.PORT || 3000}`;
 const SHOW_HEADERS = ['content-type', 'location', 'set-cookie', 'retry-after', 'x-content-type-options', 'x-frame-options', 'referrer-policy'];
@@ -53,7 +54,7 @@ function recorder(file, title) {
 
   let db;
   async function sql(label, text, params = []) {
-    if (!db) { db = new Client({ connectionString: process.env.DATABASE_URL }); await db.connect(); }
+    if (!db) { db = new Client({ connectionString: databaseUrl() }); await db.connect(); }
     const { rows } = await db.query(text, params);
     // Parameters and rows go through mask() too: a check may pass a password as a parameter.
     lines.push(`## DB check: ${label}`, `> ${text.replace(/\s+/g, ' ').trim()}  ${params.length ? mask(JSON.stringify(params)) : ''}`);

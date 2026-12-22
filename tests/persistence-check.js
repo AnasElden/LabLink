@@ -4,6 +4,7 @@
 // Passwords are read from .env and never printed.
 require('dotenv').config({ quiet: true });
 const { Client } = require('pg');
+const { databaseUrl } = require('../server/db');
 
 const BASE = `http://localhost:${process.env.PORT || 3000}`;
 
@@ -17,7 +18,7 @@ async function login() {
 }
 
 async function dbRow(id) {
-  const c = new Client({ connectionString: process.env.DATABASE_URL });
+  const c = new Client({ connectionString: databaseUrl() });
   await c.connect();
   const { rows } = await c.query(
     `SELECT b.id, e.name AS equipment, u.email AS student, b.start_time, b.end_time, b.purpose, b.status, b.created_at

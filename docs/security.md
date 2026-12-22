@@ -21,7 +21,7 @@ accounts created by the lab. Assets: accounts and sessions, booking records, sta
 | T11 | Clickjacking, MIME sniffing, info leaks | `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, no `X-Powered-By`; errors return a generic 500 message, details only in the server log | `server/app.js` | "Security: headers on every response ..." |
 | T12 | Large or malformed bodies | JSON body limit 10 kB (413); bad JSON is 400 | `server/app.js` | "Malformed JSON is 400 ..." |
 | T13 | Secrets in the repository | `.env` gitignored; `.env.example` holds placeholders only | `.gitignore` | `git ls-files` shows no `.env` |
-| T14 | Demo mode reaches a real lab: it gives everyone staff access, and each reset deletes all bookings | Off by default. Needs `DEMO_MODE=true` **and** a database marked as a demo; `db:setup` only marks one that has no bookings, and otherwise stops with an error. Without both, the demo routes answer 404 | `server/demo.js`, `db/setup.js` | `tests/demo.test.js` "Demo: off unless ...", "Demo: a database that already has bookings is refused ..." |
+| T14 | Demo mode reaches a real lab: it gives everyone staff access, and each reset deletes all bookings | Off by default. Needs `DEMO_MODE=true` **and** a database marked as a demo; `db:setup` only marks one that has no bookings, and otherwise stops with an error. Without both, the demo routes answer 404. With `DEMO_DATABASE` the app works in a separate database, so the lab's own data is out of reach | `server/demo.js`, `server/db.js`, `db/setup.js` | `tests/demo.test.js` "Demo: off unless ...", "Demo: a database that already has bookings is refused ...", "Demo: with DEMO_DATABASE ..." |
 
 ## Known limits (accepted for this project, listed in docs/open-defects.md)
 

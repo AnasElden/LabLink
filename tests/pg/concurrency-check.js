@@ -6,6 +6,7 @@
 // Passwords come from .env and are never printed.
 require('dotenv').config({ quiet: true });
 const { Client } = require('pg');
+const { databaseUrl } = require('../../server/db');
 
 const BASE = `http://localhost:${process.env.PORT || 3000}`;
 const ROUNDS = Number(process.argv[2] || 5);
@@ -54,8 +55,8 @@ async function controlWithLock(db1, db2) {
 }
 
 async function main() {
-  const db = new Client({ connectionString: process.env.DATABASE_URL });
-  const db2 = new Client({ connectionString: process.env.DATABASE_URL });
+  const db = new Client({ connectionString: databaseUrl() });
+  const db2 = new Client({ connectionString: databaseUrl() });
   await db.connect(); await db2.connect();
   const pg = (await db.query('SHOW server_version')).rows[0].server_version;
   console.log(`[${new Date().toISOString()}] PostgreSQL ${pg}, ${ROUNDS} rounds x ${N} simultaneous requests, equipment #${EQUIPMENT}\n`);

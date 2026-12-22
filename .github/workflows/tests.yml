@@ -40,12 +40,13 @@ jobs:
         ports: ['5432:5432']
         options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      # Throwaway values: this database only exists while the job runs.
+      # Throwaway values: these databases only exist while the job runs.
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/lablink
       SESSION_SECRET: only-for-this-test-run
       SEED_STUDENT_PASSWORD: student-password-for-tests
       SEED_STAFF_PASSWORD: staff-password-for-tests
       DEMO_MODE: ${{ matrix.demo == 'on' }}
+      DEMO_DATABASE: lablink_public_demo # must stay unused while demo mode is off
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -53,8 +54,10 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - name: Create the database
-        run: npm run db:setup
+      - name: Create the database, and next to it one for the demo
+        run: |
+          DEMO_MODE=false npm run db:setup
+          npm run db:setup
       - name: Start LabLink
         run: |
           npm start > server.log 2>&1 &
