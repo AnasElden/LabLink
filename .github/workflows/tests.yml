@@ -1,0 +1,75 @@
+# Runs on every push: the API tests, then the real app in Chrome with a real PostgreSQL database.
+name: Tests
+
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: read
+
+concurrency: # a newer push to the same branch replaces the run before it
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  browser:
+    name: Chrome and PostgreSQL, demo mode ${{ matrix.demo }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        demo: ['on', 'off']
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Throwaway values: this database only exists while the job runs.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/lablink
+      SESSION_SECRET: only-for-this-test-run
+      SEED_STUDENT_PASSWORD: student-password-for-tests
+      SEED_STAFF_PASSWORD: staff-password-for-tests
+      DEMO_MODE: ${{ matrix.demo == 'on' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Create the database
+        run: npm run db:setup
+      - name: Start LabLink
+        run: |
+          npm start > server.log 2>&1 &
+          curl --silent --fail --retry 20 --retry-delay 1 --retry-connrefused http://localhost:3000/health
+      - name: 10 simultaneous requests for one slot
+        run: npm run check:concurrency
+      - name: Simultaneous demo resets
+        if: matrix.demo == 'on'
+        run: npm run check:demo
+      - name: User journeys in Chrome
+        run: npm run check:e2e -- chrome
+      - name: Accessibility scan
+        run: npm run check:a11y -- chrome
+      - name: Keyboard only
+        run: npm run check:keyboard -- chrome
+      - name: Server log
+        if: failure()
+        run: cat server.log
