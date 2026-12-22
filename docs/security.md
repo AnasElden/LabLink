@@ -21,7 +21,7 @@ accounts created by the lab. Assets: accounts and sessions, booking records, sta
 | T11 | Clickjacking, MIME sniffing, info leaks | `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, no `X-Powered-By`; errors return a generic 500 message, details only in the server log | `server/app.js` | "Security: headers on every response ..." |
 | T12 | Large or malformed bodies | JSON body limit 10 kB (413); bad JSON is 400 | `server/app.js` | "Malformed JSON is 400 ..." |
 | T13 | Secrets in the repository | `.env` gitignored; `.env.example` holds placeholders only | `.gitignore` | `git ls-files` shows no `.env` |
-| T14 | Demo mode reaches a real lab: it gives everyone staff access, and each reset deletes all bookings | Off by default. Needs `DEMO_MODE=true` **and** a database marked as a demo; `db:setup` only marks one that has no bookings, and otherwise stops with an error. Without both, the demo routes answer 404. With `DEMO_DATABASE` the app works in a separate database, so the lab's own data is out of reach | `server/demo.js`, `server/db.js`, `db/setup.js` | `tests/demo.test.js` "Demo: off unless ...", "Demo: a database that already has bookings is refused ...", "Demo: with DEMO_DATABASE ..." |
+| T14 | Demo mode reaches a real lab: it gives everyone staff access | Off by default. While it is on, every request about equipment or bookings runs on temporary tables and ends in `ROLLBACK`, also for logins with a password. One-click logins stop working when it is switched off. `DEMO_DATABASE` keeps the lab's own data in another database | `server/demo.js`, `server/db.js` | `tests/pg/sandbox-check.js`, `tests/demo.test.js` |
 
 ## Known limits (accepted for this project, listed in docs/open-defects.md)
 
@@ -31,6 +31,6 @@ accounts created by the lab. Assets: accounts and sessions, booking records, sta
   so a CSP needs hashes or moving that script to a file.
 - The overlap rule relies on the row lock in the API. A PostgreSQL exclusion constraint (`btree_gist`)
   would also stop overlaps written directly into the database.
-- In demo mode every visitor shares the same two accounts and can change what others see until the next reset
-  (30 minutes without use, or once a day). The login page says so and asks visitors not to enter personal details.
+- A demo visitor's changes are kept in their session row until they log out. If they just leave, the session ends after
+  an hour, and the row is deleted at a later demo login.
 - No account lockout notification, password reset, or audit log beyond `decided_by` / `decided_at`.

@@ -2,13 +2,11 @@
 // and creates the sample accounts. Reads everything from .env.
 //   npm run db:setup            first-time setup; safe to run again (does nothing if the tables exist)
 //   npm run db:setup -- --reset wipes all LabLink data and starts again
-// With DEMO_MODE=true it also marks the database as a demo and adds sample bookings (see server/demo.js).
-// Set DEMO_DATABASE as well, and the demo gets a database of its own next to the one in DATABASE_URL.
+// With DEMO_MODE=true and DEMO_DATABASE set, it does this for the demo's own database, next to the one in DATABASE_URL.
 require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const { Client } = require('pg');
-const { prepareDemo } = require('./demo-data');
 const { databaseUrl, getPool } = require('../server/db');
 
 // Reach the server through a database that exists: the one in DATABASE_URL, which hosts (Neon, Render etc.)
@@ -58,17 +56,6 @@ async function main() {
     const n = await seedUsers();
     await getPool().end();
     console.log(`Created ${n} sample accounts. Setup complete: run npm start`);
-  }
-
-  // 3. Demo mode only: mark the database as a demo, once. Refused if it already has bookings.
-  if (process.env.DEMO_MODE === 'true') {
-    const marked = await client.query("SELECT to_regclass('public.demo_state') AS t");
-    if (!marked.rows[0].t) {
-      await client.query('BEGIN');
-      const n = await prepareDemo(client);
-      await client.query('COMMIT');
-      console.log(`Marked this database as a demo and added ${n} sample bookings.`);
-    }
   }
   await client.end();
 }

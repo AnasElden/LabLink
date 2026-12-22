@@ -1,6 +1,6 @@
 // Who is logged in. The server session cookie is what actually grants access;
 // this cached copy only decides which links and buttons to show.
-import { logoutRequest } from './api.js';
+import { logoutRequest, demoLogin } from './api.js';
 
 const KEY = 'lablink-user';
 
@@ -20,6 +20,18 @@ export async function logout() {
   try { await logoutRequest(); } catch { /* still clear locally */ }
   clearUser();
   location.href = 'login.html';
+}
+
+// Demo mode: become the other role and keep what this visitor did, e.g. to approve their own request.
+async function switchRole(button, role) {
+  button.disabled = true;
+  try {
+    setUser(await demoLogin(role));
+    location.href = role === 'staff' ? 'staff.html' : 'my-bookings.html';
+  } catch {
+    clearUser();
+    location.href = 'login.html';
+  }
 }
 
 // Called when the server answers 401 (e.g. session expired or server restarted).
@@ -69,5 +81,16 @@ export function renderUserBox() {
   btn.type = 'button';
   btn.textContent = 'Log out';
   btn.addEventListener('click', logout);
-  box.append(name, btn);
+  box.append(name);
+  if (user.demo) {
+    const other = user.role === 'staff' ? 'student' : 'staff';
+    const change = document.createElement('button');
+    change.type = 'button';
+    change.className = 'secondary';
+    change.id = 'switch-role';
+    change.textContent = `Switch to ${other}`;
+    change.addEventListener('click', () => switchRole(change, other));
+    box.append(change);
+  }
+  box.append(btn);
 }

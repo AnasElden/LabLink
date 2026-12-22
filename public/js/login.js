@@ -64,8 +64,7 @@ window.addEventListener('pageshow', (e) => {
 render();
 
 // Demo buttons in demo mode, otherwise the note about the sample accounts.
-getDemo().then(({ enabled, resetMinutes }) => {
+getDemo().then(({ enabled }) => {
   document.getElementById('accounts-hint').hidden = enabled;
   demoPanel.hidden = !enabled;
-  if (enabled) document.getElementById('demo-minutes').textContent = resetMinutes;
 }).catch(() => { /* the form still works, and shows its own error if the server is down */ });

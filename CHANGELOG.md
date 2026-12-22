@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.0 (22 December 2026)
+
+**Changed**
+- Demo mode saves nothing. Every visitor gets a private sandbox instead of shared data that resets after 30 minutes (`server/demo.js`).
+
+**Added**
+- A "Switch to staff" / "Switch to student" button in the demo, so one visitor can request an item and approve it.
+
+**Removed**
+- The shared reset, and the `demo_state` table it needed.
+
 ## 2.0.0 (22 December 2026)
 
 **Added**

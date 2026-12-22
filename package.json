@@ -1,6 +1,6 @@
 {
   "name": "lablink",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "LabLink: Lab Equipment Booking System",
   "main": "server/index.js",
   "scripts": {
@@ -14,7 +14,8 @@
     "check:e2e": "node tests/browser/regression.js",
     "check:concurrency": "node tests/pg/concurrency-check.js",
     "check:constraints": "node tests/pg/constraints-check.js",
-    "check:demo": "node tests/pg/demo-reset-check.js",
+    "check:sandbox": "node tests/pg/sandbox-check.js",
+    "check:demo": "node tests/browser/demo-check.js",
     "db:demo": "node db/demo-data.js",
     "vercel-build": "node scripts/vercel-build.js"
   },

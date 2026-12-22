@@ -4,7 +4,7 @@
 
 University lab equipment, booked online. Students see what is free and ask for a time slot, and lab staff approve or reject the request. An item can't be booked twice for the same time, even when two requests arrive at the same moment.
 
-**[Try the live demo](https://lablink-nine-rho.vercel.app/login.html)**: choose *Try as student* or *Try as staff*. No account needed, and the data resets itself.
+**[Try the live demo](https://lablink-nine-rho.vercel.app/login.html)**: choose *Try as student* or *Try as staff*. No account needed, and nothing you do is saved.
 
 ![A student opens the demo with one click, books an Arduino kit, lab staff approve the request, and the student sees it approved in My Bookings](docs/images/booking.gif)
 
@@ -20,8 +20,8 @@ Students book lab equipment in person or over WhatsApp. They can't see what is f
 **No double bookings.** Checking for a clash and saving the booking are two steps, so two requests could both find the slot free. LabLink locks the item's row first (`SELECT ... FOR UPDATE`), and requests for the same item wait for each other. The test sends 10 requests for one slot at once: 1 is accepted and 9 are refused, every round. Without the lock, the same test shows a double booking.
 [Code](server/routes/bookings.js) · [Test](tests/pg/concurrency-check.js)
 
-**A public demo that cleans up after itself.** Anyone can log in with one click and change anything. After 30 minutes without use, the next visitor gets the original data back. The reset is one transaction, so 20 requests arriving when it is due still cause only one. It refuses to run on a database that already has bookings.
-[Code](server/demo.js) · [Test](tests/pg/demo-reset-check.js)
+**A public demo that saves nothing.** Every visitor gets a private sandbox. Each request runs the normal code on temporary copies of the tables, in a transaction that always ends in `ROLLBACK`. A visitor's own changes stay in their login session, and logging out erases them. In the test, 20 visitors book the same slot at once, and the real tables stay exactly the same.
+[Code](server/demo.js) · [Test](tests/pg/sandbox-check.js)
 
 **Security you can check.** [docs/security.md](docs/security.md) lists 14 threats with the control and the evidence for each: role checks on every request, hashed passwords, a login limit, and protection against SQL injection, stored scripts and cross-site requests.
 
@@ -56,15 +56,16 @@ Every push runs all of these on GitHub ([workflow](.github/workflows/tests.yml))
 
 | Check | Size | Command |
 |---|---|---|
-| API, validation and access rules | 48 tests | `npm test` |
+| API, validation and access rules | 44 tests | `npm test` |
 | The whole app in Chrome | 21 checks | `npm run check:e2e` |
 | 10 requests for one slot at the same moment | 5 rounds | `npm run check:concurrency` |
-| 20 requests at the moment the demo resets | 5 rounds | `npm run check:demo` |
+| Demo visitors change everything, nothing is saved | 16 checks | `npm run check:sandbox` |
+| The demo in Chrome, with one-click logins | 7 checks | `npm run check:demo` |
 | Bad rows written straight into the database | 7 cases | `npm run check:constraints` |
 | Accessibility scan with axe | 7 pages | `npm run check:a11y` |
 | Keyboard only, up to the booking form | 4 pages | `npm run check:keyboard` |
 
-`npm test` needs no database. The others need PostgreSQL and the running app (`npm start`), and `check:demo` needs demo mode.
+`npm test` needs no database. The others need PostgreSQL and the running app (`npm start`), and `check:sandbox` and `check:demo` need demo mode. `check:e2e` and `check:concurrency` need it off.
 
 ## Screens
 
@@ -89,7 +90,7 @@ Sample accounts: `student@lablink.test`, `student2@lablink.test` and `staff@labl
 
 - `npm run db:demo` adds 8 sample bookings to a database that has none.
 - `npm run db:setup -- --reset` wipes the data and starts again.
-- For the one-click demo, set `DEMO_MODE=true` and `DEMO_DATABASE=lablink_public_demo`, then run `npm run db:setup` and `npm start`. The demo gets its own database, so your bookings stay as they are.
+- For the one-click demo, set `DEMO_MODE=true` and `DEMO_DATABASE=lablink_public_demo`, then run `npm run db:setup` and `npm start`. The demo gets its own database, separate from your bookings.
 
 ## API
 
