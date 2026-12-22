@@ -41,8 +41,19 @@
         </div>
 
         <button type="submit">Log in</button>
-        <p class="hint">Sample accounts after <code>npm run seed</code>: student@lablink.test, student2@lablink.test, staff@lablink.test (passwords are set in your .env).</p>
+        <p class="hint" id="accounts-hint" hidden>Sample accounts after <code>npm run seed</code>: student@lablink.test, student2@lablink.test, staff@lablink.test (passwords are set in your .env).</p>
       </form>
+
+      <!-- Shown only when the server runs in demo mode (js/login.js) -->
+      <section class="demo-panel" id="demo-panel" aria-labelledby="demo-heading" hidden>
+        <h2 id="demo-heading">Just looking around?</h2>
+        <p>Try LabLink with one click. No account needed.</p>
+        <div class="demo-choices">
+          <button type="button" class="secondary" data-demo="student"><strong>Try as student</strong> <span>Find and book equipment</span></button>
+          <button type="button" class="secondary" data-demo="staff"><strong>Try as staff</strong> <span>Approve or reject requests</span></button>
+        </div>
+        <p class="hint">Other visitors share this demo, so don't enter personal details. It resets after <span id="demo-minutes">30</span> minutes without use.</p>
+      </section>
     </section>
   </main>
 

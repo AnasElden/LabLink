@@ -1,5 +1,6 @@
 -- LabLink schema (PostgreSQL)
 
+DROP TABLE IF EXISTS demo_state; -- demo databases only, see db/demo-data.js
 DROP TABLE IF EXISTS bookings;
 DROP TABLE IF EXISTS equipment;
 DROP TABLE IF EXISTS users;

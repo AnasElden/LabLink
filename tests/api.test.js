@@ -2,13 +2,10 @@
 // so they work without a PostgreSQL install. Run: npm test
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('fs');
-const path = require('path');
-const { newDb } = require('pg-mem');
 
 const db = require('../server/db');
 const { createApp } = require('../server/app');
-const { seedUsers } = require('../db/seed');
+const { useMemoryDatabase } = require('./mem-db');
 
 process.env.SEED_STUDENT_PASSWORD = 'test-student-pass';
 process.env.SEED_STAFF_PASSWORD = 'test-staff-pass';
@@ -17,21 +14,7 @@ let server;
 let base;
 
 before(async () => {
-  const mem = newDb();
-  // pg-mem implements few built-in functions; add the ones the schema and queries use.
-  mem.public.registerFunction({ name: 'now', returns: 'timestamptz', implementation: () => new Date(), impure: true });
-  mem.public.registerFunction({ name: 'char_length', args: ['varchar'], returns: 'int', implementation: (s) => s.length });
-  mem.public.registerFunction({ name: 'char_length', args: ['text'], returns: 'int', implementation: (s) => s.length });
-  const { Pool } = mem.adapters.createPg();
-  db.setPool(new Pool());
-  // pg-mem cannot subtract timestamps, so drop only the 7-day CHECK here (real PostgreSQL keeps it).
-  // The server enforces the same rule in validation.js, and a test below covers it.
-  const schema = fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8')
-    .replace(/,\s*CHECK \(end_time - start_time <= INTERVAL '7 days'\)/, '');
-  await db.query(schema);
-  await db.query(fs.readFileSync(path.join(__dirname, '..', 'db', 'seed.sql'), 'utf8'));
-  await seedUsers();
-
+  await useMemoryDatabase();
   server = createApp({ sessionSecret: 'test-secret' }).listen(0);
   base = `http://127.0.0.1:${server.address().port}`;
 });

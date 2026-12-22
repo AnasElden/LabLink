@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { query } = require('../db');
 const { createLoginLimiter } = require('../middleware/login-limit');
+const { startSession } = require('../middleware/auth');
 
 const router = express.Router();
 const limiter = createLoginLimiter();
@@ -25,12 +26,7 @@ router.post('/login', limiter.check, async (req, res, next) => {
     }
 
     limiter.succeeded(req);
-    const safeUser = { id: user.id, name: user.name, email: user.email, role: user.role };
-    req.session.regenerate((err) => { // new session id on login (prevents session fixation)
-      if (err) return next(err);
-      req.session.user = safeUser;
-      res.json(safeUser);
-    });
+    startSession(req, res, next, user);
   } catch (err) {
     next(err);
   }

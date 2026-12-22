@@ -107,6 +107,25 @@ async function main() {
     await page.context().close();
   });
 
+  // Works on both kinds of server: with demo mode on, and with it off (the normal set-up).
+  await check('Demo mode: one-click login for both roles when on, no demo buttons when off', async () => {
+    const page = await newPage();
+    const { enabled } = await (await page.request.get(`${BASE}/api/demo`)).json();
+    await page.goto(`${BASE}/login.html`, { waitUntil: 'networkidle' });
+    expect(await page.isVisible('#demo-panel') === enabled, `demo mode is ${enabled ? 'on' : 'off'}, so the buttons should be ${enabled ? 'visible' : 'hidden'}`);
+    expect(await page.isVisible('#accounts-hint') === !enabled, 'the sample accounts note shows only without demo mode');
+    if (enabled) {
+      await Promise.all([page.waitForURL(/index\.html$/), page.click('[data-demo=student]')]);
+      expect((await page.textContent('header')).includes('Sample Student'), 'logged in as the student');
+      // Back to the login page to try the other role, as a visitor would.
+      await page.goBack({ waitUntil: 'networkidle' });
+      expect(await page.isEnabled('[data-demo=staff]'), 'the buttons work again after going back');
+      await Promise.all([page.waitForURL(/staff\.html$/), page.click('[data-demo=staff]')]);
+      await page.waitForSelector('#requests-body tr');
+    }
+    await page.context().close();
+  });
+
   await check('Role guard: anonymous My Bookings -> login; student on staff page -> catalog', async () => {
     const page = await newPage();
     await page.goto(`${BASE}/my-bookings.html`);

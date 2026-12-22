@@ -6,8 +6,9 @@ const session = require('express-session');
 const authRoutes = require('./routes/auth');
 const equipmentRoutes = require('./routes/equipment');
 const bookingRoutes = require('./routes/bookings');
+const { createDemoRouter } = require('./demo');
 
-function createApp({ sessionSecret = process.env.SESSION_SECRET, sessionStore } = {}) {
+function createApp({ sessionSecret = process.env.SESSION_SECRET, sessionStore, demo } = {}) {
   if (!sessionSecret) throw new Error('SESSION_SECRET is not set. Copy .env.example to .env and fill it in.');
 
   const app = express();
@@ -52,6 +53,7 @@ function createApp({ sessionSecret = process.env.SESSION_SECRET, sessionStore } 
     return res.status(415).json({ error: 'Send the request body as application/json.' });
   });
 
+  app.use('/api', createDemoRouter(demo)); // one-click demo accounts; does nothing unless DEMO_MODE=true
   app.use('/api', authRoutes);
   app.use('/api/equipment', equipmentRoutes);
   app.use('/api/bookings', bookingRoutes);

@@ -63,6 +63,9 @@ export const updateStatus = (_user, id, status, reason = '') =>
 
 export const login = (email, password) => request('POST', '/api/login', { email, password });
 export const logoutRequest = () => request('POST', '/api/logout');
+// Demo mode (server/demo.js): is it on, and log in as "student" or "staff" with one click.
+export const getDemo = () => request('GET', '/api/demo');
+export const demoLogin = (role) => request('POST', '/api/demo-login', { role });
 export const getMe = () => request('GET', '/api/me');
 
 // Staff equipment management

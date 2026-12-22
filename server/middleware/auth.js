@@ -19,4 +19,14 @@ function requireRole(role) {
   };
 }
 
-module.exports = { requireLogin, requireRole };
+// Log a user in and answer with their details. Only these safe fields are kept: never the password hash.
+function startSession(req, res, next, user) {
+  const safeUser = { id: user.id, name: user.name, email: user.email, role: user.role };
+  req.session.regenerate((err) => { // new session id on login (prevents session fixation)
+    if (err) return next(err);
+    req.session.user = safeUser;
+    res.json(safeUser);
+  });
+}
+
+module.exports = { requireLogin, requireRole, startSession };
