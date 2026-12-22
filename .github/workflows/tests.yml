@@ -59,6 +59,8 @@ jobs:
         run: |
           npm start > server.log 2>&1 &
           curl --silent --fail --retry 20 --retry-delay 1 --retry-connrefused http://localhost:3000/health
+      - name: The database refuses bad rows on its own
+        run: npm run check:constraints
       - name: 10 simultaneous requests for one slot
         run: npm run check:concurrency
       - name: Simultaneous demo resets

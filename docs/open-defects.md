@@ -3,6 +3,9 @@
 Fixed in M4: D-03 (booking form for maintenance items), landing contrast and heading order (axe),
 D-02 evidence gap (PID in log and `/health`). Full list in `docs/defect-log.md`.
 
+Fixed in version 2.0: O-07 (browser checks were easy to forget). `.github/workflows/tests.yml` now runs the API
+tests, the browser suite and the PostgreSQL checks on every push.
+
 ## Open items
 
 | ID | Area | Item | Impact | Next action | Owner |
@@ -13,7 +16,6 @@ D-02 evidence gap (PID in log and `/health`). Full list in `docs/defect-log.md`.
 | O-04 | Security | Login limiter is in memory: resets on restart, per process | Weaker on several instances; on Vercel each serverless instance keeps its own count | Store attempts in PostgreSQL if deployed with more than one instance | Anas |
 | O-05 | Data integrity | Overlap rule relies on the API row lock; no database-level exclusion constraint | A direct SQL insert could create an overlap | `btree_gist` exclusion constraint on `(equipment_id, tstzrange(start,end))` for Pending/Approved | Kareem |
 | O-06 | Usability | Times shown in the browser's local time zone without a label | Confusing if someone views from another time zone | Show "Cairo time" or the UTC offset next to times | Kareem |
-| O-07 | Testing | Browser checks need a running server and are not in `npm test` | Easy to forget before a release | Add a CI job (GitHub Actions with PostgreSQL service) running API tests and the E2E suite | Anas |
 | O-08 | Feature gap | No password reset, no email notice on approve/reject | Students must check My Bookings themselves | Out of course scope; list as future work | — |
 
 ## Next actions (M5)

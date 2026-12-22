@@ -1,147 +1,106 @@
-# LabLink: Lab Equipment Booking System
+# LabLink
 
-CSE362c / CSE5531 Web Design Concepts, Fall 2026, Lecture Group C
+[![Tests](https://github.com/AnasElden/LabLink/actions/workflows/tests.yml/badge.svg)](https://github.com/AnasElden/LabLink/actions/workflows/tests.yml)
 
-| Member | Role |
+University lab equipment, booked online. Students see what is free and ask for a time slot, and lab staff approve or reject the request. An item can't be booked twice for the same time, even when two requests arrive at the same moment.
+
+**[Try the live demo](https://lablink-nine-rho.vercel.app/login.html)**: choose *Try as student* or *Try as staff*. No account needed, and the data resets itself.
+
+![A student opens the demo with one click, books an Arduino kit, lab staff approve the request, and the student sees it approved in My Bookings](docs/images/booking.gif)
+
+## Why
+
+Students book lab equipment in person or over WhatsApp. They can't see what is free, two students can book the same item for the same time, and lab staff have no clear record of who has what. LabLink puts all of it in one place.
+
+- **Students** search the catalog, ask for a time slot, follow the answer and cancel their own requests.
+- **Lab staff** approve, reject with a reason, mark items as returned and keep the equipment list up to date.
+
+## Worth a look in the code
+
+**No double bookings.** Checking for a clash and saving the booking are two steps, so two requests could both find the slot free. LabLink locks the item's row first (`SELECT ... FOR UPDATE`), and requests for the same item wait for each other. The test sends 10 requests for one slot at once: 1 is accepted and 9 are refused, every round. Without the lock, the same test shows a double booking.
+[Code](server/routes/bookings.js) · [Test](tests/pg/concurrency-check.js)
+
+**A public demo that cleans up after itself.** Anyone can log in with one click and change anything. After 30 minutes without use, the next visitor gets the original data back. The reset is one transaction, so 20 requests arriving when it is due still cause only one. It refuses to run on a database that already has bookings.
+[Code](server/demo.js) · [Test](tests/pg/demo-reset-check.js)
+
+**Security you can check.** [docs/security.md](docs/security.md) lists 14 threats with the control and the evidence for each: role checks on every request, hashed passwords, a login limit, and protection against SQL injection, stored scripts and cross-site requests.
+
+**No front-end framework.** The pages are plain JavaScript modules that all work the same way: event, state, render. The 3D board on the landing page is Three.js, with a drawing in its place where 3D is not available.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  browser["<b>Browser</b><br>HTML, CSS, JavaScript modules"]
+  subgraph vercel [Vercel]
+    pages["<b>Static pages</b><br>public/"]
+    api["<b>Express API</b><br>one serverless function"]
+  end
+  db[("<b>PostgreSQL</b> on Neon<br>users, equipment,<br>bookings, sessions")]
+  browser -->|pages| pages
+  browser -->|JSON and session cookie| api
+  api -->|SQL in transactions| db
+```
+
+On a laptop, the same Express app runs as a normal Node.js server and serves the pages too.
+
+| Part | Built with |
 |---|---|
-| Anas Abduallah Mostafa Ali | Team Leader |
-| Kareem Sany Zaky | Member |
-
-## Submission at a glance
-
-| Requirement | Where |
-|---|---|
-| Fully working web application | Live: **https://lablink-nine-rho.vercel.app/landing.html** (or run locally, see [Setup](#setup)) |
-| Source code / GitHub repository | https://github.com/AnasElden/LabLink, submitted tag `v1.0.3` |
-| Setup and running instructions | [Setup](#setup) below; hosting steps in [docs/deploy.md](docs/deploy.md) |
-| Testing evidence | [Tests](#tests) below; results in `evidence/`; summary in the report, Section 8 |
-| Report and slides | [`report/lablink-report.pdf`](report/lablink-report.pdf), [`report/lablink-slides.pdf`](report/lablink-slides.pdf) |
-
-## Problem
-
-Students currently book lab equipment in person or over WhatsApp. They can't see what is available, two students can book the same item for the same time, and lab staff have no clear record of who has what.
-
-LabLink is one place where students see available equipment, request a booking for a time slot and follow its status, while lab staff approve, reject or mark items as returned.
-
-## Scope
-
-**Included**
-- Equipment catalog with search and filters (category, availability)
-- Booking request form with server-side validation
-- Lab staff dashboard: approve, reject, mark returned
-- Manage Equipment page for staff: add, edit and delete items (an item can only be deleted if it was never booked; otherwise it is marked under maintenance, so booking history is kept)
-- Local login with two roles: `student` and `staff`
-- Students view and cancel their own pending requests
-- Persistent storage in PostgreSQL
-
-**Excluded:** payments/fines, email/SMS notifications, university SSO, mobile app, QR/barcode scanning. (Production hosting was not required; the app was deployed anyway, see [Deployment](#deployment).)
-
-## User journeys
-
-### J1 Browse or discover
-A student opens the Equipment page and sees cards (name, category, lab location, status: Available / Booked / Under maintenance). They search (e.g. "oscilloscope") and filter by category or availability; with no match, "No equipment found" is shown. Clicking an item shows its details and upcoming bookings.
-
-`GET /api/equipment?search=oscilloscope&category=electronics&available=true` → `200` JSON array
-
-### J2 Create or submit
-A logged-in student submits a booking: equipment, start, end, purpose. The server checks:
-- required fields present, equipment exists
-- start is in the future, end is after start
-- duration ≤ 7 days
-- item not under maintenance, and no overlapping Pending/Approved booking (**business rule**, `409 Conflict`)
-- purpose is 10–300 characters
-
-Valid → booking saved as `Pending`, `201 Created`, shown in "My Bookings". Invalid → `400` with a field-level message.
-
-### J3 Review or update
-Only `staff` can act. Staff open Pending Requests and approve or reject (reject needs a reason), then later mark Approved bookings as Returned. The staff member and decision time are stored.
-
-`PATCH /api/bookings/:id/status` → `200`; student → `403`; not logged in → `401`; invalid transition (e.g. Rejected → Returned) → `400`.
-
-Allowed transitions: `Pending → Approved | Rejected | Cancelled (by owner)`, `Approved → Returned`.
-
-Staff also keep the catalog current on **Manage Equipment**: `POST /api/equipment` (201), `PUT /api/equipment/:id` (200), `DELETE /api/equipment/:id` (204, or `409` when the item has bookings).
-
-## Tech stack
-
-- Front end: HTML, CSS, plain JavaScript (fetch, DOM rendering)
-- Server: Node.js + Express, REST JSON API
-- Database: PostgreSQL
-- Tools: Git/GitHub, Postman
-
-## Project structure
-
-```
-public/      front end (HTML, CSS, JS modules)
-server/      Express app, routes, middleware, validation
-api/         Vercel entry point (the same Express app as one serverless function)
-db/          schema.sql, seed.sql, setup, seed and demo-data scripts
-tests/       API tests (npm test), browser checks, PostgreSQL checks and evidence recorders
-evidence/    ui/ http/ validation/ quality/ security/
-docs/        security, defect log, open items, state plan, deploy guide, demo script
-report/      report and slides (PDF and LaTeX source), figures
-scripts/     Vercel build step
-```
-
-## Setup
-
-Prerequisites: Node.js 20+, PostgreSQL 15+.
-
-```bash
-npm install
-cp .env.example .env          # set DATABASE_URL, SESSION_SECRET and the two SEED_*_PASSWORD values
-npm run db:setup              # creates the database, tables, sample equipment and sample accounts
-npm start
-```
-
-Open http://localhost:3000/landing.html. Sample accounts: `student@lablink.test`, `student2@lablink.test`, `staff@lablink.test`, with the passwords you set in `.env`.
-
-> Tested on 6 Dec 2026 with Node.js 26 and PostgreSQL 16 on Windows 11. `npm run db:setup -- --reset` wipes and recreates the data.
-
-Demo data (optional): `npm run db:demo` adds 8 realistic bookings (approved, pending, returned, rejected) relative to today. It refuses to run if bookings already exist, so use it on a fresh or separate database such as `lablink_demo`.
-
-## Deployment
-
-**Live site: https://lablink-nine-rho.vercel.app/landing.html**
-
-Hosted on Vercel (static `public/` plus the Express API as one serverless function, `api/index.js`) with
-PostgreSQL on Neon, both on free plans with no payment card. The browser regression passed 20/20 in Chrome
-and Edge against the live site (`evidence/quality/regression-live-*.txt`). Steps, settings, the problems
-found while deploying and the free-plan limits are in [docs/deploy.md](docs/deploy.md). A Render
-blueprint (`render.yaml`) is kept as an alternative.
+| Front end | HTML, CSS, JavaScript modules, Three.js |
+| API | Node.js, Express, bcrypt, sessions stored in PostgreSQL |
+| Tests | node:test, pg-mem, Playwright, axe-core, GitHub Actions |
 
 ## Tests
 
+Every push runs all of these on GitHub ([workflow](.github/workflows/tests.yml)):
+
+| Check | Size | Command |
+|---|---|---|
+| API, validation and access rules | 47 tests | `npm test` |
+| The whole app in Chrome | 21 checks | `npm run check:e2e` |
+| 10 requests for one slot at the same moment | 5 rounds | `npm run check:concurrency` |
+| 20 requests at the moment the demo resets | 5 rounds | `npm run check:demo` |
+| Bad rows written straight into the database | 7 cases | `npm run check:constraints` |
+| Accessibility scan with axe | 7 pages | `npm run check:a11y` |
+| Keyboard only, up to the booking form | 4 pages | `npm run check:keyboard` |
+
+`npm test` needs no database. The others need PostgreSQL and the running app (`npm start`), and `check:demo` needs demo mode.
+
+## Screens
+
+| Landing page with a 3D board | A clash is refused |
+|---|---|
+| ![Landing page: Book the lab kit you need, without the chase, next to a 3D Arduino board and a lab map](docs/images/landing.png) | ![Booking form with the message: This item already has a pending booking in that time. Choose another slot.](docs/images/clash.png) |
+| **Staff must give a reason to reject** | **On a phone** |
+| ![Dialog where lab staff type the reason for rejecting booking 4](docs/images/reject.png) | ![Catalog, item page and My Bookings on three phones](docs/images/phone.png) |
+
+## Run it on your computer
+
+You need Node.js 20 or newer and PostgreSQL 15 or newer.
+
 ```bash
-npm test
+npm install
+cp .env.example .env     # set DATABASE_URL, SESSION_SECRET and the two SEED_*_PASSWORD values
+npm run db:setup         # creates the database, its tables, 8 items and 3 accounts
+npm start                # http://localhost:3000/landing.html
 ```
 
-Runs the API tests (J1-J3 status codes, validation, the 409 overlap rule, role checks, and stored rows) against `pg-mem`, an in-memory PostgreSQL emulator, so they run without a database install. `node tests/mem-server.js` starts the app on the emulator at port 3001 for browser checks only: its data is lost on stop, so it is **not** the persistent app.
+Sample accounts: `student@lablink.test`, `student2@lablink.test` and `staff@lablink.test`, with the passwords you set in `.env`.
 
-Checks against the real app (start it first with `npm start`, PostgreSQL running):
-
-```bash
-npm run check:e2e -- chrome          # browser regression suite (or msedge)
-npm run check:a11y -- chrome         # axe-core accessibility scan of every page
-npm run check:keyboard -- chrome     # keyboard-only journey and focus checks
-npm run check:concurrency            # 10 simultaneous overlapping bookings -> one 201, nine 409
-```
-
-```bash
-node tests/pg/http-evidence.js        # HTTP transcripts with stored-row checks -> evidence/http/
-node tests/pg/security-evidence.js    # each security control verified -> evidence/security/
-```
-
-Results are in `evidence/http/`, `evidence/security/`, `evidence/quality/`, `evidence/validation/` and `evidence/ui/`; security controls in `docs/security.md`,
-defects in `docs/defect-log.md`, open items in `docs/open-defects.md`.
+- `npm run db:demo` adds 8 sample bookings to a database that has none.
+- `npm run db:setup -- --reset` wipes the data and starts again.
+- For the one-click demo, set `DEMO_MODE=true` and use a new database, then run `npm run db:setup` and `npm start`.
 
 ## API
+
+<details>
+<summary>All 14 routes</summary>
 
 | Method | Route | Who | Success | Errors |
 |---|---|---|---|---|
 | GET | `/api/equipment?search=&category=&available=true` | anyone | 200 | 400 bad category |
 | GET | `/api/equipment/:id` | anyone | 200 | 400, 404 |
-| POST | `/api/login` | anyone | 200 | 400, 401 |
+| POST | `/api/login` | anyone | 200 | 400, 401, 429 too many tries |
 | POST | `/api/logout` | logged in | 204 | |
 | GET | `/api/me` | logged in | 200 | 401 |
 | POST | `/api/bookings` | student | 201 | 400 fields, 401, 403, 409 overlap/maintenance |
@@ -151,31 +110,34 @@ defects in `docs/defect-log.md`, open items in `docs/open-defects.md`.
 | POST | `/api/equipment` | staff | 201 | 400 fields, 401, 403 |
 | PUT | `/api/equipment/:id` | staff | 200 | 400, 401, 403, 404 |
 | DELETE | `/api/equipment/:id` | staff | 204 | 400, 401, 403, 404, 409 item has bookings |
+| GET | `/api/demo` | anyone | 200 is demo mode on? | |
+| POST | `/api/demo-login` | anyone, in demo mode only | 200 | 400 unknown role, 404 demo mode off |
 
-## Report and presentation
+</details>
 
-- Report: [`report/lablink-report.pdf`](report/lablink-report.pdf)
-- Slides: [`report/lablink-slides.pdf`](report/lablink-slides.pdf)
-- Demo script: [`docs/demo-script.md`](docs/demo-script.md).
+## Project structure
 
+```
+public/      front end (HTML, CSS, JS modules)
+server/      Express app, routes, middleware, validation, demo mode
+api/         Vercel entry point (the same Express app as one serverless function)
+db/          schema, setup, seed and demo data
+tests/       API tests, browser checks, PostgreSQL checks and evidence recorders
+scripts/     Vercel build step
+docs/        security, deployment, architecture and QA review, defect log, coursework
+evidence/    recorded test results of the submitted version
+report/      course report and slides
+```
+
+More to read: [deployment](docs/deploy.md), [architecture and QA review](docs/SYSTEM_ARCHITECTURE_AND_QA_REVIEW.md), [open items](docs/open-defects.md), [changelog](CHANGELOG.md).
+
+## Team
+
+Built for Web Design Concepts at MSA University, Fall 2026. Scope, journeys, milestones and report are in [docs/coursework.md](docs/coursework.md).
+
+- **Anas Abduallah Mostafa Ali**, team leader: front end, API, database and automated tests
+- **Kareem Sany Zaky**: testing, deployment, report, architecture and QA review
 
 ## Submitted version
 
-| | |
-|---|---|
-| Tag | `v1.0.3` |
-| Commit | `628f467bbcd7f8062835ce8ea8331af54e3f9424` |
-| Date | 7 Dec 2026 |
-
-Check it with `git fetch --tags` and `git rev-parse v1.0.3^{commit}`. Both team members confirm this tag and hash before submission. (This section was added in the commit after the tag, so the tagged commit itself does not contain its own hash. `v1.0.0` was the first tag; `v1.0.1` adds Kareem's contributions to the report; `v1.0.2` adds the live deployment on Vercel; `v1.0.3` is the final version.) Later commits on `main` only tidy this README and remove the GitHub links from the landing page footer; the application is otherwise unchanged.
-
-## Milestones
-
-| Gate | Week | Status |
-|---|---|---|
-| M0 Scope, repo, README, J1–J3 | 9 | done |
-| M1 Semantic/responsive UI, forms, state plan | 10 | done |
-| M2 Client interaction, modular JS, defect fix | 11 | done (mock data in browser, see below) |
-| M3 API, server validation, persistence, E2E journey | 12 | done (restart proof in `evidence/validation/`) |
-| M4 Accessibility, regression, security, business-rule test | 13 | done (`evidence/quality/`, `docs/security.md`) |
-| M5 Final tag, report, demo | 14–15 | done (`report/`, `docs/demo-script.md`, tag `v1.0.3`, live on Vercel) |
+The version submitted for the course is tag `v1.0.3`, commit `628f467bbcd7f8062835ce8ea8331af54e3f9424`. Details are in [docs/coursework.md](docs/coursework.md#submitted-version).

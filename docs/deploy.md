@@ -67,6 +67,25 @@ bookings under the sample student account; it deletes the equipment item it crea
   right; the test was not. The function now runs in `fra1`, and the test waits for the expected count
   (up to 8 s) instead of a fixed delay (commit `2d98beb`).
 
+## Turning the live site into a public demo (version 2.0)
+
+Demo mode gives every visitor staff access and deletes all bookings at each reset, so it gets a database of its own.
+
+1. **Neon:** in the same project, create a new empty database, for example `lablink_public_demo`. Copy its direct
+   connection string as in step 1 above. The old database stays as it is.
+2. **Vercel:** in the project's environment variables, set `DATABASE_URL` to the new string and add
+   `DEMO_MODE` = `true`. Keep the other variables.
+3. Deploy (a push to `main`, or **Redeploy**). The build creates the tables, marks the database as a demo and adds
+   8 sample bookings.
+4. Check that `/api/demo` returns `{"enabled":true,"resetMinutes":30}` and that the login page shows the two buttons.
+
+If `DATABASE_URL` still points to a database with bookings, the build stops with a clear message, nothing is
+deleted, and the version that was online stays online. To leave demo mode, remove `DEMO_MODE`, put the old
+`DATABASE_URL` back and deploy again.
+
+Vercel also builds every other branch that is pushed, with the **Preview** variables. If those point to the live
+database, a preview works on the live data.
+
 ## Limits of the free plans (check the providers' pages; they change)
 
 - **Login limiter (open item O-04):** it is kept in memory, and each serverless instance has its own
