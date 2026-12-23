@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.0.0 (23 December 2026)
+
+**Added**
+- Week board: the equipment list shows seven days of bookings for every item, and a click on a free day opens the booking form with that day filled in. New route `GET /api/equipment/schedule`.
+- The booking form says whether a slot is free before the request is sent, and offers the next free slot if it is not.
+- Staff see what is overdue, what is out and what goes out next, above the requests.
+- "Add to calendar" for approved bookings.
+
+**Changed**
+- An approved item that was not marked as returned after its end time is `overdue`. Before, it was shown as available.
+- New design for all pages. The landing page shows real bookings, and the example quotes are gone.
+
+**Fixed**
+- In the demo, switching role right after a change could lose that change.
+- "Cancel editing" was visible on the inventory page when nothing was being edited.
+
 ## 2.1.0 (22 December 2026)
 
 **Changed**

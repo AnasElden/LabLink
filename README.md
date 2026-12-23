@@ -4,16 +4,17 @@
 
 University lab equipment, booked online. Students see what is free and ask for a time slot, and lab staff approve or reject the request. An item can't be booked twice for the same time, even when two requests arrive at the same moment.
 
-**[Try the live demo](https://lablink-nine-rho.vercel.app/login.html)**: choose *Try as student* or *Try as staff*. No account needed, and nothing you do is saved.
+**[Try the live demo](https://lablink-nine-rho.vercel.app/login.html)**: choose *As a student* or *As lab staff*, and switch between them at any time. No account needed, and nothing you do is saved.
 
-![A student opens the demo with one click, books an Arduino kit, lab staff approve the request, and the student sees it approved in My Bookings](docs/images/booking.gif)
+![A student opens the demo, clicks a free day on the week board, sends a request, switches to lab staff to approve it, and sees it approved in My bookings](docs/images/booking.gif)
 
 ## Why
 
 Students book lab equipment in person or over WhatsApp. They can't see what is free, two students can book the same item for the same time, and lab staff have no clear record of who has what. LabLink puts all of it in one place.
 
-- **Students** search the catalog, ask for a time slot, follow the answer and cancel their own requests.
-- **Lab staff** approve, reject with a reason, mark items as returned and keep the equipment list up to date.
+- **Students** see a week of bookings for every item, click a free day, and send a request. If the hours they want are taken, LabLink offers the next slot that fits.
+- **Lab staff** see what is overdue, what is out and what goes out next. They approve, reject with a reason, and mark items as returned.
+- **An item that is late stays "Overdue"** until staff have it back, so nobody is told it is available.
 
 ## Worth a look in the code
 
@@ -56,24 +57,24 @@ Every push runs all of these on GitHub ([workflow](.github/workflows/tests.yml))
 
 | Check | Size | Command |
 |---|---|---|
-| API, validation and access rules | 44 tests | `npm test` |
+| API, validation, access rules, free-slot search | 53 tests | `npm test` |
 | The whole app in Chrome | 21 checks | `npm run check:e2e` |
 | 10 requests for one slot at the same moment | 5 rounds | `npm run check:concurrency` |
 | Demo visitors change everything, nothing is saved | 16 checks | `npm run check:sandbox` |
-| The demo in Chrome, with one-click logins | 7 checks | `npm run check:demo` |
+| The demo in Chrome, with one-click logins | 11 checks | `npm run check:demo` |
 | Bad rows written straight into the database | 7 cases | `npm run check:constraints` |
-| Accessibility scan with axe | 7 pages | `npm run check:a11y` |
+| Accessibility scan with axe | 8 pages | `npm run check:a11y` |
 | Keyboard only, up to the booking form | 4 pages | `npm run check:keyboard` |
 
 `npm test` needs no database. The others need PostgreSQL and the running app (`npm start`), and `check:sandbox` and `check:demo` need demo mode. `check:e2e` and `check:concurrency` need it off.
 
 ## Screens
 
-| Landing page with a 3D board | A clash is refused |
+| The week board | A taken slot, with a free one offered |
 |---|---|
-| ![Landing page: Book the lab kit you need, without the chase, next to a 3D Arduino board and a lab map](docs/images/landing.png) | ![Booking form with the message: This item already has a pending booking in that time. Choose another slot.](docs/images/clash.png) |
-| **Staff must give a reason to reject** | **On a phone** |
-| ![Dialog where lab staff type the reason for rejecting booking 4](docs/images/reject.png) | ![Catalog, item page and My Bookings on three phones](docs/images/phone.png) |
+| ![Equipment list with a seven-day strip per item that shows booked and pending times](docs/images/board.png) | ![Booking form that says the slot is taken and offers the next free slot of the same length](docs/images/clash.png) |
+| **Staff see late items first** | **On a phone** |
+| ![Requests page: one overdue item, one item out now, one going out next, and the approved bookings with the late one on top](docs/images/staff.png) | ![Equipment, item page and My bookings on three phones](docs/images/phone.png) |
 
 ## Run it on your computer
 
@@ -95,11 +96,12 @@ Sample accounts: `student@lablink.test`, `student2@lablink.test` and `staff@labl
 ## API
 
 <details>
-<summary>All 14 routes</summary>
+<summary>All 15 routes</summary>
 
 | Method | Route | Who | Success | Errors |
 |---|---|---|---|---|
 | GET | `/api/equipment?search=&category=&available=true` | anyone | 200 | 400 bad category |
+| GET | `/api/equipment/schedule?from=&days=` | anyone | 200 when items are taken, not by whom | 400 bad date or length |
 | GET | `/api/equipment/:id` | anyone | 200 | 400, 404 |
 | POST | `/api/login` | anyone | 200 | 400, 401, 429 too many tries |
 | POST | `/api/logout` | logged in | 204 | |

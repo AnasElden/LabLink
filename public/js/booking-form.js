@@ -115,12 +115,12 @@ function renderCalendar() {
     const from = addDays(first, n);
     const to = addDays(first, n + 1);
     const taken = bookings().filter((b) => clashWith([b], from, to));
-    const [weekday, ...date] = formatDay(from).split(' ');
+    const [weekday, number, month] = formatDay(from).split(' ');
     return el('li', {}, el('button', {
       type: 'button', disabled: dom.form.hidden, ariaPressed: String(dayKey(from) === picked),
       ariaLabel: `${formatDay(from)}: ${taken.length ? taken.map((b) => `${b.status.toLowerCase()} booking ${formatRange(b.start_time, b.end_time)}`).join('; ') : 'free'}`,
       onclick: () => chooseDay(from)
-    }, weekday, el('b', { textContent: date.join(' ')}),
+    }, `${weekday} `, el('b', {}, number, el('span', { className: 'month', textContent: ` ${month}` })),
     el('span', { className: 'hours' }, ...taken.map((b) => bar(b, from, to)))));
   }));
   dom.calendarHint.hidden = dom.form.hidden;
@@ -230,7 +230,7 @@ dom.form.elements.start_time.min = toLocalInputValue(new Date());
 dom.form.elements.end_time.min = toLocalInputValue(new Date());
 if (user && user.role === 'staff') {
   dom.form.hidden = true;
-  dom.loginNote.textContent = 'Lab staff accounts cannot request bookings.';
+  dom.loginNote.textContent = 'Only students request items. Lab staff approve them under Requests.';
 } else if (!user) {
   const link = el('a', { href: `login.html?next=${encodeURIComponent(`equipment.html${location.search}`)}`, textContent: 'Log in' });
   dom.loginNote.replaceChildren(link, ' as a student to send a request.');
