@@ -1,13 +1,15 @@
 // J1 Browse or discover: event -> state -> derived data -> render
-import { getEquipment } from './api.js';
-import { renderUserBox } from './session.js';
-import { badge, capitalize, el, showAlert } from './ui.js';
-import { categoryArt, categoryIcon } from './art.js';
-import { reveal, tilt } from './motion.js';
+import { getEquipment, getSchedule } from './api.js';
+import { getUser, renderUserBox } from './session.js';
+import { el, showAlert } from './ui.js';
+import { dayHeads, itemRow } from './board.js';
+import { addDays, formatDay, startOfDay } from './time.js';
 
 const state = {
   filters: { search: '', category: '', available: false },
+  week: 0, // weeks from today
   items: [],
+  bookings: null,
   loading: true,
   error: null
 };
@@ -17,44 +19,42 @@ const dom = {
   search: document.getElementById('search'),
   category: document.getElementById('category'),
   available: document.getElementById('available'),
+  board: document.getElementById('board'),
+  days: document.getElementById('board-days'),
+  weekName: document.getElementById('week-name'),
+  previous: document.getElementById('week-previous'),
+  next: document.getElementById('week-next'),
   list: document.getElementById('equipment-list'),
   count: document.getElementById('result-count'),
   empty: document.getElementById('empty-state'),
   alert: document.getElementById('page-alert')
 };
 
+const user = getUser();
+const canBook = !user || user.role === 'student';
+
+// ---- derived data
+const weekStart = () => addDays(startOfDay(new Date()), state.week * 7);
+
 // ---- render: the only place that touches the list DOM
 function render() {
   const count = state.items.length;
-  const isEmpty = !state.loading && !state.error && count === 0;
-
+  const from = weekStart();
   dom.list.setAttribute('aria-busy', String(state.loading));
-  dom.count.textContent = state.loading ? 'Loading equipment...' : `Showing ${count} item${count === 1 ? '' : 's'}`;
-  dom.empty.hidden = !isEmpty;
+  dom.count.textContent = state.loading ? 'Loading...' : `${count} item${count === 1 ? '' : 's'}`;
+  dom.empty.hidden = state.loading || Boolean(state.error) || count > 0;
+  dom.board.hidden = !state.loading && count === 0;
+  dom.weekName.textContent = `${formatDay(from)} to ${formatDay(addDays(from, 6))}`;
+  dom.previous.disabled = state.week === 0;
+  dom.days.replaceChildren(...dayHeads(from));
   showAlert(dom.alert, 'error', state.error);
 
-  if (state.loading && !state.items.length) {
-    dom.list.replaceChildren(...Array.from({ length: 6 }, () => el('li', { className: 'card equipment-card skeleton', ariaHidden: 'true' },
-      el('div', { className: 'art' }), el('div', { className: 'body' }, el('div', { className: 'sk' }), el('div', { className: 'sk' })))));
+  if (state.loading && !count) {
+    dom.list.replaceChildren(...Array.from({ length: 6 }, () => el('li', { className: 'item-row skeleton', ariaHidden: 'true' },
+      el('div', { className: 'art' }), el('div', { className: 'sk' }), el('span'), el('div', { className: 'week' }))));
     return;
   }
-
-  dom.list.replaceChildren(...state.items.map((item, i) => {
-    const card = el('li', { className: 'card equipment-card tilt reveal' },
-      el('div', { className: 'art' },
-        categoryArt(item.category),
-        el('span', { className: `tab ${item.category}`, title: capitalize(item.category) }, categoryIcon(item.category))),
-      el('span', { className: 'notch', textContent: item.lab_location }),
-      el('div', { className: 'body' },
-        el('h2', {}, el('a', { href: `equipment.html?id=${item.id}`, textContent: item.name })),
-        badge(item.status),
-        el('p', { className: 'code', textContent: `${capitalize(item.category)} · #LAB-${String(item.id).padStart(3, '0')}` }))
-    );
-    card.style.setProperty('--i', i);
-    return card;
-  }));
-  reveal(dom.list);
-  tilt(dom.list);
+  dom.list.replaceChildren(...state.items.map((item) => itemRow(item, state.bookings, from, canBook)));
 }
 
 // ---- state updates
@@ -74,6 +74,22 @@ async function load() {
     state.error = err.message || 'Could not load equipment.';
   }
   state.loading = false;
+  render();
+}
+
+let weekNo = 0;
+async function loadWeek() {
+  const mine = ++weekNo;
+  state.bookings = null;
+  render();
+  try {
+    const bookings = await getSchedule(weekStart(), 7);
+    if (mine !== weekNo) return;
+    state.bookings = bookings;
+  } catch (err) {
+    if (mine !== weekNo) return;
+    state.error = `The list is shown without bookings. ${err.message}`;
+  }
   render();
 }
 
@@ -100,6 +116,8 @@ dom.search.addEventListener('input', () => {
 dom.category.addEventListener('change', () => setFilters({ category: dom.category.value }));
 dom.available.addEventListener('change', () => setFilters({ available: dom.available.checked }));
 dom.form.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); setFilters({ search: dom.search.value.trim() }); });
+dom.previous.addEventListener('click', () => { state.week = Math.max(0, state.week - 1); loadWeek(); });
+dom.next.addEventListener('click', () => { state.week += 1; loadWeek(); });
 
 // ---- start: read filters from the URL so a filtered view survives reload
 const params = new URLSearchParams(location.search);
@@ -111,6 +129,8 @@ state.filters = {
 dom.search.value = state.filters.search;
 dom.category.value = state.filters.category;
 dom.available.checked = state.filters.available;
+document.getElementById('legend-mine').hidden = !user || user.role !== 'student';
 
 renderUserBox();
 load();
+loadWeek();

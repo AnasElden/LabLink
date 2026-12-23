@@ -12,11 +12,11 @@
 
   <header class="site-header">
     <div class="inner">
-      <a class="brand" href="landing.html" aria-label="LabLink home">Lab<span class="light">Link</span></a>
+      <a class="brand" href="landing.html" aria-label="LabLink home">LabLink</a>
       <nav class="site-nav" aria-label="Main">
         <ul>
           <li><a href="index.html">Equipment</a></li>
-          <li data-role="student"><a href="my-bookings.html" aria-current="page">My Bookings</a></li>
+          <li data-role="student"><a href="my-bookings.html" aria-current="page">My bookings</a></li>
         </ul>
       </nav>
       <div class="user-box" id="user-box">
@@ -25,7 +25,7 @@
   </header>
 
   <main id="main">
-    <h1>My bookings, <span class="tone">at a glance.</span></h1>
+    <div class="page-head"><h1>My bookings</h1><a class="button" href="index.html">Book something</a></div>
 
     <div class="alert" id="page-alert" role="status"></div>
 
@@ -36,8 +36,7 @@
           <tr>
             <th scope="col">ID</th>
             <th scope="col">Equipment</th>
-            <th scope="col">From</th>
-            <th scope="col">To</th>
+            <th scope="col">When</th>
             <th scope="col">Status</th>
             <th scope="col">Actions</th>
           </tr>
@@ -51,7 +50,7 @@
     </div>
   </main>
 
-  <footer class="site-footer">LabLink | CSE362c / CSE5531 Fall 2026</footer>
+  <footer class="site-footer">LabLink, a course project by Anas Abduallah Mostafa Ali and Kareem Sany Zaky. MSA University, 2026.</footer>
   <script type="module" src="js/my-bookings.js"></script>
 </body>
 </html>

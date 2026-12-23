@@ -50,6 +50,43 @@ function report(ok, text) {
   const badge = (await row(page, '#bookings-body', id).locator('.badge').innerText()).trim();
   report(badge === 'Approved', `"Switch to staff", approve, "Switch to student": the student sees ${badge}`);
 
+  // The week board leads to the form with that day filled in, and a taken slot leads to a free one.
+  await page.goto(`${BASE}/index.html`, { waitUntil: 'networkidle' });
+  const free = page.locator('a.day[href*="id=5&"]').nth(5);
+  const wanted = (await free.getAttribute('href')).split('day=')[1];
+  await Promise.all([page.waitForURL(/equipment\.html\?id=5&day=/), free.click()]);
+  await page.locator('#slot-check.free').waitFor();
+  report((await page.inputValue('#start_time')).startsWith(wanted), 'a click on a free day opens the booking form with that day');
+
+  await page.evaluate(async () => {
+    const { upcoming } = await (await fetch('/api/equipment/5')).json();
+    const local = (iso) => new Date(new Date(iso) - new Date(iso).getTimezoneOffset() * 60e3).toISOString().slice(0, 16);
+    for (const [name, iso] of [['start_time', upcoming[0].start_time], ['end_time', upcoming[0].end_time]]) {
+      const input = document.getElementById(name);
+      input.value = local(iso);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+  await page.locator('#slot-check.taken').waitFor();
+  await page.click('#use-free-slot');
+  await page.fill('#purpose', PURPOSE);
+  const [second] = await Promise.all([page.waitForResponse((r) => r.request().method() === 'POST'), page.click('#booking-form button[type=submit]')]);
+  report(second.status() === 201, 'a taken slot is reported before sending, and the server accepts the free slot offered instead');
+
+  // The sample data has one item that did not come back in time.
+  await page.goto(`${BASE}/index.html`, { waitUntil: 'networkidle' });
+  const late = page.locator('.item-row', { has: page.locator('.badge.overdue') });
+  const name = await late.locator('h2').innerText();
+  await Promise.all([page.waitForURL(/staff\.html$/), page.click('#switch-role')]);
+  await page.click('.tabs button[data-status=Approved]');
+  const first = page.locator('#requests-body tr').first();
+  await page.locator('#desk .late').waitFor();
+  report((await first.innerText()).includes(name) && /late/.test(await first.innerText()), 'staff see the overdue item first, and how late it is');
+  await first.getByRole('button', { name: 'Mark returned' }).click();
+  await page.locator('#desk .late').waitFor({ state: 'detached' });
+  await page.goto(`${BASE}/index.html`, { waitUntil: 'networkidle' });
+  report(await page.locator('.badge.overdue').count() === 0, 'once it is marked returned, the item is available again');
+
   const other = await newPage(375);
   await enter(other, 'staff');
   await other.locator('#requests-body tr').first().waitFor();

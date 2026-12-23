@@ -1,6 +1,6 @@
 // Small rendering helpers shared by all pages.
 
-const STATUS_LABEL = { available: 'Available', booked: 'Booked', maintenance: 'Under maintenance' };
+const STATUS_LABEL = { available: 'Available', booked: 'Booked', maintenance: 'Maintenance', overdue: 'Overdue' };
 
 export function badge(status) {
   const span = document.createElement('span');
@@ -9,8 +9,8 @@ export function badge(status) {
   return span;
 }
 
-const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-export const formatDate = (iso) => fmt.format(new Date(iso));
+// The number on the inventory sticker
+export const assetTag = (id) => el('span', { className: 'asset-tag', textContent: `LAB-${String(id).padStart(3, '0')}` });
 
 export const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 

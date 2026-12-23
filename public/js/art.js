@@ -1,4 +1,4 @@
-// Isometric, shaded SVG drawings for each equipment category, plus the small corner-tab icons.
+// Isometric, shaded SVG drawings for each equipment category.
 // Static, trusted markup (no user data), so building it from strings is safe.
 
 const DEFS = `
@@ -63,14 +63,6 @@ const ART = {
     <path d="M70 120 L124 101 L170 119 L116 138 Z" fill="#c4ccd6"/>`
 };
 
-const ICONS = {
-  microcontrollers: '<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
-  electronics: '<path d="M3 12h3l2-6 4 12 3-9 2 3h4"/>',
-  sensors: '<circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>',
-  cameras: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
-  laptops: '<rect x="5" y="5" width="14" height="10" rx="1"/><path d="M2 19h20"/>'
-};
-
 function svg(markup, viewBox, extra = '') {
   const tpl = document.createElement('template');
   tpl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" aria-hidden="true" focusable="false" ${extra}>${markup}</svg>`;
@@ -79,8 +71,4 @@ function svg(markup, viewBox, extra = '') {
 
 export function categoryArt(category) {
   return svg(DEFS + (ART[category] || ART.electronics), '0 0 240 170');
-}
-
-export function categoryIcon(category) {
-  return svg(ICONS[category] || ICONS.electronics, '0 0 24 24', 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"');
 }

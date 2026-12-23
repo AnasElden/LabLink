@@ -1,5 +1,5 @@
-// Schematic lab floor map with an animated route from the entrance to the item's lab.
-// Adapted from the delivery-tracking map in the design reference. Not to scale.
+// Schematic lab floor map with the route from the entrance to the item's lab.
+// Not to scale.
 
 const ROOMS = {
   'Lab B101': { x: 70, y: 60, w: 120, h: 70, floor: 'Ground floor', wing: 'B' },
@@ -13,36 +13,31 @@ export function floorMap(location) {
   const target = ROOMS[location];
   if (!target) return null;
   const tx = target.x + target.w / 2;
-  const ty = target.y + target.h / 2;
+  const ty = target.y > 150 ? target.y : target.y + target.h; // the side facing the corridor
   const corridorY = 150;
-  const route = `M${ENTRANCE.x} ${ENTRANCE.y} L${ENTRANCE.x + 40} ${ENTRANCE.y} Q${ENTRANCE.x + 60} ${ENTRANCE.y} ${ENTRANCE.x + 60} ${ENTRANCE.y - 20} L${ENTRANCE.x + 60} ${corridorY + 10} Q${ENTRANCE.x + 60} ${corridorY} ${ENTRANCE.x + 70} ${corridorY} L${tx - 10} ${corridorY} Q${tx} ${corridorY} ${tx} ${corridorY - 10} L${tx} ${ty + 8}`;
+  const route = `M${ENTRANCE.x} ${ENTRANCE.y} L${ENTRANCE.x + 40} ${ENTRANCE.y} Q${ENTRANCE.x + 60} ${ENTRANCE.y} ${ENTRANCE.x + 60} ${ENTRANCE.y - 20} L${ENTRANCE.x + 60} ${corridorY + 10} Q${ENTRANCE.x + 60} ${corridorY} ${ENTRANCE.x + 70} ${corridorY} L${tx - 10} ${corridorY} Q${tx} ${corridorY} ${tx} ${corridorY + (ty > corridorY ? 10 : -10)} L${tx} ${ty}`;
 
   const rooms = Object.entries(ROOMS).map(([name, r]) => {
     const on = name === location;
     return `<g>
-      <rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="10" fill="${on ? '#12161c' : '#ffffff'}" stroke="${on ? '#12161c' : '#cfd8e2'}"/>
-      <text x="${r.x + 12}" y="${r.y + 24}" font-size="13" font-weight="700" fill="${on ? '#ffffff' : '#3c4654'}">${name}</text>
-      <text x="${r.x + 12}" y="${r.y + 42}" font-size="11" fill="${on ? '#c9d3de' : '#5f6b78'}">${r.floor}</text>
+      <rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="3" fill="${on ? '#0d5a45' : '#ffffff'}" stroke="${on ? '#0d5a45' : '#aab5ae'}"/>
+      <text x="${r.x + 12}" y="${r.y + 24}" font-size="13" font-weight="700" fill="${on ? '#ffffff' : '#3d4a43'}">${name}</text>
+      <text x="${r.x + 12}" y="${r.y + 42}" font-size="11" fill="${on ? '#dcebe4' : '#5b6861'}">${r.floor}</text>
     </g>`;
   }).join('');
 
   const tpl = document.createElement('template');
   tpl.innerHTML = `
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 260" role="img" aria-label="Map: route from the main entrance to ${location}">
-    <defs>
-      <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e3e9ef" stroke-width="1"/></pattern>
-    </defs>
-    <rect width="520" height="260" fill="#f2f5f8"/><rect width="520" height="260" fill="url(#grid)"/>
-    <rect x="20" y="140" width="480" height="20" rx="10" fill="#e3e9ef"/>
-    <rect x="90" y="140" width="20" height="100" rx="10" fill="#e3e9ef"/>
+    <rect width="520" height="260" fill="#f3f5f3"/>
+    <rect x="20" y="140" width="480" height="20" rx="10" fill="#dfe5e0"/>
+    <rect x="90" y="140" width="20" height="100" rx="10" fill="#dfe5e0"/>
     ${rooms}
-    <path d="${route}" fill="none" stroke="#9fb0c2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>
-    <path class="route-line" d="${route}" fill="none" stroke="#12161c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="${ENTRANCE.x - 9}" y="${ENTRANCE.y - 9}" width="18" height="18" rx="4" fill="#12161c"/>
-    <text x="${ENTRANCE.x - 14}" y="${ENTRANCE.y + 30}" font-size="11" font-weight="700" fill="#3c4654">ENTRANCE</text>
-    <circle class="route-pin" cx="${tx}" cy="${ty + 8}" r="10" fill="#e9a83a" opacity=".5"/>
-    <circle cx="${tx}" cy="${ty + 8}" r="9" fill="#e9a83a" stroke="#fff" stroke-width="3"/>
-    <text x="508" y="250" font-size="10" text-anchor="end" fill="#5f6b78">Schematic, not to scale</text>
+    <path class="route-line" d="${route}" fill="none" stroke="#16201b" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="${ENTRANCE.x - 9}" y="${ENTRANCE.y - 9}" width="18" height="18" rx="2" fill="#16201b"/>
+    <text x="${ENTRANCE.x - 14}" y="${ENTRANCE.y + 30}" font-size="11" font-weight="600" fill="#3d4a43">Entrance</text>
+    <circle cx="${tx}" cy="${ty}" r="6" fill="#a85a12" stroke="#fff" stroke-width="2"/>
+    <text x="20" y="28" font-size="10" fill="#5b6861">Schematic, not to scale</text>
   </svg>`;
   return { svg: tpl.content.firstElementChild, floor: target.floor, wing: target.wing };
 }

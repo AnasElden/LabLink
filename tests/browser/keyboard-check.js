@@ -84,7 +84,7 @@ async function main() {
   await page.waitForLoadState('networkidle');
   let submit = false;
   const fields = [];
-  for (let i = 0; i < 40 && !submit; i++) {
+  for (let i = 0; i < 60 && !submit; i++) { // the calendar has a button for each of 14 days
     await page.keyboard.press('Tab');
     const f = await page.evaluate(() => ({ tag: document.activeElement.tagName.toLowerCase(), type: document.activeElement.type, id: document.activeElement.id }));
     if (['input', 'textarea'].includes(f.tag)) fields.push(f.id || f.type);

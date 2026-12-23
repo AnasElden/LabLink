@@ -1,7 +1,7 @@
 // Staff equipment management (create / update / delete): event -> state -> derived data -> render
 import { getEquipment, createEquipment, updateEquipment, deleteEquipment } from './api.js';
 import { handleUnauthorized, requireUser, renderUserBox } from './session.js';
-import { badge, capitalize, el, showAlert, showFieldErrors } from './ui.js';
+import { assetTag, badge, capitalize, el, showAlert, showFieldErrors } from './ui.js';
 
 const user = requireUser('staff');
 
@@ -36,7 +36,7 @@ const dom = {
 function row(item) {
   const busy = state.busyId === item.id || state.saving;
   return el('tr', { className: state.editingId === item.id ? 'editing' : '' },
-    el('td', { dataset: { label: 'Name' } }, el('a', { href: `equipment.html?id=${item.id}`, textContent: item.name })),
+    el('td', { dataset: { label: 'Name' } }, el('a', { href: `equipment.html?id=${item.id}`, textContent: item.name }), ' ', assetTag(item.id)),
     el('td', { dataset: { label: 'Category' }, textContent: capitalize(item.category) }),
     el('td', { dataset: { label: 'Location' }, textContent: item.lab_location }),
     el('td', { dataset: { label: 'Status' } }, badge(item.status)),

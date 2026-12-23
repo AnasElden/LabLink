@@ -12,12 +12,12 @@
 
   <header class="site-header">
     <div class="inner">
-      <a class="brand" href="landing.html" aria-label="LabLink home">Lab<span class="light">Link</span></a>
+      <a class="brand" href="landing.html" aria-label="LabLink home">LabLink</a>
       <nav class="site-nav" aria-label="Main">
         <ul>
           <li><a href="index.html">Equipment</a></li>
-          <li data-role="staff"><a href="staff.html">Staff Dashboard</a></li>
-          <li data-role="staff"><a href="manage-equipment.html" aria-current="page">Manage Equipment</a></li>
+          <li data-role="staff"><a href="staff.html">Requests</a></li>
+          <li data-role="staff"><a href="manage-equipment.html" aria-current="page">Inventory</a></li>
         </ul>
       </nav>
       <div class="user-box" id="user-box">
@@ -26,7 +26,7 @@
   </header>
 
   <main id="main">
-    <h1>Lab inventory, <span class="tone">kept current.</span></h1>
+    <div class="page-head"><h1>Inventory</h1></div>
     <div class="alert" id="page-alert" role="status"></div>
 
     <div class="manage-grid">
@@ -47,10 +47,10 @@
             <tbody id="items-body"></tbody>
           </table>
         </div>
-        <p class="hint" id="delete-rule">An item can only be deleted if it has never been booked. Items with bookings keep their history: mark them as under maintenance instead.</p>
+        <p class="hint" id="delete-rule">Only items that were never booked can be deleted. For the others, tick "Under maintenance" so their history stays.</p>
       </section>
 
-      <section class="card form-card" aria-labelledby="form-heading">
+      <section class="card" aria-labelledby="form-heading">
         <h2 id="form-heading">Add equipment</h2>
         <div class="alert" id="form-alert" role="alert"></div>
         <form id="item-form" novalidate>
@@ -114,7 +114,7 @@
     </dialog>
   </main>
 
-  <footer class="site-footer">LabLink | CSE362c / CSE5531 Fall 2026</footer>
+  <footer class="site-footer">LabLink, a course project by Anas Abduallah Mostafa Ali and Kareem Sany Zaky. MSA University, 2026.</footer>
   <script type="module" src="js/manage-equipment.js"></script>
 </body>
 </html>

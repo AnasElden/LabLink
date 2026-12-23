@@ -55,8 +55,8 @@ export function mountHero3D(container) {
 
   // ---------- materials ----------
   const mat = {
-    pcb: new THREE.MeshPhysicalMaterial({ color: 0x0f6f7b, roughness: 0.45, clearcoat: 0.8, clearcoatRoughness: 0.25 }),
-    pcbEdge: new THREE.MeshStandardMaterial({ color: 0x0a4d56, roughness: 0.7 }),
+    pcb: new THREE.MeshPhysicalMaterial({ color: 0x0f6b52, roughness: 0.45, clearcoat: 0.8, clearcoatRoughness: 0.25 }),
+    pcbEdge: new THREE.MeshStandardMaterial({ color: 0x084534, roughness: 0.7 }),
     black: new THREE.MeshStandardMaterial({ color: 0x15181d, roughness: 0.55 }),
     chip: new THREE.MeshPhysicalMaterial({ color: 0x1a1d22, roughness: 0.35, clearcoat: 0.4 }),
     metal: new THREE.MeshStandardMaterial({ color: 0xd9dee4, metalness: 1, roughness: 0.22 }),
@@ -71,12 +71,12 @@ export function mountHero3D(container) {
   const silk = document.createElement('canvas');
   silk.width = 1024; silk.height = 800;
   const g = silk.getContext('2d');
-  g.fillStyle = '#0f6f7b'; g.fillRect(0, 0, 1024, 800);
+  g.fillStyle = '#0f6b52'; g.fillRect(0, 0, 1024, 800);
   g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 4;
   g.strokeRect(30, 30, 964, 740);
   g.fillStyle = 'rgba(255,255,255,.92)';
-  g.font = '800 64px Manrope, Arial, sans-serif'; g.fillText('LabLink', 560, 470);
-  g.font = '600 30px Manrope, Arial, sans-serif'; g.fillText('UNO · CSE LAB B101', 560, 515);
+  g.font = '800 64px IBM Plex Sans, Arial, sans-serif'; g.fillText('LabLink', 560, 470);
+  g.font = '600 30px IBM Plex Sans, Arial, sans-serif'; g.fillText('UNO · CSE LAB B101', 560, 515);
   g.font = '500 22px monospace';
   ['A0', 'A1', 'A2', 'A3', 'A4', 'A5'].forEach((t, i) => g.fillText(t, 600 + i * 62, 700));
   ['~3', '4', '~5', '~6', '7', '8', '~9', '~10'].forEach((t, i) => g.fillText(t, 380 + i * 70, 110));

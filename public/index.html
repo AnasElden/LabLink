@@ -12,34 +12,35 @@
 
   <header class="site-header">
     <div class="inner">
-      <a class="brand" href="landing.html" aria-label="LabLink home">Lab<span class="light">Link</span></a>
+      <a class="brand" href="landing.html" aria-label="LabLink home">LabLink</a>
       <nav class="site-nav" aria-label="Main">
         <ul>
           <li><a href="index.html" aria-current="page">Equipment</a></li>
-          <li data-role="student"><a href="my-bookings.html">My Bookings</a></li>
-          <li data-role="staff"><a href="staff.html">Staff Dashboard</a></li>
-          <li data-role="staff"><a href="manage-equipment.html">Manage Equipment</a></li>
+          <li data-role="student"><a href="my-bookings.html">My bookings</a></li>
+          <li data-role="staff"><a href="staff.html">Requests</a></li>
+          <li data-role="staff"><a href="manage-equipment.html">Inventory</a></li>
         </ul>
       </nav>
       <div class="user-box" id="user-box">
-        <a href="login.html" style="color:#fff">Log in</a>
       </div>
     </div>
   </header>
 
   <main id="main">
-    <div class="page-intro">
-      <h1>Find the kit, <span class="tone">book the slot.</span></h1>
-      <p>Every item in the CSE labs with its location and live status.</p>
+    <div class="page-head">
+      <div>
+        <h1>Equipment</h1>
+        <p>A bar means the item is taken. Click a free day to book it.</p>
+      </div>
     </div>
 
-    <form class="filters card" id="filter-form" role="search" aria-label="Filter equipment">
+    <form class="filters" id="filter-form" role="search" aria-label="Filter equipment">
       <div>
-        <label for="search">Search equipment</label>
-        <input type="search" id="search" name="search" placeholder="e.g. oscilloscope" autocomplete="off">
+        <label class="visually-hidden" for="search">Search equipment</label>
+        <input type="search" id="search" name="search" placeholder="Search by name or model" autocomplete="off">
       </div>
       <div>
-        <label for="category">Category</label>
+        <label class="visually-hidden" for="category">Category</label>
         <select id="category" name="category">
           <option value="">All categories</option>
           <option value="microcontrollers">Microcontrollers</option>
@@ -49,27 +50,39 @@
           <option value="laptops">Laptops</option>
         </select>
       </div>
-      <div>
-        <label class="check" for="available">
-          <input type="checkbox" id="available" name="available" value="true">
-          Available only
-        </label>
-      </div>
+      <label class="check" for="available">
+        <input type="checkbox" id="available" name="available" value="true">
+        Available right now
+      </label>
     </form>
 
     <div class="alert" id="page-alert" role="alert"></div>
 
-    <p class="result-count" id="result-count" aria-live="polite">Loading equipment...</p>
-
-    <ul class="equipment-grid" id="equipment-list" aria-busy="true"></ul>
+    <div class="board" id="board">
+      <div class="board-top">
+        <div class="week-nav">
+          <button type="button" class="secondary" id="week-previous" aria-label="Previous week">Previous</button>
+          <button type="button" class="secondary" id="week-next" aria-label="Next week">Next</button>
+        </div>
+        <strong id="week-name" aria-live="polite"></strong>
+        <p class="result-count" id="result-count" aria-live="polite">Loading...</p>
+        <div class="legend" aria-hidden="true">
+          <span><i class="approved"></i>Booked</span>
+          <span><i class="pending"></i>Waiting for approval</span>
+          <span id="legend-mine" hidden><i class="mine"></i>Yours</span>
+        </div>
+      </div>
+      <div class="board-days" aria-hidden="true"><ol id="board-days"></ol></div>
+      <ul class="equipment-grid" id="equipment-list" aria-busy="true"></ul>
+    </div>
 
     <div class="empty-state card" id="empty-state" hidden>
-      <p><strong>No equipment found.</strong></p>
-      <p>Try a different search term or clear the filters.</p>
+      <p><strong>Nothing matches these filters.</strong></p>
+      <p>Try another word, or choose all categories.</p>
     </div>
   </main>
 
-  <footer class="site-footer">LabLink | CSE362c / CSE5531 Fall 2026</footer>
+  <footer class="site-footer">LabLink, a course project by Anas Abduallah Mostafa Ali and Kareem Sany Zaky. MSA University, 2026.</footer>
   <script type="module" src="js/catalog.js"></script>
 </body>
 </html>

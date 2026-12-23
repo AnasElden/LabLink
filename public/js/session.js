@@ -72,14 +72,15 @@ export function renderUserBox() {
     const a = document.createElement('a');
     a.href = 'login.html';
     a.textContent = 'Log in';
-    a.className = 'button'; // D-05: was an inline white colour left from the old dark header
+    a.className = 'button';
     box.append(a);
     return;
   }
   const name = document.createElement('span');
-  name.textContent = `${user.name} (${user.role === 'staff' ? 'Lab staff' : 'Student'})`;
+  name.textContent = user.name;
   const btn = document.createElement('button');
   btn.type = 'button';
+  btn.className = 'secondary';
   btn.textContent = 'Log out';
   btn.addEventListener('click', logout);
   box.append(name);

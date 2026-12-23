@@ -12,7 +12,7 @@
 
   <header class="site-header">
     <div class="inner">
-      <a class="brand" href="landing.html" aria-label="LabLink home">Lab<span class="light">Link</span></a>
+      <a class="brand" href="landing.html" aria-label="LabLink home">LabLink</a>
       <nav class="site-nav" aria-label="Main">
         <ul>
           <li><a href="index.html">Equipment</a></li>
@@ -22,8 +22,19 @@
   </header>
 
   <main id="main">
-    <section class="card form-card" aria-labelledby="login-heading" style="margin:2rem auto">
-      <h1 id="login-heading">Welcome back <span class="tone">to LabLink.</span></h1>
+    <section class="card login" aria-labelledby="login-heading">
+      <h1 id="login-heading">Log in</h1>
+
+      <!-- Shown only when the server runs in demo mode (js/login.js) -->
+      <section class="demo-panel" id="demo-panel" aria-labelledby="demo-heading" hidden>
+        <h2 id="demo-heading">Try the demo</h2>
+        <p>No account needed. You get your own copy of the lab: nobody else sees your changes, and logging out erases them.</p>
+        <div class="demo-choices">
+          <button type="button" class="secondary" data-demo="student">As a student</button>
+          <button type="button" class="secondary" data-demo="staff">As lab staff</button>
+        </div>
+        <p class="hint">You can switch between the two at any time.</p>
+      </section>
 
       <div class="alert" id="login-alert" role="alert"></div>
 
@@ -43,21 +54,10 @@
         <button type="submit">Log in</button>
         <p class="hint" id="accounts-hint" hidden>Sample accounts after <code>npm run seed</code>: student@lablink.test, student2@lablink.test, staff@lablink.test (passwords are set in your .env).</p>
       </form>
-
-      <!-- Shown only when the server runs in demo mode (js/login.js) -->
-      <section class="demo-panel" id="demo-panel" aria-labelledby="demo-heading" hidden>
-        <h2 id="demo-heading">Just looking around?</h2>
-        <p>Try LabLink with one click. No account needed.</p>
-        <div class="demo-choices">
-          <button type="button" class="secondary" data-demo="student"><strong>Try as student</strong> <span>Find and book equipment</span></button>
-          <button type="button" class="secondary" data-demo="staff"><strong>Try as staff</strong> <span>Approve or reject requests</span></button>
-        </div>
-        <p class="hint">This is your own sandbox. Nobody else sees your changes, and logging out erases them.</p>
-      </section>
     </section>
   </main>
 
-  <footer class="site-footer">LabLink | CSE362c / CSE5531 Fall 2026</footer>
+  <footer class="site-footer">LabLink, a course project by Anas Abduallah Mostafa Ali and Kareem Sany Zaky. MSA University, 2026.</footer>
   <script type="module" src="js/login.js"></script>
 </body>
 </html>

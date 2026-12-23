@@ -15,6 +15,7 @@ const pages = [
   { name: 'landing', url: '/landing.html' },
   { name: 'catalog', url: '/index.html' },
   { name: 'equipment detail', url: '/equipment.html?id=1' },
+  { name: 'equipment detail, day chosen', url: `/equipment.html?id=2&day=${new Date(Date.now() + 3 * 864e5).toLocaleDateString('sv')}` },
   { name: 'login', url: '/login.html' },
   { name: 'my bookings (student)', url: '/my-bookings.html', as: 'student' },
   { name: 'staff dashboard', url: '/staff.html', as: 'staff' },

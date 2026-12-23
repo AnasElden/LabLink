@@ -54,6 +54,9 @@ export function getEquipment({ search = '', category = '', available = false } =
   return request('GET', `/api/equipment${p.toString() ? `?${p}` : ''}`);
 }
 
+// When items are taken: GET /api/equipment/schedule?from=&days=
+export const getSchedule = (from, days) => request('GET', `/api/equipment/schedule?from=${from.toISOString()}&days=${days}`);
+
 export const getEquipmentById = (id) => request('GET', `/api/equipment/${encodeURIComponent(id)}`);
 
 // J2: POST /api/bookings. datetime-local values are local time; send them as ISO (UTC).

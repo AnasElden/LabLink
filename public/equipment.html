@@ -12,86 +12,94 @@
 
   <header class="site-header">
     <div class="inner">
-      <a class="brand" href="landing.html" aria-label="LabLink home">Lab<span class="light">Link</span></a>
+      <a class="brand" href="landing.html" aria-label="LabLink home">LabLink</a>
       <nav class="site-nav" aria-label="Main">
         <ul>
           <li><a href="index.html">Equipment</a></li>
-          <li data-role="student"><a href="my-bookings.html">My Bookings</a></li>
-          <li data-role="staff"><a href="staff.html">Staff Dashboard</a></li>
-          <li data-role="staff"><a href="manage-equipment.html">Manage Equipment</a></li>
+          <li data-role="student"><a href="my-bookings.html">My bookings</a></li>
+          <li data-role="staff"><a href="staff.html">Requests</a></li>
+          <li data-role="staff"><a href="manage-equipment.html">Inventory</a></li>
         </ul>
       </nav>
       <div class="user-box" id="user-box">
-        <a href="login.html" style="color:#fff">Log in</a>
       </div>
     </div>
   </header>
 
   <main id="main">
-    <p><a href="index.html">&larr; Back to catalog</a></p>
+    <p class="back"><a href="index.html">All equipment</a></p>
 
     <div class="detail-layout">
-      <div style="display:grid;gap:1.1rem">
-        <section class="card detail-hero reveal" aria-labelledby="eq-name">
-          <div class="art" id="eq-art"></div>
-          <div class="inner">
-            <span id="eq-status"></span>
-            <h1 id="eq-name">Loading...</h1>
-            <dl class="meta-list">
-              <dt>Category</dt><dd id="eq-category"></dd>
-              <dt>Location</dt><dd id="eq-location"></dd>
-              <dt>Description</dt><dd id="eq-description"></dd>
-            </dl>
-
-            <h2>Upcoming bookings</h2>
-            <ul class="upcoming" id="upcoming-list"></ul>
-            <p id="upcoming-empty" hidden>No upcoming bookings.</p>
+      <div>
+        <section class="card" aria-labelledby="eq-name">
+          <div class="item-head">
+            <div class="art" id="eq-art"></div>
+            <div>
+              <h1 id="eq-name">Loading...</h1>
+              <p class="where"><span id="eq-tag"></span><span id="eq-status"></span><span id="eq-place"></span></p>
+            </div>
           </div>
+          <p class="item-about" id="eq-description"></p>
         </section>
 
-        <figure class="card floor-map reveal" id="floor-map" style="margin:0" hidden>
-          <div class="chips"><span class="chip" id="map-room"></span><span class="chip" id="map-floor"></span></div>
+        <section class="card" id="availability" aria-labelledby="availability-heading">
+          <h2 id="availability-heading">Next two weeks</h2>
+          <ul class="calendar" id="calendar"></ul>
+          <p class="hint" id="calendar-hint">Each strip is one day, midnight to midnight. Click a day to fill in the form.</p>
+          <ul class="upcoming" id="upcoming-list"></ul>
+          <p class="hint" id="upcoming-empty" hidden>No bookings yet.</p>
+        </section>
+
+        <figure class="card floor-map" id="floor-map" hidden>
           <div id="map-svg"></div>
-          <figcaption class="visually-hidden" id="map-caption"></figcaption>
+          <figcaption id="map-caption"></figcaption>
         </figure>
       </div>
 
-      <section class="card form-card reveal" aria-labelledby="booking-heading">
-        <h2 id="booking-heading">Request a booking</h2>
+      <section class="card" aria-labelledby="booking-heading">
+        <h2 id="booking-heading">Request this item</h2>
 
         <div class="alert" id="form-alert" role="alert"></div>
         <p id="login-note"></p>
 
         <form id="booking-form" novalidate>
-          <input type="hidden" id="equipment_id" name="equipment_id" value="">
-
           <div class="field">
-            <label for="start_time">Start date and time</label>
+            <label for="start_time">From</label>
             <input type="datetime-local" id="start_time" name="start_time" required aria-describedby="start_time-error">
             <p class="field-error" id="start_time-error"></p>
           </div>
 
           <div class="field">
-            <label for="end_time">End date and time</label>
+            <label for="end_time">Until</label>
             <input type="datetime-local" id="end_time" name="end_time" required aria-describedby="end_time-hint end_time-error">
-            <p class="hint" id="end_time-hint">Must be after the start, at most 7 days.</p>
+            <p class="hint" id="end_time-hint">At most 7 days.</p>
             <p class="field-error" id="end_time-error"></p>
           </div>
 
+          <div class="quick" id="quick" role="group" aria-label="Set the length">
+            <span aria-hidden="true">Keep it for</span>
+            <button type="button" class="secondary" data-hours="2">2 h</button>
+            <button type="button" class="secondary" data-hours="4">4 h</button>
+            <button type="button" class="secondary" data-hours="24">1 day</button>
+            <button type="button" class="secondary" data-hours="72">3 days</button>
+          </div>
+
+          <div class="slot-check" id="slot-check" role="status"></div>
+
           <div class="field">
-            <label for="purpose">Purpose of use</label>
+            <label for="purpose">What is it for?</label>
             <textarea id="purpose" name="purpose" required minlength="10" maxlength="300" aria-describedby="purpose-hint purpose-error"></textarea>
-            <p class="hint" id="purpose-hint">10 to 300 characters. <span id="purpose-count">0</span>/300</p>
+            <p class="hint" id="purpose-hint">Lab staff read this when they decide. 10 to 300 characters, <span id="purpose-count">0</span> so far.</p>
             <p class="field-error" id="purpose-error"></p>
           </div>
 
-          <button type="submit">Submit request</button>
+          <button type="submit">Send request</button>
         </form>
       </section>
     </div>
   </main>
 
-  <footer class="site-footer">LabLink | CSE362c / CSE5531 Fall 2026</footer>
+  <footer class="site-footer">LabLink, a course project by Anas Abduallah Mostafa Ali and Kareem Sany Zaky. MSA University, 2026.</footer>
   <script type="module" src="js/booking-form.js"></script>
 </body>
 </html>
