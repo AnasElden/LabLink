@@ -10,7 +10,21 @@ export class ApiError extends Error {
   }
 }
 
-async function request(method, url, body) {
+// Changes that were sent but not answered yet.
+const unfinished = new Set();
+export const changesDone = () => Promise.allSettled([...unfinished]);
+
+function request(method, url, body) {
+  const answer = send(method, url, body);
+  if (method !== 'GET') {
+    const done = () => unfinished.delete(answer);
+    unfinished.add(answer);
+    answer.then(done, done);
+  }
+  return answer;
+}
+
+async function send(method, url, body) {
   let res;
   try {
     res = await fetch(url, {

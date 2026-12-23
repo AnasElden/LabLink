@@ -1,6 +1,6 @@
 // Who is logged in. The server session cookie is what actually grants access;
 // this cached copy only decides which links and buttons to show.
-import { logoutRequest, demoLogin } from './api.js';
+import { logoutRequest, demoLogin, changesDone } from './api.js';
 
 const KEY = 'lablink-user';
 
@@ -25,6 +25,7 @@ export async function logout() {
 // Demo mode: become the other role and keep what this visitor did, e.g. to approve their own request.
 async function switchRole(button, role) {
   button.disabled = true;
+  await changesDone(); // the new login starts from what the server has saved so far
   try {
     setUser(await demoLogin(role));
     location.href = role === 'staff' ? 'staff.html' : 'my-bookings.html';

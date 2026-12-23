@@ -43,8 +43,9 @@ function report(ok, text) {
   report(answer.status() === 201, `the student books an item (#${id})`);
 
   await Promise.all([page.waitForURL(/staff\.html$/), page.click('#switch-role')]);
+  // Switch back at once, while a slow approval is still on its way: it must not get lost.
+  await page.route('**/status', async (route) => { await new Promise((r) => setTimeout(r, 800)); await route.continue(); });
   await row(page, '#requests-body', id).getByRole('button', { name: 'Approve' }).click();
-  await page.waitForLoadState('networkidle');
   await Promise.all([page.waitForURL(/my-bookings\.html$/), page.click('#switch-role')]);
   const badge = (await row(page, '#bookings-body', id).locator('.badge').innerText()).trim();
   report(badge === 'Approved', `"Switch to staff", approve, "Switch to student": the student sees ${badge}`);
