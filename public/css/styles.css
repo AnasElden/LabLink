@@ -47,7 +47,7 @@ a:hover { color: var(--green-dark); }
 .site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
 .site-header .inner { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; flex-wrap: wrap; align-items: stretch; gap: 0 1.75rem; min-height: 56px; }
 .brand { display: inline-flex; align-items: center; font-weight: 600; font-size: 1.1rem; text-decoration: none; color: var(--ink); }
-.brand::before { content: ""; width: 24px; height: 24px; margin-right: 9px; background: url("../favicon.svg") center / contain no-repeat; }
+.brand img { display: block; height: 21px; width: auto; }
 .site-nav { display: flex; }
 .site-nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.4rem; }
 .site-nav li { display: flex; }
@@ -145,6 +145,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .item-row h2 a:hover { text-decoration: underline; }
 .item-row .where { margin: .25rem 0 0; display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: center; font-size: .88rem; color: var(--muted); }
 .item-row .week { grid-column: 1 / -1; }
+.state small { display: block; margin: .15rem 0 0 calc(9px + .4rem); font-size: .82rem; color: var(--muted); }
 
 /* Seven days side by side; a bar is placed by its share of the whole week. */
 .week { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); height: 40px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
@@ -238,7 +239,6 @@ dialog { border: 1px solid var(--line-strong); border-radius: var(--r); max-widt
 dialog h2 { margin-bottom: 1rem; }
 dialog::backdrop { background: rgb(22 32 27 / .45); }
 
-@media (max-width: 999px) { .stage { display: none; } }
 @media (max-width: 699px) {
   .site-header .inner { padding: 0 16px; gap: 0 .5rem; }
   .user-box button, .user-box .button { padding: .3rem .55rem; font-size: .85rem; }
@@ -252,6 +252,9 @@ dialog::backdrop { background: rgb(22 32 27 / .45); }
   .detail-layout > div { display: contents; }
   .floor-map { order: 1; } /* below the form */
   .calendar .month { display: none; }
+  .item-row { grid-template-columns: 56px 1fr 118px; }
+  .item-row .art { width: 56px; }
+  .item-row .art svg { width: 50px; }
   .legend { margin-left: 0; width: 100%; }
   .board-days li { word-spacing: 100vw; line-height: 1.25; } /* weekday above the number */
   .table-wrap { background: none; border: none; overflow: visible; }
@@ -285,9 +288,10 @@ dialog::backdrop { background: rgb(22 32 27 / .45); }
 .intro { display: grid; gap: 1rem 2rem; align-items: center; margin: 1rem 0 2.25rem; }
 .intro p { font-size: 1.15rem; color: var(--ink-2); max-width: 31em; margin: 1rem 0 1.5rem; }
 .intro .actions .button { padding: .7rem 1.2rem; }
-.stage { position: relative; height: 320px; }
-.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.stage.fallback { place-items: center; }
+.stage { position: relative; height: 270px; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.stage canvas:active { cursor: grabbing; }
+.stage.fallback { display: grid; place-items: center; }
 .stage.fallback svg { width: 70%; height: auto; }
 .landing section + section { margin-top: 4rem; }
 .landing .plain h2 { font-size: 1.6rem; letter-spacing: -.015em; }
@@ -299,6 +303,9 @@ dialog::backdrop { background: rgb(22 32 27 / .45); }
 .answers { display: grid; gap: 1.5rem 3rem; margin-top: 1.5rem; }
 .answers p { margin-top: .3rem; }
 @media (min-width: 700px) { .path li { grid-template-columns: 15rem 1fr; } .answers { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1000px) { .intro { grid-template-columns: 1.25fr .75fr; } }
+@media (min-width: 1000px) {
+  .intro { grid-template-columns: 1.05fr .95fr; margin: 0 0 1.5rem; }
+  .stage { height: 470px; margin-right: -20px; }
+}
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

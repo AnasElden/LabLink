@@ -52,3 +52,13 @@ test('Time: the calendar file escapes text and keeps the exact times', () => {
   assert.ok(lines.includes('DESCRIPTION:Line one\\nEND:VEVENT'), 'a purpose cannot end the event early');
   assert.ok(file.split('\r\n').every((l) => Buffer.byteLength(l) <= 75));
 });
+
+test('Time: the note next to the status says how long an item is free, or when it is back', () => {
+  const now = at(5, 12);
+  assert.equal(t.rightNow('available', [], now), 'All week');
+  assert.equal(t.rightNow('available', [booked(at(8, 9), at(8, 10)), booked(at(7, 10), at(7, 12))], now), 'Until Thu 10:00');
+  assert.equal(t.rightNow('available', [booked(at(5, 11), at(5, 13), 'Pending')], now), 'Requested for now');
+  assert.equal(t.rightNow('booked', [booked(at(5, 9), at(6, 17)), booked(at(6, 17), at(6, 19))], now), 'Back Wed 19:00', 'bookings that follow each other count as one');
+  assert.equal(t.rightNow('overdue', [], now), 'Not back yet');
+  assert.equal(t.rightNow('maintenance', [], now), '');
+});

@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.1.0 (23 December 2026)
+
+**Added**
+- A logo: an L, and a free slot next to it. It is in the header, the browser tab, on the 3D board, and in the picture shown when someone shares the link.
+- The equipment list says how long an item stays free ("Until Fri 10:00") or when it is back ("Back Thu 17:00").
+
+**Changed**
+- The 3D board on the landing page is larger, is shown on phones too, and turns when you drag it. Visitors who save data get a drawing.
+
 ## 3.0.0 (23 December 2026)
 
 **Added**

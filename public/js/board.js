@@ -1,6 +1,6 @@
 // The week board: one row per item, with a bar for every time it is taken. Used by the catalog and the landing page.
 import { categoryArt } from './art.js';
-import { addDays, barPosition, dayKey, formatDay, formatRange, startOfDay } from './time.js';
+import { addDays, barPosition, dayKey, formatDay, formatRange, rightNow, startOfDay } from './time.js';
 import { assetTag, badge, capitalize, el } from './ui.js';
 
 const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric' });
@@ -49,7 +49,7 @@ export function itemRow(item, bookings, from, canBook) {
     el('div', {},
       el('h2', {}, el('a', { href: `equipment.html?id=${item.id}`, textContent: item.name })),
       el('p', { className: 'where' }, assetTag(item.id), `${item.lab_location}, ${capitalize(item.category).toLowerCase()}`)),
-    badge(item.status),
+    el('div', { className: 'state' }, badge(item.status), bookings && from <= new Date() ? el('small', { textContent: rightNow(item.status, own) }) : null),
     week(item, own, from, canBook),
     bookings && item.status !== 'maintenance'
       ? el('span', { className: 'visually-hidden', textContent: `This week: ${spoken || 'no bookings'}.` }) : null);

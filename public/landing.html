@@ -5,7 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LabLink | Book university lab equipment</title>
   <meta name="description" content="See which lab equipment is free this week, request it for the hours you need, and collect it once lab staff approve.">
+  <meta property="og:title" content="LabLink: university lab equipment, booked online">
+  <meta property="og:description" content="See which lab equipment is free this week and request it. Try the demo without an account.">
+  <meta property="og:image" content="https://lablink-nine-rho.vercel.app/og.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="css/styles.css">
   <script type="importmap">
     { "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three-addons/" } }
@@ -16,7 +21,7 @@
 
   <header class="site-header">
     <div class="inner">
-      <a class="brand" href="landing.html" aria-label="LabLink home">LabLink</a>
+      <a class="brand" href="landing.html" aria-label="LabLink home"><img src="logo.svg" alt="" width="130" height="24"></a>
       <nav class="site-nav" aria-label="Main">
         <ul>
           <li><a href="index.html">Equipment</a></li>
@@ -30,7 +35,7 @@
   </header>
 
   <main id="main" class="landing">
-    <section class="intro" aria-labelledby="title">
+    <section class="intro" data-hero aria-labelledby="title">
       <div>
         <h1 id="title">Know the oscilloscope is free before you walk to the lab</h1>
         <p>LabLink shows when every item in the lab is taken. Pick free hours, say what you need it for, and collect it once lab staff approve.</p>

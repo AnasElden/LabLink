@@ -1,4 +1,4 @@
-# LabLink
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg"><img src="public/logo.svg" alt="LabLink" height="44"></picture></h1>
 
 [![Tests](https://github.com/AnasElden/LabLink/actions/workflows/tests.yml/badge.svg)](https://github.com/AnasElden/LabLink/actions/workflows/tests.yml)
 
@@ -26,7 +26,7 @@ Students book lab equipment in person or over WhatsApp. They can't see what is f
 
 **Security you can check.** [docs/security.md](docs/security.md) lists 14 threats with the control and the evidence for each: role checks on every request, hashed passwords, a login limit, and protection against SQL injection, stored scripts and cross-site requests.
 
-**No front-end framework.** The pages are plain JavaScript modules that all work the same way: event, state, render. The 3D board on the landing page is Three.js, with a drawing in its place where 3D is not available.
+**No front-end framework.** The pages are plain JavaScript modules that all work the same way: event, state, render. The 3D board on the landing page is Three.js, built from simple shapes without a model file. You can turn it by dragging, and a drawing takes its place where 3D is not available.
 
 ## How it fits together
 
@@ -57,7 +57,7 @@ Every push runs all of these on GitHub ([workflow](.github/workflows/tests.yml))
 
 | Check | Size | Command |
 |---|---|---|
-| API, validation, access rules, free-slot search | 53 tests | `npm test` |
+| API, validation, access rules, free-slot search | 54 tests | `npm test` |
 | The whole app in Chrome | 21 checks | `npm run check:e2e` |
 | 10 requests for one slot at the same moment | 5 rounds | `npm run check:concurrency` |
 | Demo visitors change everything, nothing is saved | 16 checks | `npm run check:sandbox` |
@@ -69,6 +69,8 @@ Every push runs all of these on GitHub ([workflow](.github/workflows/tests.yml))
 `npm test` needs no database. The others need PostgreSQL and the running app (`npm start`), and `check:sandbox` and `check:demo` need demo mode. `check:e2e` and `check:concurrency` need it off.
 
 ## Screens
+
+![Landing page: a 3D circuit board with the LabLink logo printed on it, above this week's bookings](docs/images/landing.png)
 
 | The week board | A taken slot, with a free one offered |
 |---|---|

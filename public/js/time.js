@@ -47,6 +47,21 @@ export function nextFree(bookings, start, length) {
   return t;
 }
 
+// "Until Fri 10:00" (free), "Back Thu 17:00" (booked): what the bookings of the coming week say about right now.
+const soon = new Intl.DateTimeFormat('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+export function rightNow(status, bookings, now = new Date()) {
+  const say = (d) => soon.format(d).replace(',', '');
+  if (status === 'booked') {
+    const back = nextFree(bookings, now, 1);
+    return back > now ? `Back ${say(back)}` : '';
+  }
+  if (status === 'overdue') return 'Not back yet';
+  if (status !== 'available') return '';
+  if (clashWith(bookings, now, new Date(+now + 1))) return 'Requested for now';
+  const next = bookings.map((b) => new Date(b.start_time)).filter((d) => d > now).sort((a, b) => a - b)[0];
+  return next ? `Until ${say(next)}` : 'All week';
+}
+
 // An approved booking whose time is over, but which staff have not marked as returned.
 export const isOverdue = (b, now = new Date()) => b.status === 'Approved' && new Date(b.end_time) <= now;
 

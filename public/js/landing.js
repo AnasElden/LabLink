@@ -22,13 +22,14 @@ Promise.all([getEquipment(), getSchedule(from, 7)]).then(([items, bookings]) => 
 
 getDemo().then(({ enabled }) => { document.getElementById('demo-link').hidden = !enabled || Boolean(getUser()); }).catch(() => {});
 
-// The 3D scene is large, so it loads after the first paint, and not at all on phones.
-if (window.matchMedia('(min-width: 1000px)').matches) {
-  const stage = document.getElementById('hero-stage');
+// The 3D scene is large, so it loads after the first paint, and not when the visitor saves data.
+const stage = document.getElementById('hero-stage');
+const drawing = () => { stage.classList.add('fallback'); stage.replaceChildren(categoryArt('microcontrollers')); };
+if (navigator.connection && navigator.connection.saveData) drawing();
+else {
   requestAnimationFrame(() => {
-    import('./hero3d.js').then(({ mountHero3D }) => mountHero3D(stage)).catch(() => {
-      stage.classList.add('fallback');
-      stage.append(categoryArt('microcontrollers'));
-    });
+    // The font is drawn onto the board, so it has to be there first.
+    Promise.all([import('./hero3d.js'), document.fonts.load('600 64px "IBM Plex Sans"').catch(() => {})])
+      .then(([{ mountHero3D }]) => mountHero3D(stage)).catch(drawing);
   });
 }

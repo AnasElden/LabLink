@@ -1,5 +1,5 @@
 // Real-time 3D lab board for the landing hero (Three.js, built from primitives, no model files).
-// Floats, follows the pointer, pulses its LEDs. Pauses off-screen; renders one still frame
+// Follows the pointer, can be turned by dragging, pulses its LEDs. Pauses off-screen; renders one still frame
 // with prefers-reduced-motion; falls back to the SVG drawing if WebGL is unavailable.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -20,7 +20,7 @@ export function mountHero3D(container) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.setAttribute('aria-hidden', 'true');
@@ -29,6 +29,7 @@ export function mountHero3D(container) {
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.55; // keeps the green of the board from washing out
 
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
   camera.position.set(0, 7.5, 13);
@@ -75,8 +76,11 @@ export function mountHero3D(container) {
   g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 4;
   g.strokeRect(30, 30, 964, 740);
   g.fillStyle = 'rgba(255,255,255,.92)';
-  g.font = '800 64px IBM Plex Sans, Arial, sans-serif'; g.fillText('LabLink', 560, 470);
-  g.font = '600 30px IBM Plex Sans, Arial, sans-serif'; g.fillText('UNO · CSE LAB B101', 560, 515);
+  g.font = '600 76px "IBM Plex Sans", Arial, sans-serif'; g.fillText('LabLink', 560, 440);
+  g.font = '500 28px "IBM Plex Sans", Arial, sans-serif'; g.fillText('CSE LAB B101', 562, 484);
+  g.fillRect(478, 386, 17, 54); g.fillRect(478, 424, 54, 16); // the logo: an L ...
+  g.fillStyle = '#f0a45a'; g.fillRect(504, 386, 28, 29); // ... and the free slot
+  g.fillStyle = 'rgba(255,255,255,.92)';
   g.font = '500 22px monospace';
   ['A0', 'A1', 'A2', 'A3', 'A4', 'A5'].forEach((t, i) => g.fillText(t, 600 + i * 62, 700));
   ['~3', '4', '~5', '~6', '7', '8', '~9', '~10'].forEach((t, i) => g.fillText(t, 380 + i * 70, 110));
@@ -160,7 +164,7 @@ export function mountHero3D(container) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // Pull back on narrow (portrait) frames so the whole board stays in view.
-    camera.position.z = w < 520 ? 22 : (w / h < 0.9 ? 19 : 15.5);
+    camera.position.z = w / h < 0.8 ? 22 : (w / h < 0.9 ? 19 : 14);
     camera.lookAt(0, 0.2, 0);
     camera.updateProjectionMatrix();
   }
@@ -181,20 +185,40 @@ export function mountHero3D(container) {
   });
   container.closest('[data-hero]')?.addEventListener('pointerleave', () => { target.x = 0; target.y = 0; });
 
+  // Drag to turn the board; it keeps some speed and then settles.
+  const spin = { angle: 0, speed: 0, from: null };
+  const canvas = renderer.domElement;
+  canvas.addEventListener('pointerdown', (e) => { spin.from = e.clientX; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => {
+    if (spin.from === null) return;
+    const turn = (e.clientX - spin.from) * 0.01;
+    spin.angle += turn;
+    spin.speed = Math.max(-0.1, Math.min(0.1, turn));
+    spin.from = e.clientX;
+  });
+  for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, () => { spin.from = null; });
+
   let visible = true;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(container);
 
   const clock = new THREE.Clock();
   const intro = { t: 0 };
+  let last = 0;
   renderer.setAnimationLoop(() => {
     if (!visible || document.hidden) return;
     const t = clock.getElapsedTime();
-    intro.t = Math.min(1, intro.t + 0.012);
+    const step = Math.min(t - last, 0.1) * 60; // 1 at 60 frames per second, so every screen moves at the same speed
+    last = t;
+    const part = (share) => 1 - (1 - share) ** step;
+    intro.t = Math.min(1, intro.t + 0.012 * step);
     const ease = 1 - Math.pow(1 - intro.t, 3);
 
     board.position.y = Math.sin(t * 1.1) * 0.18 + (1 - ease) * -1.2;
-    board.rotation.y += ((-0.55 + Math.sin(t * 0.35) * 0.25 + target.x) - board.rotation.y) * 0.05;
-    board.rotation.x += ((0.42 + target.y) - board.rotation.x) * 0.05;
+    if (spin.from === null) { spin.angle += spin.speed * step; spin.speed *= 0.88 ** step; }
+    const turning = spin.from !== null || Math.abs(spin.speed) > 0.002;
+    const aim = -0.55 + Math.sin(t * 0.35) * 0.25 + (turning ? 0 : target.x) + spin.angle;
+    board.rotation.y += (aim - board.rotation.y) * part(turning ? 0.35 : 0.05);
+    board.rotation.x += ((0.42 + target.y) - board.rotation.x) * part(0.05);
     board.scale.setScalar(0.85 + ease * 0.15);
 
     const pulse = 0.9 + Math.sin(t * 3) * 0.7;
