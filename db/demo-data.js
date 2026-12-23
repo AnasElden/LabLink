@@ -15,7 +15,7 @@ function sampleBookings(users, now = new Date()) {
     [5, 'student2@lablink.test', at(3, 9), at(3, 12), 'Distance sensing for the obstacle-avoiding car', 'Pending'],
     [7, 'student@lablink.test', at(5, 13), at(5, 18), 'Photos of circuit builds for the course portfolio', 'Pending'],
     [8, 'student2@lablink.test', at(4, 9), at(6, 17), 'Running the simulation software for the networks project', 'Rejected', 'Laptops are reserved for the midterm exam that week'],
-    [6, 'student@lablink.test', at(-3, 11), at(-3, 15), 'Temperature readings for the HVAC control lab', 'Returned'],
+    [6, 'student@lablink.test', at(-3, 11), at(-3, 15), 'Temperature readings for the HVAC control lab', 'Approved'] /* never returned: overdue */,
     [2, 'student2@lablink.test', at(8, 9), at(9, 17), 'Testing the sensor shield for the weather station', 'Approved']
   ].map(([item, email, start, end, purpose, status, reason], i) => {
     const decided = status !== 'Pending';

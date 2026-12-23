@@ -8,7 +8,7 @@ const router = express.Router();
 const BOOKING_COLUMNS = `
   b.id, b.equipment_id, b.student_id, b.start_time, b.end_time, b.purpose, b.status,
   b.reject_reason, b.decided_by, b.decided_at, b.created_at,
-  e.name AS equipment_name, u.name AS student_name`;
+  e.name AS equipment_name, e.lab_location, u.name AS student_name`;
 const BOOKING_FROM = `
   FROM bookings b
   JOIN equipment e ON e.id = b.equipment_id

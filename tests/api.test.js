@@ -397,3 +397,38 @@ test('Security: 5 wrong passwords lock that email for this client (429), even wi
   // other accounts are not affected
   assert.equal((await call('POST', '/api/login', { email: 'student@lablink.test', password: 'test-student-pass' })).status, 200);
 });
+
+test('Schedule: shows when items are taken and which bookings are mine, never by whom', async () => {
+  const student = await loggedIn('student@lablink.test', 'test-student-pass');
+  const made = await student('POST', '/api/bookings', validBody({ equipment_id: 8, start_time: hours(24 * 40), end_time: hours(24 * 40 + 2) }));
+  assert.equal(made.status, 201);
+  const url = `/api/equipment/schedule?from=${hours(24 * 39)}&days=7`;
+  const find = (r) => r.body.find((b) => b.equipment_id === 8);
+  assert.equal(find(await student('GET', url)).mine, true);
+  const seen = find(await client()('GET', url));
+  assert.deepEqual(Object.keys(seen).sort(), ['end_time', 'equipment_id', 'mine', 'start_time', 'status']);
+  assert.equal(seen.mine, false);
+  assert.equal(find(await client()('GET', `/api/equipment/schedule?from=${hours(24 * 41)}&days=7`)), undefined, 'outside the week');
+  await student('PATCH', `/api/bookings/${made.body.id}/status`, { status: 'Cancelled' });
+  assert.equal(find(await client()('GET', url)), undefined, 'cancelled frees the slot');
+});
+
+test('Schedule: bad dates and lengths are 400', async () => {
+  const call = client();
+  for (const q of ['', '?from=tomorrow', '?from=1999-01-01', `?from=${hours(0)}&days=0`, `?from=${hours(0)}&days=32`, `?from=${hours(0)}&days=1.5`, '?from=a&from=b']) {
+    assert.equal((await call('GET', `/api/equipment/schedule${q}`)).status, 400, q);
+  }
+});
+
+test('An item that was not returned in time is Overdue, not Available, until staff take it back', async () => {
+  const status = async () => (await client()('GET', '/api/equipment/7')).body.status;
+  const { rows } = await db.query("SELECT id FROM users WHERE email = 'student@lablink.test'");
+  const late = await db.query(
+    `INSERT INTO bookings (equipment_id, student_id, start_time, end_time, purpose, status) VALUES (7, $1, $2, $3, 'Borrowed and kept', 'Approved') RETURNING id`,
+    [rows[0].id, hours(-30), hours(-5)]);
+  assert.equal(await status(), 'overdue');
+  assert.ok(!(await client()('GET', '/api/equipment?available=true')).body.some((e) => e.id === 7));
+  const staff = await loggedIn('staff@lablink.test', 'test-staff-pass');
+  assert.equal((await staff('PATCH', `/api/bookings/${late.rows[0].id}/status`, { status: 'Returned' })).status, 200);
+  assert.equal(await status(), 'available');
+});

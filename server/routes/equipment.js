@@ -5,10 +5,12 @@ const { isPositiveInt, validateEquipment, CATEGORIES } = require('../validation'
 
 const router = express.Router();
 
-// Status is worked out from data, never stored: maintenance flag, then any approved booking covering now.
+// Status is worked out from data, never stored: maintenance flag, then an approved booking whose time is
+// over but which was not returned, then an approved booking covering now.
 const STATUS_SQL = `
   CASE
     WHEN e.under_maintenance THEN 'maintenance'
+    WHEN late.equipment_id IS NOT NULL THEN 'overdue'
     WHEN busy.equipment_id IS NOT NULL THEN 'booked'
     ELSE 'available'
   END`;
@@ -17,7 +19,10 @@ const BUSY_JOIN = `
   LEFT JOIN (
     SELECT DISTINCT equipment_id FROM bookings
     WHERE status = 'Approved' AND start_time <= now() AND end_time > now()
-  ) busy ON busy.equipment_id = e.id`;
+  ) busy ON busy.equipment_id = e.id
+  LEFT JOIN (
+    SELECT DISTINCT equipment_id FROM bookings WHERE status = 'Approved' AND end_time <= now()
+  ) late ON late.equipment_id = e.id`;
 
 // J1: GET /api/equipment?search=&category=&available=true
 router.get('/', async (req, res, next) => {
@@ -53,6 +58,26 @@ router.get('/', async (req, res, next) => {
 
     const { rows } = await query(sql, params);
     res.json(rows);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/equipment/schedule?from=<ISO time>&days=7
+// When each item is taken. Public, like the item pages, so it says when but not by whom.
+router.get('/schedule', async (req, res, next) => {
+  try {
+    const from = new Date(typeof req.query.from === 'string' ? req.query.from : NaN);
+    const days = Number(req.query.days || 7);
+    if (Number.isNaN(from.getTime()) || Math.abs(from - Date.now()) > 400 * 864e5) return res.status(400).json({ error: 'from must be a date within about a year.' });
+    if (!Number.isInteger(days) || days < 1 || days > 31) return res.status(400).json({ error: 'days must be a whole number from 1 to 31.' });
+    const to = new Date(from.getTime() + days * 864e5);
+    const { rows } = await query(
+      `SELECT equipment_id, student_id, start_time, end_time, status FROM bookings
+       WHERE status IN ('Pending', 'Approved') AND start_time < $2 AND end_time > $1
+       ORDER BY start_time`, [from, to]);
+    const me = req.session.user ? req.session.user.id : null;
+    res.json(rows.map(({ student_id, ...b }) => ({ ...b, mine: student_id === me })));
   } catch (err) {
     next(err);
   }
