@@ -6,7 +6,7 @@ University lab equipment, booked online. Students see what is free and ask for a
 
 **[Try the live demo](https://lablink-nine-rho.vercel.app/login.html)**: choose *As a student* or *As lab staff*, and switch between them at any time. No account needed, and nothing you do is saved.
 
-![A student opens the demo, clicks a free day on the week board, sends a request, switches to lab staff to approve it, and sees it approved in My bookings](docs/images/booking.gif)
+
 
 ## Why
 
